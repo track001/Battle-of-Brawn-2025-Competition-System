@@ -120,3 +120,20 @@ html[data-theme="light"] .score-field input:not([type=checkbox]),html[data-theme
 .paper-tables.single-table{grid-template-columns:minmax(0,1fr)}
 .single-table .paper-table td{height:25px}
 @media print{.paper-tables.single-table{grid-template-columns:minmax(0,1fr)!important}.single-table .paper-table td{height:25px}}
+
+/* Event staff links: compact on desktop, stacked on phones. */
+.staff-event-tools .score-panel{min-width:0;overflow-wrap:anywhere}
+.staff-event-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;align-items:start}
+.event-list-item{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;border:1px solid var(--border,#555);border-radius:10px;background:transparent;color:inherit;padding:12px;margin:8px 0;cursor:pointer}
+.event-list-item.selected{border-color:#a84a50;box-shadow:0 0 15px #b342492e}
+.event-list-item span{font-size:.85em;opacity:.78}
+.role-page{max-width:740px;margin:0 auto}
+.role-login{max-width:480px}
+.remote-timer{text-align:center}
+.remote-timer .desk-clock{font-size:clamp(4rem,15vw,9rem);line-height:1.2;font-variant-numeric:tabular-nums}
+.timer-state{font-size:1.2rem;font-weight:700}
+.timer-buttons{justify-content:center}
+.staff-event-tools details{margin:10px 0}
+.staff-event-tools .score-fields>*{min-width:0}
+.staff-event-tools button,.staff-event-tools select,.staff-event-tools input{max-width:100%}
+@media(max-width:700px){.staff-event-grid{grid-template-columns:minmax(0,1fr)}.role-page .link-row{flex-wrap:wrap}.staff-event-tools .score-fields{grid-template-columns:minmax(0,1fr)}}

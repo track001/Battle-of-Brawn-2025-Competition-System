@@ -46,3 +46,15 @@ assert.ok(paperScoringRules(open).some(rule=>rule.includes("25 points")));
 assert.ok(paperScoringRules(initialCard).some(rule=>rule.includes("best 5")));
 assert.equal(OPEN_CATEGORIES,"Open Women, Open Men");
 console.log("Open Qualifiers, optional bib number, and printed scoring instructions tests passed.");
+const {ROUND_TYPES,roundDefaults,attemptLimit,roundTypeFor}=await import("../src/lib/boulderScoring.ts");
+for(const type of Object.keys(ROUND_TYPES)){
+ const config={...initialCard,...roundDefaults(type,initialCard)};
+ assert.equal(roundTypeFor(config),type);
+ assert.equal(attemptLimit(config),type.startsWith("open-")?8:10);
+ assert.ok(paperScoringRules(config)[0].includes(String(attemptLimit(config))));
+}
+for(const n of [1,8,10,20])assert.equal(attemptLimit({...open,attemptLimit:n}),n);
+for(const n of [0,21,1.5])assert.equal(attemptLimit({...open,attemptLimit:n}),8);
+assert.equal(attemptLimit({...open,roundType:undefined,attemptLimit:undefined}),8);
+assert.equal(roundDefaults("open-finals",initialCard).categories,OPEN_CATEGORIES);
+console.log("Round presets, attempt defaults, limits, and printed rules passed.");

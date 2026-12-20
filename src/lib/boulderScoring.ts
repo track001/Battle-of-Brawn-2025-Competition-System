@@ -15,11 +15,27 @@ export const brawnCategories=(mastersAge=DEFAULT_MASTERS_AGE)=>[
  "Youth 10–14 Boys"
 ];
 export const brawnCategoriesText=(age=DEFAULT_MASTERS_AGE)=>brawnCategories(age).join(", ");
-export type CardConfig={categoryMode?:"brawn"|"open"|"custom";mastersAge?:number;showBib?:boolean;title:string;round:string;date:string;format:Preset;count:number;counted:number;valueMode:"progressive"|"even";base:number;step:number;twoZones:boolean;tieAttempts:boolean;categories:string;minutes:number;url:string;rules:string};
-export const initialCard:CardConfig={title:"SCC Competition",round:"Citizens",date:"",format:"redpoint",count:30,counted:5,valueMode:"progressive",base:100,step:100,twoZones:true,tieAttempts:true,categoryMode:"brawn",showBib:false,mastersAge:DEFAULT_MASTERS_AGE,categories:brawnCategoriesText(),minutes:180,url:"",rules:"Record the attempt number on which you reach each scoring hold. Leave unearned achievements blank. Have the designated judge or witness initial the row. Return the paper scorecard to staff after submitting, if required."};
+export type RoundType="citizens"|"open-qualifiers"|"open-finals"|"youth"|"youth-mock"|"custom";
+export const ROUND_TYPES:Record<RoundType,string>={citizens:"Citizens","open-qualifiers":"Open Qualifiers","open-finals":"Open Finals",youth:"Youth","youth-mock":"Youth Mock",custom:"Custom / Write In"};
+export const roundTypeFor=(c:{round:string;roundType?:RoundType}):RoundType=>c.roundType&&c.roundType in ROUND_TYPES?c.roundType:(Object.keys(ROUND_TYPES) as RoundType[]).find(t=>ROUND_TYPES[t].toLowerCase()===c.round.toLowerCase())||"custom";
+export const roundAttemptDefault=(r:RoundType)=>r.startsWith("open-")?8:10;
+export function attemptLimit(c:CardConfig){return Number.isInteger(c.attemptLimit)&&c.attemptLimit!>=1&&c.attemptLimit!<=20?c.attemptLimit!:roundAttemptDefault(roundTypeFor(c));}
+export type CardConfig={roundType?:RoundType;attemptLimit?:number;categoryMode?:"brawn"|"open"|"custom";mastersAge?:number;showBib?:boolean;title:string;round:string;date:string;format:Preset;count:number;counted:number;valueMode:"progressive"|"even";base:number;step:number;twoZones:boolean;tieAttempts:boolean;categories:string;minutes:number;url:string;rules:string};
+export const initialCard:CardConfig={title:"SCC Competition",roundType:"citizens",attemptLimit:10,round:"Citizens",date:"",format:"redpoint",count:30,counted:5,valueMode:"progressive",base:100,step:100,twoZones:true,tieAttempts:true,categoryMode:"brawn",showBib:false,mastersAge:DEFAULT_MASTERS_AGE,categories:brawnCategoriesText(),minutes:180,url:"",rules:"Record the attempt number on which you reach each scoring hold. Leave unearned achievements blank. Have the designated judge or witness initial the row. Return the paper scorecard to staff after submitting, if required."};
 export const OPEN_CATEGORIES="Open Women, Open Men";
-export const openQualifierDefaults=():Partial<CardConfig>=>({format:"modified",round:"Open Qualifiers",count:8,counted:8,minutes:120,twoZones:true,categoryMode:"open",categories:OPEN_CATEGORIES});
+export const openQualifierDefaults=():Partial<CardConfig>=>({format:"modified",roundType:"open-qualifiers",attemptLimit:8,round:"Open Qualifiers",count:8,counted:8,minutes:120,twoZones:true,categoryMode:"open",categories:OPEN_CATEGORIES});
+export function roundDefaults(t:RoundType,c:CardConfig):Partial<CardConfig>{
+ const shared={roundType:t,round:t==="custom"?"Custom Round":ROUND_TYPES[t],attemptLimit:roundAttemptDefault(t)};
+ if(t==="open-qualifiers")return {...openQualifierDefaults(),...shared};
+ if(t==="open-finals")return {...shared,format:"ifsc2025",count:4,counted:4,minutes:4,categoryMode:"open",categories:OPEN_CATEGORIES,twoZones:false};
+ if(t==="citizens")return {...shared,format:"redpoint",count:30,counted:5,minutes:180,categoryMode:"brawn",categories:brawnCategoriesText(c.mastersAge??40)};
+ if(t==="youth"||t==="youth-mock")return {...shared,categoryMode:"custom",categories:"Youth 9 & Under (Combined), Youth 10–14 Girls, Youth 10–14 Boys"};
+ return {...shared,categoryMode:"custom"};
+}
 export function paperScoringRules(c:CardConfig):string[]{
+ return ["Maximum "+attemptLimit(c)+" attempts per boulder.",...formatRules(c)];
+}
+function formatRules(c:CardConfig):string[]{
  if(c.format==="redpoint")return ["Climb any assigned boulders in the round. Record the attempt on which you complete each boulder.","Your best "+Math.min(c.count,c.counted)+" completed boulders count toward your total.",c.tieAttempts?"Fewer attempts on those counted tops break ties.":"Equal point totals share a rank."];
  if(c.format==="modified"||c.format==="ifsc2025")return ["Top: 25 points. Zone: 10 points."+(c.format==="modified"&&c.twoZones?" Low Zone: 5 points.":""),"Record the attempt number for every scoring hold reached. Subtract 0.1 points for each previous unsuccessful attempt to that achievement.","Only the best scoring achievement on each boulder counts. Add the scores from all assigned boulders."];
  return ["The climber with the most tops ranks first, followed by the most zones.","If still tied, fewer attempts to tops, then fewer attempts to zones, determine rank.","Record the attempt number for each scoring hold. A top earns the zone."];
@@ -94,7 +110,7 @@ export function readCard():CardConfig {
   if(!c||!(c.format in PRESETS))return {...initialCard};
   const brawn=c.categoryMode==="brawn" || (!c.categoryMode&&c.categories==="Recreational, Intermediate, Advanced, Open");
   const mastersAge=parseMastersAge(String(c.mastersAge??DEFAULT_MASTERS_AGE))??DEFAULT_MASTERS_AGE;
-  return {...initialCard,...c,showBib:c.showBib===true,categoryMode:brawn?"brawn":c.categoryMode==="open"?"open":"custom",mastersAge,categories:brawn?brawnCategoriesText(mastersAge):c.categoryMode==="open"?OPEN_CATEGORIES:c.categories};
+  return {...initialCard,...c,roundType:roundTypeFor(c),attemptLimit:attemptLimit(c),showBib:c.showBib===true,categoryMode:brawn?"brawn":c.categoryMode==="open"?"open":"custom",mastersAge,categories:brawn?brawnCategoriesText(mastersAge):c.categoryMode==="open"?OPEN_CATEGORIES:c.categories};
  }catch{return {...initialCard}}
 }
 export function readSession():Session|null{try{const raw=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");if(!raw||raw.version!==1||!raw.config||!(raw.config.format in PRESETS)||!Array.isArray(raw.athletes)||!raw.clock)return null;return raw as Session;}catch{return null}}

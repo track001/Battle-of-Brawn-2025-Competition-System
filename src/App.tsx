@@ -14,6 +14,7 @@ import StaffQuickLinks from "./components/pages/StaffQuickLinks";
 import StaffDirectory from "./components/pages/StaffDirectory";
 import "./styles/staff-resources.css";
 import ScorecardBuilder from "./components/pages/ScorecardBuilder";
+import {EventLinks,StaffRolePage} from "./components/pages/EventStaffTools";
 import CompetitionDesk,{AudienceDisplay} from "./components/pages/CompetitionDesk";
 import "./styles/competition-desk.css";
 import HomeOperations,{OperatingHours,BillingReminder,FrontDeskReference,DesktopWidgetReference} from "./components/pages/HomeOperations";
@@ -28,6 +29,7 @@ const tools: Resource[] = [
   { title: "Raffle Generator", description: "Import eligible names, draw winners, and export a record.", href: "#raffle/overview", keywords: "prizes csv undo random", action: "Open Raffle" },
 ];
 const planningTools: Resource[] = [
+  { title:"Event Staff Links",description:"Create separate PIN-protected judge and timer links for an event round.",href:"#event-links/overview",keywords:"judge submit score remote timer PIN link",action:"Create Event Links" },
   { title: "Scorecard Builder", description: "Generate printable boulder scorecards and submission QR codes.", href: "#scorecard/overview", keywords: "print pdf QR scorecard redpoint", action: "Build Scorecard" },
   { title: "Scoring Desk", description: "Enter scores, control the shared clock, and publish the public TV display.", href: "#scoring-desk/overview", keywords: "live results IFSC USAC audience TV broadcast", action: "Open Scoring Desk" },
   { title: "Competition Builder", description: "Experimental planning for events, divisions, rounds, rules, and schedules. Not required for SCC operations.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Open Work in Progress", workInProgress:true },
@@ -79,7 +81,7 @@ const nav = [
 const getRoute = () => window.location.hash.replace(/^#/, "").split("/")[0] || "home";
 const getSection = () => window.location.hash.split("/")[1] || "overview";
 function groupFor(route: string) {
-  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle", "competition-builder", "routesetting", "scorecard", "scoring-desk"].includes(route)) return "competition";
+  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle", "competition-builder", "routesetting", "scorecard", "scoring-desk", "event-links"].includes(route)) return "competition";
   if (["desk", "drawer", "mysql"].includes(route)) return "desk";
   if (["staff", "onboarding"].includes(route)) return "staff";
   if (route === "community") return "community";
@@ -165,6 +167,7 @@ export default function App() {
     { label: "Builder (WIP)", href: "#competition-builder/overview", active: route === "competition-builder" },
     { label: "Scorecards", href: "#scorecard/overview", active: route === "scorecard" },
     { label: "Scoring Desk", href: "#scoring-desk/overview", active: route === "scoring-desk" },
+    { label:"Staff Links",href:"#event-links/overview",active:route==="event-links" },
     { label: "Event Tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
   ];
   const deskLinks = [{label:"All Procedures",href:"#desk/overview",active:route === "desk" && section !== "share"},{label:"Share Links & Messages",href:"#desk/share",active:route==="desk"&&section==="share"}, {label:"Drawer Count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP Connection",href:"#mysql/overview",active:route === "mysql"}];
@@ -181,6 +184,7 @@ export default function App() {
     case "competition-builder": page = <><div className="builder-wip"><strong>Work in progress</strong> · Experimental competition planning. Existing SCC workflows remain in use while these tools are refined.</div><CompetitionPlanning view="builder" /></>; break;
     case "scorecard": page = <ScorecardBuilder />; break;
     case "scoring-desk": page = <CompetitionDesk />; break;
+    case "event-links": page = <EventLinks />; break;
     case "routesetting": page = section==="lab"?<><div className="builder-wip">Experimental routesetting workspace, not in use for staff operations.</div><CompetitionPlanning view="setting" /></>:<Directory title="Routesetting Schedule" description="Next wall reset and upcoming events."><HomeOperations/><a className="btn" href="#home">Go to Home</a><details className="source-details"><summary>Experimental Planning Workspace</summary><a href="#routesetting/lab">Open routesetting planning tool (work in progress)</a></details></Directory>; break;
     case "desk": page = <Directory title="Front Desk Procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><OperatingHours/><BillingReminder/><FrontDeskReference/><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common Tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
     case "staff": page = <Directory title="Staff Guide" description="Staff directory, onboarding, timekeeping, scheduling, and front desk policies."><StaffDirectory youthSheetUrl={driveSearch("Youth Team")}/><section className="staff-procedures"><h2>Staff Procedures</h2><ResourceGrid items={[share,...staff]}/></section><section><h2>Staff Essentials</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
@@ -189,6 +193,7 @@ export default function App() {
     case "home": page = <Home />; break;
     default: page = <Directory title="Resource Not Found"><p>This link does not match an available procedure. <a href="#home">Return to the hub</a>.</p></Directory>;
   }
+  if(route==="judge"||route==="event-timer")return <div className="scc-root"><main><StaffRolePage key={route+"/"+section} role={route==="judge"?"judge":"timer"} invite={section}/></main></div>;
   if(route==="tv")return <AudienceDisplay remote={section==="live"}/>;
   return <div className="scc-root">
     <a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault(); document.getElementById("main-content")?.focus();}}>Skip to content</a>

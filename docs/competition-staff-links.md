@@ -1,0 +1,7 @@
+# Event Staff Links
+
+The hub creates one round at a time, with a distinct judge invitation and timer operator invitation. Sign in as an approved SCC scoring publisher, confirm round settings and the attempt limit, choose separate 6–8 digit PINs, create the links, and add event-approved competitor labels. Share the URLs and PINs separately. Youth labels should be anonymous. Plans and printed scorecards remain local; event links, the timer state, and judge receipts use the existing SCC Supabase project. Close the event after the round. Links expire after seven days; staff sessions expire after 12 hours or immediately when the event closes. PIN retries are limited. Judge receipts are append-only, and repeated entries require manager review. Use paper scorecards and the local timer as the Wi-Fi fallback.
+
+## Deferred Projector Integration
+
+For the next Battle of Brawn, connect authenticated judge score receipts to the existing PowerShell scoring/projector workflow so qualifying Open scores can be displayed in real time as judges submit them. Preserve the current verified scoring logic, reconcile corrections and duplicate entries, and provide a review/publish boundary before showing results publicly. Do not automatically publish submitted judge scores. A separate read-only projector/broadcast link, integration testing on SCC hardware, and an offline fallback are future work. The current PowerShell scripts, projector, and public scoreboard are unchanged.
