@@ -9,12 +9,17 @@ import RGPMySQL from "./components/pages/RGPMySQL";
 import BrawnResults2026 from "./components/pages/BrawnResults2026";
 import Onboarding from "./components/pages/Onboarding";
 import CommunityBoard from "./components/pages/CommunityBoard";
+import CompetitionPlanning from "./components/pages/CompetitionPlanning";
 
 type Resource = { title: string; description: string; href: string; keywords?: string; action?: string };
 const tools: Resource[] = [
   { title: "Finals projector", description: "Enter boulder scores, verify rankings, and display live standings.", href: "#finals/overview", keywords: "score tops zones attempts qualifier leaderboard", action: "Open projector" },
   { title: "Finals timer", description: "Run timed rounds with countdown cues, pause, and blackout controls.", href: "#timer/overview", keywords: "clock countdown sound fullscreen rounds", action: "Open timer" },
   { title: "Raffle generator", description: "Import eligible names, draw winners, and export a record.", href: "#raffle/overview", keywords: "prizes csv undo random", action: "Open raffle" },
+];
+const planningTools: Resource[] = [
+  { title: "Competition builder", description: "Configure event details, divisions, rounds, scoring rules, and schedules.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Build a competition" },
+  { title: "Routesetting dashboard", description: "Assign setters, schedule sessions, track boulder progress, and export route plans.", href: "#routesetting/overview", keywords: "setting setter hold color grades wall forerun boulders CSV local", action: "Open setting dashboard" },
 ];
 const desk: Resource[] = [
   { title: "End-of-day drawer count", description: "Reconcile the $200 drawer, include the sticky-note amount, and record shortages.", href: "#drawer/overview", keywords: "cash close coins rainmeter screenshot", action: "Read procedure" },
@@ -51,7 +56,7 @@ const sccLinks: Resource[] = [
   { title: "SCC website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC website" },
 ];
 const community: Resource = { title: "Community events & classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open community board" };
-const allResources = [...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, community];
+const allResources = [...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, community];
 const nav = [
   { label: "Home", route: "home", href: "#home" },
   { label: "Battle of Brawn", route: "competition", href: "#brawn2026/overview" },
@@ -62,7 +67,7 @@ const nav = [
 const getRoute = () => window.location.hash.replace(/^#/, "").split("/")[0] || "home";
 const getSection = () => window.location.hash.split("/")[1] || "overview";
 function groupFor(route: string) {
-  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle"].includes(route)) return "competition";
+  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle", "competition-builder", "routesetting"].includes(route)) return "competition";
   if (["desk", "drawer", "mysql"].includes(route)) return "desk";
   if (["staff", "onboarding"].includes(route)) return "staff";
   if (route === "community") return "community";
@@ -95,14 +100,15 @@ function Home() {
       <section><h2>Staff essentials</h2><div className="membership-reminder"><strong>Monthly membership review</strong><span>Enter changes, cancellations, and freezes before the 27th. <a href={sccLinks[0].href} target="_blank" rel="noreferrer">Find the spreadsheet</a>.</span></div><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
       <section><h2>Community events</h2><ResourceGrid items={[community]} /></section>
       <section><h2>Competition records</h2><ResourceGrid items={records} /></section>
-      <section><h2>Run a competition</h2><ResourceGrid items={tools} /></section>
+      <section><h2>Plan and run a competition</h2><ResourceGrid items={[...planningTools,...tools]} /></section>
       <section><h2>Staff guide</h2><ResourceGrid items={staff} /></section>
     </>}
   </Directory>;
 }
 
 function CompetitionTools() {
-  return <Directory title="Competition tools" description="Use these live utilities for scoring, timing, and prizes. They are separate from the published annual results.">
+  return <Directory title="Competition tools" description="Plan future competitions and use independent live utilities for scoring, timing, and prizes.">
+    <section><h2>Planning tools</h2><ResourceGrid items={planningTools}/><p className="small resource-note">Competition plans and setting assignments are stored in your browser. Export JSON or CSV to share or back up.</p></section>
     <div className="guide-note"><strong>Before the event</strong><p>Rehearse score entry, timing cues, and display positioning. Verify the scoring rules with the competition lead, and open each live tool in its own browser tab so switching pages does not interrupt the session.</p></div>
     <ResourceGrid items={tools} />
     <div className="link-row">{tools.map(tool => <a key={tool.href} href={tool.href} target="_blank" rel="noopener noreferrer" className="btn">{tool.title} (new tab)</a>)}</div>
@@ -141,6 +147,8 @@ export default function App() {
   const compLinks = [
     { label: "2026 results", href: "#brawn2026/overview", active: route === "brawn2026" },
     { label: "2025 archive", href: "#brawn2025/overview", active: route === "brawn2025" },
+    { label: "Competition builder", href: "#competition-builder/overview", active: route === "competition-builder" },
+    { label: "Routesetting", href: "#routesetting/overview", active: route === "routesetting" },
     { label: "Event tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
   ];
   const deskLinks = [{label:"All procedures",href:"#desk/overview",active:route === "desk"}, {label:"Drawer count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP connection",href:"#mysql/overview",active:route === "mysql"}];
@@ -154,6 +162,8 @@ export default function App() {
     case "brawn2026": page = <BrawnResults2026 section={section} />; break;
     case "brawn2025": page = <Brawn2025 />; break;
     case "competition": page = <CompetitionTools />; break;
+    case "competition-builder": page = <CompetitionPlanning view="builder" />; break;
+    case "routesetting": page = <CompetitionPlanning view="setting" />; break;
     case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
     case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={staff}/><section><h2>Staff essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
     case "community": page = <CommunityBoard />; break;
