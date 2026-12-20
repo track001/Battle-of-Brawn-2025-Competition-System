@@ -12,6 +12,7 @@ import CommunityBoard from "./components/pages/CommunityBoard";
 import CompetitionPlanning from "./components/pages/CompetitionPlanning";
 import StaffQuickLinks from "./components/pages/StaffQuickLinks";
 import StaffDirectory from "./components/pages/StaffDirectory";
+import FridayTeamScheduler from "./components/pages/FridayTeamScheduler";
 import "./styles/staff-resources.css";
 import ScorecardBuilder from "./components/pages/ScorecardBuilder";
 import {EventLinks,StaffRolePage} from "./components/pages/EventStaffTools";
@@ -39,7 +40,9 @@ const desk: Resource[] = [
   { title: "End-of-Day Drawer Count", description: "Reconcile the $200 drawer, include the sticky-note amount, and record shortages.", href: "#drawer/overview", keywords: "cash close coins rainmeter screenshot", action: "Read Procedure" },
   { title: "Restore Rock Gym Pro Check-In", description: "Troubleshoot the database connection from Computer 1 before changing Computer 2.", href: "#mysql/overview", keywords: "RGP MySQL disconnected check in server rainmeter", action: "Read Procedure" },
 ];
+const fridayScheduler: Resource = {title:"Friday Team Scheduler",description:"Ti’s private Google Calendar staffing planner, availability review, and Slack message.",href:"#friday-team/overview",keywords:"Friday Team scheduling coaches time off Google Calendar Slack",action:"Open Scheduler",icon:"calendar"};
 const staff: Resource[] = [
+  fridayScheduler,
   { title: "New Employee Onboarding", description: "Complete first-day forms, set up accounts, and learn the front desk.", href: "#onboarding/overview", keywords: "new hire first day employment forms", action: "Start Onboarding" },
   { title: "Timeclock and PIN", description: "Set up your RGP PIN or resolve a missed punch.", href: "#onboarding/rgp", keywords: "clock in clock out", action: "Read Procedure" },
   { title: "Shift Trading and Time Off", description: "Submit time off in 7Shifts for Denver’s decision, then record it on the Staff Requested Time Off Google Calendar.", href: "#onboarding/shift-trading", keywords: "schedule swap time off PTO", action: "Read Policy" },
@@ -83,7 +86,7 @@ const getSection = () => window.location.hash.split("/")[1] || "overview";
 function groupFor(route: string) {
   if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle", "competition-builder", "routesetting", "scorecard", "scoring-desk", "event-links"].includes(route)) return "competition";
   if (["desk", "drawer", "mysql"].includes(route)) return "desk";
-  if (["staff", "onboarding"].includes(route)) return "staff";
+  if (["staff", "onboarding", "friday-team"].includes(route)) return "staff";
   if (route === "community") return "community";
   return "home";
 }
@@ -112,7 +115,7 @@ function Home() {
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
       <BillingReminder/><HomeOperations/><DesktopWidgetReference/>
       <section><h2>During Your Shift</h2><ResourceGrid items={[share,...desk]} /></section>
-      <section><h2>Staff Essentials</h2><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
+      <section><h2>Staff Essentials</h2><ResourceGrid items={[...sccLinks.slice(0,3),fridayScheduler]} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
       <section><h2>Competition Records</h2><p className="small">Battle of Brawn is SCC’s annual bouldering competition, with Citizens and Open divisions. Use these records to answer questions about previous events, schedules, and results.</p><ResourceGrid items={records} /></section>
       <section><h2>Plan and Run a Competition</h2><ResourceGrid items={[...planningTools,...tools]} /></section>
       <section><h2>Staff Guide</h2><ResourceGrid items={staff} /></section>
@@ -187,6 +190,7 @@ export default function App() {
     case "event-links": page = <EventLinks />; break;
     case "routesetting": page = section==="lab"?<><div className="builder-wip">Experimental routesetting workspace, not in use for staff operations.</div><CompetitionPlanning view="setting" /></>:<Directory title="Routesetting Schedule" description="Next wall reset and upcoming events."><HomeOperations/><a className="btn" href="#home">Go to Home</a><details className="source-details"><summary>Experimental Planning Workspace</summary><a href="#routesetting/lab">Open routesetting planning tool (work in progress)</a></details></Directory>; break;
     case "desk": page = <Directory title="Front Desk Procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><OperatingHours/><BillingReminder/><FrontDeskReference/><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common Tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
+    case "friday-team": page = <FridayTeamScheduler />; break;
     case "staff": page = <Directory title="Staff Guide" description="Staff directory, onboarding, timekeeping, scheduling, and front desk policies."><StaffDirectory youthSheetUrl={driveSearch("Youth Team")}/><section className="staff-procedures"><h2>Staff Procedures</h2><ResourceGrid items={[share,...staff]}/></section><section><h2>Staff Essentials</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
     case "community": page = <CommunityBoard key={section} section={section} />; break;
     case "onboarding": page = <Onboarding />; break;

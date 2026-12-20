@@ -1,0 +1,42 @@
+.friday-scheduler{max-width:970px}
+.friday-scheduler .directory-header>a{display:inline-block;margin-bottom:.65rem}
+.friday-scheduler section.friday-card{margin-top:1rem}
+.friday-card{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:clamp(.85rem,2.5vw,1.25rem);min-width:0}
+.friday-card h2{font-size:18px;margin:0 0 .7rem}
+.friday-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.65rem}
+.friday-heading h2{margin:0}.friday-heading>a{font-size:.85rem}
+.friday-signin{max-width:650px}.friday-signin .btn{margin:.4rem .5rem 0 0}
+.friday-top{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.4rem 0}
+.friday-top button{margin-left:auto}.friday-connected{color:#a8deb0;font-size:.83rem;font-weight:700}
+[data-theme="light"] .friday-connected{color:#236b37}
+.friday-date-controls{display:flex;align-items:end;gap:.55rem;flex-wrap:wrap}
+.friday-scheduler input:not([type=checkbox]):not([type=radio]),.friday-scheduler textarea{display:block;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:.55rem .65rem;border-radius:7px;width:100%;min-height:40px}
+.friday-scheduler label{font-size:.83rem;font-weight:600;min-width:0}
+.friday-scheduler input[type=checkbox],.friday-scheduler input[type=radio]{accent-color:#b42e39;flex:none;width:16px;height:16px;margin:0}
+.friday-scheduler fieldset{min-width:0;border:0;margin:0;padding:0}
+.friday-mode,.friday-coaches{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.friday-mode legend,.friday-coaches legend{font-size:.82rem;color:var(--muted);font-weight:650;margin-bottom:.3rem}
+.friday-mode label,.friday-coaches label{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--line);border-radius:7px;padding:.45rem .65rem;min-height:38px;cursor:pointer}
+.friday-mode label:has(input:checked),.friday-coaches label.selected{border-color:var(--red-2);background:#b7334214;box-shadow:0 0 10px #d833451a}
+.friday-coaches label small{font-size:.68rem;color:var(--muted)}
+.friday-session-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.75rem;margin-top:.9rem}
+.friday-session{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:.9rem;min-width:0}
+.friday-session h3{margin:0 0 .7rem}
+.friday-times{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:.55rem;margin-bottom:.7rem}
+.friday-session fieldset{margin-bottom:.7rem}
+.friday-overlap{display:flex;gap:.5rem;align-items:center;margin-top:.75rem}
+.friday-history-row{display:flex;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:.5rem 0;font-size:.82rem;overflow-wrap:anywhere}
+.friday-history-row>strong{min-width:88px}.friday-history-row>span:last-child{color:var(--muted)}
+.friday-history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.5rem;margin:.7rem 0}
+.friday-history-grid>div{padding:.6rem;border:1px solid var(--line);border-radius:6px;display:grid;gap:.15rem;font-size:.8rem}
+.friday-history-grid span{color:var(--muted)}
+.friday-note{display:block;margin-top:1rem}.friday-note textarea{margin:.3rem 0;resize:vertical}
+.friday-alert{padding:.65rem .85rem;border:1px solid var(--red-2);color:var(--ink);background:#b32c3914;border-radius:7px;overflow-wrap:anywhere}
+ul.friday-alert{padding-left:1.7rem;margin:.6rem 0}
+.friday-status{color:var(--ink);background:#318d3d18;border:1px solid #568e61;border-radius:7px;margin-top:.75rem;padding:.7rem}
+.friday-preview{margin-top:.8rem;border:1px solid var(--line);padding:.8rem;border-radius:8px}
+.friday-preview article{padding:.7rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.friday-preview article p{margin:.25rem 0}
+.friday-preview .btn{margin:.75rem .3rem 0 0}
+.friday-preview pre,.friday-slack{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.8rem;font:inherit;font-size:.83rem;line-height:1.6}
+@media(max-width:520px){.friday-date-controls label{flex-basis:100%}.friday-date-controls .btn{flex:1}.friday-top button{margin-left:0}.friday-heading h2{font-size:16px}.friday-history-row>span{max-width:100%}}
