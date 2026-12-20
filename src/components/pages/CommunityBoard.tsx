@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 const API = "https://ekdxtuiwkqczuneyqjdc.supabase.co" + "/rest/v1/";
 const KEY = "sb_publishable_uH4gPl_5WElBpKQyUlrJhg_23T7pQix";
@@ -55,13 +55,13 @@ export default function CommunityBoard() {
  const [saving,setSaving] = useState(false);
  const [history,setHistory] = useState<{id:string;rows:EventRow[]}|null>(null);
  const [historyBusy,setHistoryBusy] = useState("");
- async function refresh() {
+ const refresh = useCallback(async () => {
    setLoading(true);setError("");
    try {setEvents(await readAll("scc_events_current?select="+fields+"&order=event_id.asc"));}
    catch(e) {setError(e instanceof Error?e.message:"Unable to load shared events.");}
    finally{setLoading(false);}
- }
- useEffect(()=>{void refresh();},[]);
+ },[]);
+ useEffect(()=>{void refresh();},[refresh]);
  const visible = useMemo(()=>events.filter(e=>
    (category==="All categories" || e.category===category) &&
    (scope==="All events" || (scope==="Upcoming & TBD" ? !past(e) : past(e))) &&
@@ -83,8 +83,8 @@ export default function CommunityBoard() {
    if(editor.draft.starts_at && !editor.draft.starts_on){setError("Choose a date before entering a start time.");return;}
    setSaving(true);setError("");setNotice("");
    try {
-     const row={...editor.draft,title,notes:editor.draft.notes.trim(),event_id:editor.row?.event_id||crypto.randomUUID(),revision:(editor.row?.revision||0)+1};
-     await api<EventRow[]>("scc_event_revisions",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(row)});
+     const row={...editor.draft,title,notes:editor.draft.notes.trim(),...(editor.row?{event_id:editor.row.event_id}:{}),revision:(editor.row?.revision||0)+1};
+     await api<EventRow[]>("scc_event_revisions",{method:"POST",headers:{Prefer:"return=representation,missing=default"},body:JSON.stringify(row)});
      setEditor(null);setHistory(null);setNotice("Saved to the shared SCC community board."); await refresh();
    } catch(e) {setError(e instanceof Error?e.message:"Unable to save the event.");}
    finally{setSaving(false);}
