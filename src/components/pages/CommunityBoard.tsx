@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CopyButton from "../CopyButton";
 import {GoogleIcon} from "./GoogleIcon";
 import {WALL_ROTATION} from "../../config/constants";
+import HolidaySchedule from "./HolidaySchedule";
 
 const API = "https://ekdxtuiwkqczuneyqjdc.supabase.co" + "/rest/v1/";
 const KEY = "sb_publishable_uH4gPl_5WElBpKQyUlrJhg_23T7pQix";
+const SETTING_WALLS=[...WALL_ROTATION,"Comp Wall"];
 const categories = ["Community", "Class", "Competition", "Routesetting", "Other"] as const;
 const statuses = ["Scheduled", "Tentative", "Completed", "Cancelled"] as const;
 export type EventRow = { event_id: string; revision: number; title: string; category: string; starts_on: string | null; ends_on: string | null; starts_at: string | null; ends_at: string | null; photo_album_url: string | null; notes: string; status: string; created_at: string };
@@ -51,12 +53,14 @@ function toDraft(row: EventRow): Draft {
 }
 
 export default function CommunityBoard({section="overview"}:{section?:string}) {
+ const targetId=section.startsWith("setting-edit-")?section.slice("setting-edit-".length):"";
+ const openedTarget=useRef(false);
  const [events,setEvents] = useState<EventRow[]>([]);
  const [loading,setLoading] = useState(true);
  const [error,setError] = useState("");
  const [notice,setNotice] = useState("");
  const [query,setQuery] = useState("");
- const [category,setCategory] = useState(section==="setting"||section==="new-setting"?"Routesetting":"All categories");
+ const [category,setCategory] = useState(section==="setting"||section==="new-setting"||targetId?"Routesetting":"All categories");
  const [scope,setScope] = useState("All events");
  const [sort,setSort] = useState("upcoming");
  const [editor,setEditor] = useState<{row:EventRow|null;draft:Draft}|null>(()=>section==="new-setting"?{row:null,draft:{...newDraft(),category:"Routesetting",status:"Scheduled"}}:null);
@@ -70,6 +74,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
    finally{setLoading(false);}
  },[]);
  useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{if(!targetId||loading||openedTarget.current||error)return;openedTarget.current=true;const row=events.find(item=>item.event_id===targetId&&item.category==="Routesetting");if(row){setEditor({row,draft:toDraft(row)});window.scrollTo({top:0,behavior:"auto"})}else setNotice("The reset plan is not available. Review the current routesetting schedule below.")},[targetId,loading,events,error]);
  const visible = useMemo(()=>events.filter(e=>
    (category==="All categories" || e.category===category) &&
    (scope==="All events" || (scope==="Upcoming & TBD" ? !past(e) : past(e))) &&
@@ -118,7 +123,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
    {editor&&<form className="event-form" onSubmit={save}>
      <h2>{editor.row?"Edit event":"Add an event"}</h2>
      <div className="event-form-grid">
-       {editor.draft.category==="Routesetting"&&<label className="wide">Select wall<select value={WALL_ROTATION.find(w=>editor.draft.title===w+" reset")||""} onChange={e=>{if(e.target.value)update("title",e.target.value+" reset")}}><option value="">Choose wall or enter custom title</option>{WALL_ROTATION.map(w=><option key={w}>{w}</option>)}</select></label>}
+       {editor.draft.category==="Routesetting"&&<label className="wide">Select wall<select value={SETTING_WALLS.find(w=>editor.draft.title===w+" reset")||""} onChange={e=>{if(e.target.value)update("title",e.target.value+" reset")}}><option value="">Choose wall or enter custom title</option>{SETTING_WALLS.map(w=><option key={w}>{w}</option>)}</select></label>}
        <label className="wide">Event name<input required maxLength={100} value={editor.draft.title} onChange={e=>update("title",e.target.value)} placeholder="e.g. Women's Climb Night"/></label>
        <label>Category<select value={editor.draft.category} onChange={e=>update("category",e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
        <label>Status<select value={editor.draft.status} onChange={e=>update("status",e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
@@ -131,7 +136,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
      </div>
      <div className="link-row"><button type="submit" className="btn primary" disabled={saving}>{saving?"Saving…":"Save to community board"}</button><button type="button" className="btn" disabled={saving} onClick={()=>setEditor(null)}>Cancel</button></div>
    </form>}
-   <div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team sign-up message</a></div></div>
+   <HolidaySchedule date={today()} practiceOnly/><div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team sign-up message</a></div></div>
    <div className="event-toolbar">
       <label className="event-search">Search events<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Climb night, class, Brawn…"/></label>
       <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option>All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>

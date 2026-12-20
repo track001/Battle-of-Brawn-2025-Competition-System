@@ -50,6 +50,7 @@ export const HOURS = {
        manually type or guess the URL. The front-end imports this
        into a <CancelMembershipButton /> component.
        ============================== */
+export const CANCELLED_MEMBERSHIPS_SHEET = "CancelledMemberships2024 v2";
 export const CANCELLATION_URL = "http://springsclimbingcenter.com/";
 
 /* ==============================

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./styles/theme.css";
-import { CONTACT } from "./config/constants";
+import { CONTACT, CANCELLED_MEMBERSHIPS_SHEET } from "./config/constants";
 import DrawerCounter from "./components/pages/DrawerCounter";
 import FinalsProjector from "./components/pages/FinalsProjector";
 import FinalsTimer from "./components/pages/FinalsTimer";
@@ -61,7 +61,7 @@ const sccSite = "https://springsclimbingcenter.com/";
 const driveSearch = (title: string) => "https://drive.google.com/drive/u/0/search?q=" + encodeURIComponent(title);
 const googleCalendar = "https://calendar.google.com/calendar/";
 const sccLinks: Resource[] = [
-  { title: "Cancelled memberships", icon:"sheets", description: "Review the CancelledMemberships2024 v2 spreadsheet in SCC Google Drive. Record membership changes, cancellations, and freezes before the 27th of each month.", href: driveSearch("CancelledMemberships2024 v2"), keywords: "membership billing cancellation freeze monthly cutoff 27", action: "Find the Google Sheet" },
+  { title: CANCELLED_MEMBERSHIPS_SHEET, icon:"sheets", description: "Review the cancelled memberships spreadsheet in SCC Google Drive. Record membership changes, cancellations, and freezes before the 27th of each month.", href: driveSearch(CANCELLED_MEMBERSHIPS_SHEET), keywords: "membership billing cancellation freeze monthly cutoff 27", action: "Find the Google Sheet" },
   { title: "Youth Team", icon:"sheets", description: "The SCC Google Drive sheet is the source of truth for Competition Team and Friday Team details, rosters, pricing, session times, and waitlists.", href: driveSearch("Youth Team"), keywords: "coach comp friday youth roster prices classes", action: "Find the Google Sheet" },
   { title: "Friday Team calendar", icon:"calendar", description: "Both weekly Friday Team sessions are posted on Sunday night. Check assigned coaches, time changes, cancellations, and holiday exceptions before each session.", href: googleCalendar, keywords: "google schedule friday coaches holiday cancellation", action: "Open Google Calendar" },
   { title: "SCC website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC website" },

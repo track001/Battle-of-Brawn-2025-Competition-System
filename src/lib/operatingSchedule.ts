@@ -1,0 +1,22 @@
+// Date-only scheduling in Colorado Springs (America/Denver).
+import { HOURS } from "../config/constants";
+export const WEEKDAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"] as const;
+export type ScheduleItem={date:string;label:string;details:string;kind:"hours"|"practice";status:"holiday"|"cancelled"|"makeup"|"unconfirmed"};
+export const holidayHours:ScheduleItem[]=[
+ {date:"2026-12-24",label:"Christmas Eve",details:"10 AM to 5 PM",kind:"hours",status:"holiday"},
+ {date:"2026-12-25",label:"Christmas Day",details:"Closed",kind:"hours",status:"holiday"},
+ {date:"2026-12-31",label:"New Year's Eve",details:"10 AM to 8 PM",kind:"hours",status:"holiday"},
+ {date:"2027-01-01",label:"New Year's Day",details:"12 PM to 10 PM",kind:"hours",status:"holiday"}
+];
+export const fridayExceptions:ScheduleItem[]=[
+ {date:"2026-12-25",label:"Friday Team",details:"No sessions · Makeup Dec 26",kind:"practice",status:"cancelled"},
+ {date:"2026-12-26",label:"Friday Team makeup",details:"One session only · 10:00 AM to 11:00 AM · Coach Ti Schwarz (POC)",kind:"practice",status:"makeup"},
+ {date:"2027-01-01",label:"Friday Team",details:"No sessions · Makeup Jan 2",kind:"practice",status:"cancelled"},
+ {date:"2027-01-02",label:"Friday Team makeup",details:"One session only · 4:30 PM to 5:30 PM · Coach Carissa Hoppe (POC)",kind:"practice",status:"makeup"}
+];
+export const datePlus=(date:string,days:number)=>{const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
+export const weekdayIndex=(date:string)=>(new Date(date+"T00:00:00Z").getUTCDay()+6)%7;
+export const dayHours=(date:string)=>{const holiday=holidayHours.find(x=>x.date===date);return {weekday:WEEKDAYS[weekdayIndex(date)],hours:holiday?.details||HOURS[WEEKDAYS[weekdayIndex(date)]].replace(" – "," to "),holiday};};
+export const upcomingExceptions=(date:string,days=30)=>[...holidayHours,...fridayExceptions].filter(x=>x.date>=date&&x.date<=datePlus(date,days)).sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind));
+export const COMP_WALL_LAST_RESET="2026-12-10";
+export function nextCompWall(date:string){const elapsed=Math.round((Date.parse(date+"T00:00:00Z")-Date.parse(COMP_WALL_LAST_RESET+"T00:00:00Z"))/86400000);return datePlus(COMP_WALL_LAST_RESET,Math.max(1,Math.ceil(elapsed/21))*21)}

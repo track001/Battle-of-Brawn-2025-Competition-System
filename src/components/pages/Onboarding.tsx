@@ -2,7 +2,7 @@
 import React from "react";
 import Panel from "../Panel";
 import SectionShell from "../ui/SectionShell";
-import { HOURS as HOURS_CONST } from "../../config/constants";
+import { HOURS as HOURS_CONST, CANCELLED_MEMBERSHIPS_SHEET } from "../../config/constants";
 
 // Fallback to prevent runtime crashes if HOURS isn't defined
 const HOURS = HOURS_CONST ?? {
@@ -91,6 +91,7 @@ export default function Onboarding() {
                 ))}
               </tbody>
             </table>
+            <p className="small">These are regular hours. Check <a href="#home">today’s hours and holiday exceptions on Home</a> before opening or closing.</p>
           </Panel>
         </div>
       </section>
@@ -222,7 +223,7 @@ export default function Onboarding() {
           <Panel title="Billing cadence">
             <p>
               Monthly billing runs on the <b>{HOUSEKEEPING.billingRuns}</b>.
-              Review the cancelled memberships sheet and enter changes, cancellations, and freezes before billing.
+              Review <a href={"https://drive.google.com/drive/u/0/search?q="+encodeURIComponent(CANCELLED_MEMBERSHIPS_SHEET)} target="_blank" rel="noreferrer">{CANCELLED_MEMBERSHIPS_SHEET}</a> and enter changes, cancellations, and freezes before billing.
             </p>
           </Panel>
 
