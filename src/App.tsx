@@ -18,6 +18,7 @@ import ScorecardBuilder from "./components/pages/ScorecardBuilder";
 import {EventLinks,StaffRolePage} from "./components/pages/EventStaffTools";
 import CompetitionDesk,{AudienceDisplay} from "./components/pages/CompetitionDesk";
 import "./styles/competition-desk.css";
+import CheckIn from "./components/pages/CheckIn";
 import HomeOperations,{OperatingHours,BillingReminder,FrontDeskReference,DesktopWidgetReference} from "./components/pages/HomeOperations";
 import {GoogleIcon} from "./components/pages/GoogleIcon";
 import "./styles/home-operations.css";
@@ -30,6 +31,7 @@ const tools: Resource[] = [
   { title: "Raffle Generator", description: "Import eligible names, draw winners, and export a record.", href: "#raffle/overview", keywords: "prizes csv undo random", action: "Open Raffle" },
 ];
 const planningTools: Resource[] = [
+  { title:"Competitor Check-In",description:"Approved staff: find competitors, verify waivers, record shirts, and issue finals wristbands.",href:"#check-in/overview",keywords:"registration waiver shirt check in ASCL citizens open session wave",action:"Open Check-In" },
   { title:"Event Staff Links",description:"Create separate PIN-protected judge and timer links for an event round.",href:"#event-links/overview",keywords:"judge submit score remote timer PIN link",action:"Create Event Links" },
   { title: "Scorecard Builder", description: "Generate printable boulder scorecards and submission QR codes.", href: "#scorecard/overview", keywords: "print pdf QR scorecard redpoint", action: "Build Scorecard" },
   { title: "Scoring Desk", description: "Enter scores, control the shared clock, and publish the public TV display.", href: "#scoring-desk/overview", keywords: "live results IFSC USAC audience TV broadcast", action: "Open Scoring Desk" },
@@ -84,7 +86,7 @@ const nav = [
 const getRoute = () => window.location.hash.replace(/^#/, "").split("/")[0] || "home";
 const getSection = () => window.location.hash.split("/")[1] || "overview";
 function groupFor(route: string) {
-  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle", "competition-builder", "routesetting", "scorecard", "scoring-desk", "event-links"].includes(route)) return "competition";
+  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle", "competition-builder", "routesetting", "scorecard", "scoring-desk", "event-links", "check-in"].includes(route)) return "competition";
   if (["desk", "drawer", "mysql"].includes(route)) return "desk";
   if (["staff", "onboarding", "friday-team"].includes(route)) return "staff";
   if (route === "community") return "community";
@@ -170,6 +172,7 @@ export default function App() {
     { label: "Builder (WIP)", href: "#competition-builder/overview", active: route === "competition-builder" },
     { label: "Scorecards", href: "#scorecard/overview", active: route === "scorecard" },
     { label: "Scoring Desk", href: "#scoring-desk/overview", active: route === "scoring-desk" },
+    { label:"Check-In",href:"#check-in/overview",active:route==="check-in" },
     { label:"Staff Links",href:"#event-links/overview",active:route==="event-links" },
     { label: "Event Tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
   ];
@@ -188,6 +191,7 @@ export default function App() {
     case "scorecard": page = <ScorecardBuilder />; break;
     case "scoring-desk": page = <CompetitionDesk />; break;
     case "event-links": page = <EventLinks />; break;
+    case "check-in": page = <CheckIn />; break;
     case "routesetting": page = section==="lab"?<><div className="builder-wip">Experimental routesetting workspace, not in use for staff operations.</div><CompetitionPlanning view="setting" /></>:<Directory title="Routesetting Schedule" description="Next wall reset and upcoming events."><HomeOperations/><a className="btn" href="#home">Go to Home</a><details className="source-details"><summary>Experimental Planning Workspace</summary><a href="#routesetting/lab">Open routesetting planning tool (work in progress)</a></details></Directory>; break;
     case "desk": page = <Directory title="Front Desk Procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><OperatingHours/><BillingReminder/><FrontDeskReference/><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common Tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
     case "friday-team": page = <FridayTeamScheduler />; break;
@@ -216,3 +220,4 @@ export default function App() {
     <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the Author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter. A board climber at heart, she has undergone three climbing-related knee surgeries involving her ACL, meniscus, and PCL each time. Her routesetting tag is <strong>a4s</strong>, and her board climbing account is <strong>@a4s_board_account</strong>.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
   </div>;
 }
+
