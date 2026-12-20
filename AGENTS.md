@@ -9,3 +9,5 @@
 
 - The public Community board stores only public event details. Preserve append-only history, no public deletes/overwrites, rate limits, and the separate database. No private staff, youth, membership, or contact details in the public board. Keep Drive records behind their existing permissions.
 - Keep SCC's red-and-black identity welcoming, with restrained hover glows and no decorative accent bars.
+
+- No slogans, taglines, promotional language, motivational copy, or filler. Headings and descriptions must communicate a concrete task or resource. Use a direct, professional SOP tone; keep visual warmth in the design, not in decorative copy.

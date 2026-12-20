@@ -83,11 +83,8 @@ function Home() {
   const [query, setQuery] = useState("");
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = allResources.filter(item => terms.every(term => (item.title + " " + item.description + " " + (item.keywords || "")).toLowerCase().includes(term)));
-  return <Directory title="Welcome to the SCC hub" description="A little less searching, a little more climbing. Find everything you need for a smooth shift, a great event, or a day of coaching.">
-    <div className="welcome-strip">
-      <div><span className="welcome-label">Springs Climbing Center</span><h2>See you on the wall.</h2><p>One place for our team, our climbers, and the tools that keep SCC running.</p></div>
-      <div className="welcome-actions"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC website</a><a className="btn" href="#community/overview">Community events</a></div>
-    </div>
+  return <Directory title="SCC Operations Hub" description="Staff procedures, competition tools, and community events.">
+    <div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC website</a><a className="btn" href="#community/overview">Community events</a></div>
     <form className="hub-search" onSubmit={e => { e.preventDefault(); if (matches.length === 1 && terms.length) { const href = matches[0].href; if (href.startsWith("https://")) window.open(href, "_blank", "noopener,noreferrer"); else window.location.hash = href; } }}>
       <label htmlFor="resource-search">Find a resource</label>
       <div><input id="resource-search" type="search" placeholder="Search drawer, RGP, results, timer…" value={query} onChange={e => setQuery(e.target.value)} />
@@ -96,7 +93,7 @@ function Home() {
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
       <section><h2>During your shift</h2><ResourceGrid items={desk} /></section>
       <section><h2>Staff essentials</h2><div className="membership-reminder"><strong>Monthly membership review</strong><span>Enter changes, cancellations, and freezes before the 27th. <a href={sccLinks[0].href} target="_blank" rel="noreferrer">Find the spreadsheet</a>.</span></div><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
-      <section><h2>What's happening at SCC</h2><ResourceGrid items={[community]} /></section>
+      <section><h2>Community events</h2><ResourceGrid items={[community]} /></section>
       <section><h2>Competition records</h2><ResourceGrid items={records} /></section>
       <section><h2>Run a competition</h2><ResourceGrid items={tools} /></section>
       <section><h2>Staff guide</h2><ResourceGrid items={staff} /></section>

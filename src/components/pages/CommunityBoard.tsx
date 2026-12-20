@@ -98,7 +98,7 @@ export default function CommunityBoard() {
  }
  function edit(row:EventRow,draft=toDraft(row)){setError("");setNotice("");setEditor({row,draft});window.scrollTo({top:0,behavior:"auto"});}
  return <div className="directory community-board">
-   <header className="directory-header"><h1>Community events & classes</h1><p>Keep up with what is happening at SCC, from climb nights and classes to competitions.</p></header>
+   <header className="directory-header"><h1>Community events & classes</h1><p>Upcoming events and classes, with an archive of past events.</p></header>
    <div className="event-head-actions"><button className="btn primary" onClick={()=>{setEditor({row:null,draft:newDraft()});setError("");setNotice("");}}>Add an event</button><button className="btn" onClick={()=>void refresh()} disabled={loading||saving}>{loading?"Refreshing…":"Refresh board"}</button><a className="btn" href="https://springsclimbingcenter.com/" target="_blank" rel="noreferrer">SCC website</a></div>
    <p className="event-notice">Community-editable, public information only. Entries may be unverified. Please do not include member names, youth rosters, contact details, or staff-only information. Mark cancelled or completed events instead of removing them.</p>
    {notice&&<p className="guide-note" role="status">{notice}</p>}
