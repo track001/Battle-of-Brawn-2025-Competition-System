@@ -19,3 +19,18 @@ assert.equal(eligibleToCheckIn({...flat.rows[0],waiver:"Unverified"}),false);ass
 assert.match(wristbandPolicy(flat.rows[0],event),/free entry/);assert.match(wristbandPolicy(flat.rows[1],event),/confirm/);
 assert.equal(googleSheetId("https://docs.google.com/spreadsheets/d/1234567890/edit"),"1234567890");assert.throws(()=>googleSheetId("https://malicious.test"));
 console.log("PASS: four-block and flat import, duplicate preservation, privacy minimization, cutoff, waiver and minor/ASCL validation, wristband policy.");
+
+// Regression fixture matches the real four-block sheet's shape and wave distribution.
+// No actual competitor names, emails, or spreadsheet identifiers are included.
+const sizes=[28,16,101,41], sampleGrid=sheet.slice(0,3);
+for(let i=0;i<101;i++){
+ const rec=Array(28).fill("");
+ const blocks=[[0,1,2],[3,4,5],[6,9,10],[11,14,15]];
+ blocks.forEach(([name,shirt,email],j)=>{if(i<sizes[j]){rec[name]="Fixture "+j+" "+i;rec[shirt]="M";rec[email]="ignore@example.test";if(j===2||j===3){rec[name+1]=i<10?"Youth":"Int";rec[name+2]=i%3===0?"Wave 1":i%3===1?"Wave 2":"Wave 3"}}});
+ sampleGrid.push(rec);
+}
+const sampleParsed=parseRoster(sampleGrid);
+assert.equal(sampleParsed.rows.length,186);assert.equal(sampleParsed.rows.filter(r=>r.round==="Open").length,44);assert.equal(sampleParsed.rows.filter(r=>r.round==="Citizens").length,142);assert.equal(sampleParsed.duplicates,0);assert(!JSON.stringify(sampleParsed).includes("ignore@"));
+const csv=sampleGrid.map(r=>r.map(c=>'"'+String(c).replaceAll('"','""')+'"').join(",")).join("\n");
+assert.deepEqual(parseRoster(parseDelimited(csv)),sampleParsed);
+console.log("PASS: 186-entry four-block roster, direct grid and CSV parity.");

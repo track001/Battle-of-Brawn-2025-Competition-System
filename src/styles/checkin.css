@@ -38,3 +38,81 @@
 .checkin a,.checkin .guide-note{overflow-wrap:anywhere}
 @media(max-width:760px){.checkin-workspace{display:flex;flex-direction:column}.checkin-workspace>section{width:100%;box-sizing:border-box}.checkin-results{max-height:42vh}.checkin-editor{order:-1}.checkin-fields,.checkin-filters{gap:.55rem}}
 @media(max-width:390px){.checkin-fields,.checkin-filters{grid-template-columns:minmax(0,1fr)}.checkin-metrics>div{padding:.4rem}.checkin .checkin-tag{font-size:.7rem}.checkin-person{padding:.45rem}}
+
+
+/* Task-first check-in. Keep administrative controls out of the live roster view. */
+.checkin,.checkin-board,.checkin-board>*{min-width:0;max-width:100%;box-sizing:border-box}
+.checkin .directory-header{margin-bottom:.65rem}
+.checkin .directory-header h1{font-size:clamp(1.45rem,4vw,2rem);margin-bottom:.25rem}
+.checkin .directory-header p{font-size:.88rem;margin:0}
+.checkin>.checkin-toolbar{justify-content:flex-end;margin-bottom:.6rem}
+.checkin .btn{min-height:38px;padding:.5rem .75rem;font-size:.85rem;line-height:1.3;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.checkin .score-panel{padding:.95rem;margin:0 0 .75rem}
+.checkin .score-panel h2{font-size:1.1rem;line-height:1.35;margin:0 0 .5rem}
+.checkin-eventbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.55rem;margin:.7rem 0}
+.checkin-nav,.checkin-methods{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}
+.checkin-nav .btn,.checkin-methods .btn{flex:1 1 auto}
+.checkin .btn.active{background:rgba(183,48,56,.14);border-color:#c75b61;box-shadow:0 0 10px #b7303824}
+.checkin-notice,.checkin-test{font-size:.83rem;line-height:1.5;padding:.65rem .75rem;border:1px solid var(--line,#7775);border-radius:8px;margin:.6rem 0;overflow-wrap:anywhere}
+.checkin-notice p{margin:0 0 .5rem}.checkin-test{color:#dfa96d}
+[data-theme="light"] .checkin-test{color:#8d4e1c}
+.checkin-loading{margin:.35rem 0}
+.checkin-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:0 0 .4rem}
+.checkin-progress>div{display:flex;flex-direction:column;min-width:0;padding:.3rem .15rem}
+.checkin-progress strong{font-size:clamp(1.1rem,4vw,1.7rem);line-height:1.25;font-variant-numeric:tabular-nums}
+.checkin-progress strong small{font-size:.7em;font-weight:400;opacity:.7}
+.checkin-progress span{font-size:.7rem;line-height:1.3;overflow-wrap:anywhere;opacity:.8}
+.checkin-controls progress{display:block;width:100%;height:5px;accent-color:#b73038;margin:0 0 .8rem}
+.checkin-searchline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.5rem}
+.checkin-roster-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.checkin-roster-actions .small{flex:1 1 auto}
+.checkin-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.checkin-filters{grid-template-columns:repeat(2,minmax(0,1fr));margin:.55rem 0;align-items:end}
+.checkin-fields>*{min-width:0}
+.checkin .score-field{font-size:.83rem;min-width:0}
+.checkin .score-field input:not([type=checkbox]),.checkin .score-field select,.checkin .score-field textarea{
+ display:block;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;inline-size:100%!important;min-inline-size:0!important;max-inline-size:100%!important;margin:0!important;padding:.55rem .6rem;font-size:1rem;min-height:42px;overflow:hidden;text-overflow:ellipsis
+}
+.checkin .score-field input[type=date]{appearance:none;-webkit-appearance:none;contain:inline-size;text-align:left;min-height:44px;height:44px;max-height:44px}
+.checkin .score-field input[type=date]::-webkit-date-and-time-value{min-width:0;max-width:100%;text-align:left;margin:0}
+.checkin .score-field input[type=date]::-webkit-datetime-edit{min-width:0;max-width:100%;padding:0}
+.checkin .score-field textarea{overflow:auto;resize:vertical;min-height:84px}
+.checkin .score-field input[type=file]{font-size:.84rem}
+.checkin-workspace:not(.editing){display:block}
+.checkin-results{max-height:65vh;overflow:auto}
+.checkin-person{border:0;border-bottom:1px solid var(--line,#7775);border-radius:0;padding:.65rem .15rem;margin:0;min-height:57px}
+.checkin-person:hover,.checkin-person.selected{border-color:var(--line,#7775);background:#bc5d5d10;box-shadow:none}
+.checkin-person:last-child{border-bottom:0}
+.checkin-person strong{font-size:.91rem}
+.checkin-person>div:first-child span{font-size:.73rem;line-height:1.35}
+.checkin-person>div:last-child{max-width:36%}
+.checkin .checkin-tag{font-size:.69rem;padding:.25rem .4rem}
+.checkin-policyline{margin:.65rem 0;font-size:.78rem}
+.checkin-empty{padding:.65rem 0;text-align:center}
+.checkin-editor{scroll-margin-top:115px}
+.checkin-checklist{gap:.4rem}
+.checkin-checklist>div{border:0;border-top:1px solid var(--line,#7775);border-radius:0;padding:.65rem 0}
+.checkin-checklist h3{font-size:.95rem;margin:0 0 .35rem}
+.checkin-checklist p{font-size:.82rem;margin:.25rem 0}
+.checkin-checklist .checkin-fields{margin:.35rem 0}
+.checkin-checklist .checkin-checkbox{min-height:38px;font-size:.9rem}
+.checkin-preview{margin-top:.65rem;padding:.7rem;overflow-wrap:anywhere}
+.checkin-preview h3{font-size:1rem;margin:0 0 .45rem}
+.checkin-preview-list{max-height:45vh;overflow:auto}
+.checkin-advanced{margin:.65rem 0;font-size:.8rem}
+.checkin-advanced summary,.checkin-details summary{cursor:pointer;font-size:.9rem}
+.checkin-advanced .score-field{margin-top:.5rem}
+.checkin-setup{max-width:48rem;margin-inline:auto}
+@media(max-width:760px){
+ .checkin .score-panel{padding:.7rem}
+ .checkin-workspace.editing{display:block}
+ .checkin-workspace.editing .checkin-results{display:none}
+ .checkin-results{max-height:none}
+ .checkin-fields{grid-template-columns:minmax(0,1fr)}
+ .checkin-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .checkin .score-field input:not([type=checkbox]),.checkin .score-field select,.checkin .score-field textarea{font-size:16px!important}
+ .checkin-nav .btn,.checkin-methods .btn{font-size:.75rem;padding:.5rem .45rem}
+ .checkin .checkin-editor .link-row{display:flex;flex-wrap:wrap;gap:.45rem}
+ .checkin .checkin-editor .link-row .btn{flex:1 1 auto}
+}
+@media(max-width:360px){.checkin-eventbar{grid-template-columns:minmax(0,1fr)}.checkin-new{justify-self:start}.checkin-filters{grid-template-columns:minmax(0,1fr)}}
