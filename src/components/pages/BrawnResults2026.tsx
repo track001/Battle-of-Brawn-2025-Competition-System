@@ -886,6 +886,20 @@ export default function BrawnResults2026({ section = "overview" }: { section?: s
               </div>
             </article>)}
           </div>
+          <section className="guide-note"><h2 style={{marginTop:0}}>2026 event schedule</h2><p><strong>November 2–6:</strong> Routesetting<br/><strong>Friday, November 6:</strong> Open Qualifiers<br/><strong>Saturday, November 7:</strong> Youth, Citizens, and Open Finals</p><details className="source-details"><summary>Saturday competition schedule (Mountain Time)</summary><table className="spec"><thead><tr><th>Time</th><th>Activity</th></tr></thead><tbody>{[
+["7:00 a.m.","ASCL/Youth check-in"],
+["7:45 a.m.","Youth rules"],
+["8:30 a.m.","Youth competition begins"],
+["11:00 a.m.","Youth competition ends; Citizens Wave 2 check-in and rules"],
+["11:30 a.m.","Citizens Wave 2 climbing"],
+["2:00 p.m.","Wave 2 ends; Wave 3 check-in"],
+["2:15 p.m.","Wave 3 rules"],
+["2:30 p.m.","Wave 3 climbing"],
+["5:00 p.m.","Wave 3 ends; clear gym; isolation opens"],
+["5:45 p.m.","Doors open; isolation closes"],
+["6:15 p.m.","Citizens prizes and raffle"],
+["7:15 p.m.","Open Finals"]
+].map(([time,activity])=><tr key={time}><td>{time}</td><td>{activity}</td></tr>)}</tbody></table></details></section>
           <h2>Event archive</h2>
           <div className="resource-grid">
             <a className="resource-card" href="#brawn2026/livestream"><h3>Livestream replay</h3><p>Watch the event produced with BetaBreakerz.</p><span className="resource-action">Watch replay</span></a>

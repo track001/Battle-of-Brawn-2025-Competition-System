@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import CopyButton from "../CopyButton";
 
 const API = "https://ekdxtuiwkqczuneyqjdc.supabase.co" + "/rest/v1/";
 const KEY = "sb_publishable_uH4gPl_5WElBpKQyUlrJhg_23T7pQix";
@@ -23,7 +24,7 @@ const fields = "event_id,revision,title,category,starts_on,ends_on,starts_at,end
 const isPhotoAlbum = (url: string | null): url is string => !!url && url.length <= 160 && /^https:\/\/photos\.app\.goo\.gl\/[A-Za-z0-9_-]+$/.test(url);
 function PhotoAlbumLink({ url }: { url: string | null }) {
   if (!isPhotoAlbum(url)) return null;
-  return <a className="photo-album-link" href={url} target="_blank" rel="noopener noreferrer"><span className="photos-mark" aria-hidden="true"><i/><i/><i/><i/></span>Google Photos album</a>;
+  return <div className="album-actions"><a className="photo-album-link" href={url} target="_blank" rel="noopener noreferrer"><span className="photo-logo"><img src={process.env.PUBLIC_URL+"/google-photos.webp"} alt=""/></span>Google Photos album</a><CopyButton text={url} label="Copy album link" tiny/></div>;
 }
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
  const response = await fetch(API+path,{...init,headers:{apikey:KEY,"Content-Type":"application/json",...(init.headers || {})}});
@@ -127,7 +128,7 @@ export default function CommunityBoard() {
      </div>
      <div className="link-row"><button type="submit" className="btn primary" disabled={saving}>{saving?"Saving…":"Save to community board"}</button><button type="button" className="btn" disabled={saving} onClick={()=>setEditor(null)}>Cancel</button></div>
    </form>}
-   <div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer">Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer">Find Youth Team</a></div></div>
+   <div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer">Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer">Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team sign-up message</a></div></div>
    <div className="event-toolbar">
       <label className="event-search">Search events<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Climb night, class, Brawn…"/></label>
       <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option>All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>

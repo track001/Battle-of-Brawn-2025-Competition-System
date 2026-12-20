@@ -10,6 +10,8 @@ import BrawnResults2026 from "./components/pages/BrawnResults2026";
 import Onboarding from "./components/pages/Onboarding";
 import CommunityBoard from "./components/pages/CommunityBoard";
 import CompetitionPlanning from "./components/pages/CompetitionPlanning";
+import StaffQuickLinks from "./components/pages/StaffQuickLinks";
+import "./styles/staff-resources.css";
 
 type Resource = { title: string; description: string; href: string; keywords?: string; action?: string };
 const tools: Resource[] = [
@@ -21,6 +23,7 @@ const planningTools: Resource[] = [
   { title: "Competition builder", description: "Configure event details, divisions, rounds, scoring rules, and schedules.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Build a competition" },
   { title: "Routesetting dashboard", description: "Assign setters, schedule sessions, track boulder progress, and export route plans.", href: "#routesetting/overview", keywords: "setting setter hold color grades wall forerun boulders CSV local", action: "Open setting dashboard" },
 ];
+const share: Resource = {title:"Waiver and Friday Team sign-up",description:"Copy the waiver, BAND invitation, and parent enrollment message.",href:"#desk/share",keywords:"waiver youth team Friday session parent email BAND invite copy",action:"Open shareable resources"};
 const desk: Resource[] = [
   { title: "End-of-day drawer count", description: "Reconcile the $200 drawer, include the sticky-note amount, and record shortages.", href: "#drawer/overview", keywords: "cash close coins rainmeter screenshot", action: "Read procedure" },
   { title: "Restore Rock Gym Pro check-in", description: "Troubleshoot the database connection from Computer 1 before changing Computer 2.", href: "#mysql/overview", keywords: "RGP MySQL disconnected check in server rainmeter", action: "Read procedure" },
@@ -56,7 +59,7 @@ const sccLinks: Resource[] = [
   { title: "SCC website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC website" },
 ];
 const community: Resource = { title: "Community events & classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open community board" };
-const allResources = [...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, community];
+const allResources = [...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, share, community];
 const nav = [
   { label: "Home", route: "home", href: "#home" },
   { label: "Battle of Brawn", route: "competition", href: "#brawn2026/overview" },
@@ -96,7 +99,7 @@ function Home() {
       {query && <button type="button" className="btn" onClick={() => setQuery("")}>Clear</button>}</div>
     </form>
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
-      <section><h2>During your shift</h2><ResourceGrid items={desk} /></section>
+      <section><h2>During your shift</h2><ResourceGrid items={[share,...desk]} /></section>
       <section><h2>Staff essentials</h2><div className="membership-reminder"><strong>Monthly membership review</strong><span>Enter changes, cancellations, and freezes before the 27th. <a href={sccLinks[0].href} target="_blank" rel="noreferrer">Find the spreadsheet</a>.</span></div><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
       <section><h2>Community events</h2><ResourceGrid items={[community]} /></section>
       <section><h2>Competition records</h2><ResourceGrid items={records} /></section>
@@ -132,6 +135,9 @@ function Brawn2025() {
 }
 
 export default function App() {
+  const [theme,setTheme] = useState<"dark"|"light">(()=>{try{return localStorage.getItem("scc-theme")==="light"?"light":"dark";}catch{return "dark";}});
+  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem("scc-theme",theme);}catch{/* Theme remains active for this visit. */}},[theme]);
+  const climbingYears = Math.max(0, Number(new Intl.DateTimeFormat("en-US",{year:"numeric",timeZone:"America/Denver"}).format(new Date())) - 2020);
   const [location, setLocation] = useState({ route: getRoute(), section: getSection() });
   useEffect(() => {
     const sync = () => setLocation({ route: getRoute(), section: getSection() });
@@ -142,7 +148,7 @@ export default function App() {
   const group = groupFor(route);
   useEffect(() => {
     // SOP pages own their section scrolling. Directories and result views start at the top.
-    if (!["drawer", "mysql", "onboarding"].includes(route)) window.scrollTo(0, 0);
+    if(route==="desk"&&section==="share"){requestAnimationFrame(()=>document.getElementById("share-resources")?.scrollIntoView({block:"start"}));}else if (!["drawer", "mysql", "onboarding"].includes(route)) window.scrollTo(0, 0);
   }, [route, section]);
   const compLinks = [
     { label: "2026 results", href: "#brawn2026/overview", active: route === "brawn2026" },
@@ -151,7 +157,7 @@ export default function App() {
     { label: "Routesetting", href: "#routesetting/overview", active: route === "routesetting" },
     { label: "Event tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
   ];
-  const deskLinks = [{label:"All procedures",href:"#desk/overview",active:route === "desk"}, {label:"Drawer count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP connection",href:"#mysql/overview",active:route === "mysql"}];
+  const deskLinks = [{label:"All procedures",href:"#desk/overview",active:route === "desk" && section !== "share"},{label:"Share links & messages",href:"#desk/share",active:route==="desk"&&section==="share"}, {label:"Drawer count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP connection",href:"#mysql/overview",active:route === "mysql"}];
   let page: React.ReactNode;
   switch (route) {
     case "drawer": page = <DrawerCounter />; break;
@@ -164,8 +170,8 @@ export default function App() {
     case "competition": page = <CompetitionTools />; break;
     case "competition-builder": page = <CompetitionPlanning view="builder" />; break;
     case "routesetting": page = <CompetitionPlanning view="setting" />; break;
-    case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
-    case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={staff}/><section><h2>Staff essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
+    case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
+    case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={[share,...staff]}/><section><h2>Staff essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
     case "community": page = <CommunityBoard />; break;
     case "onboarding": page = <Onboarding />; break;
     case "home": page = <Home />; break;
@@ -176,6 +182,7 @@ export default function App() {
     <header className="top"><div className="top-inner">
       <a href="#home" className="brand"><img src={process.env.PUBLIC_URL + "/SCC_OldLogo.jpg"} className="logo" alt="" /><div className="wordmark"><div className="title">Springs Climbing Center</div><div className="subtitle">Operations SOP Hub</div></div></a>
       <nav className="main-nav" aria-label="Main navigation">{nav.map(item => <a key={item.route} href={item.href} aria-current={group===item.route ? "page" : undefined}>{item.label}</a>)}</nav>
+      <div className="theme-control" role="group" aria-label="Color theme"><button type="button" aria-pressed={theme==="dark"} onClick={()=>setTheme("dark")}>Dark</button><button type="button" aria-pressed={theme==="light"} onClick={()=>setTheme("light")}>Light</button></div>
     </div>
     {(group === "competition" || group === "desk") && <nav className="sub-nav" aria-label={group === "competition" ? "Competition navigation" : "Front desk navigation"}>{(group === "competition" ? compLinks : deskLinks).map(item => <a key={item.href} href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>)}</nav>}
     </header>
@@ -184,6 +191,6 @@ export default function App() {
       {route === "onboarding" && <div className="tool-navigation"><a href="#staff/overview">All staff resources</a></div>}
       {page}
     </main>
-    <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for six years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
+    <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
   </div>;
 }
