@@ -62,9 +62,9 @@ const sccSite = "https://springsclimbingcenter.com/";
 const driveSearch = (title: string) => "https://drive.google.com/drive/u/0/search?q=" + encodeURIComponent(title);
 const googleCalendar = "https://calendar.google.com/calendar/";
 const sccLinks: Resource[] = [
-  { title: CANCELLED_MEMBERSHIPS_SHEET, icon:"sheets", description: "Review the cancelled memberships spreadsheet in SCC Google Drive. Record membership changes, cancellations, and freezes before the 27th of each month.", href: driveSearch(CANCELLED_MEMBERSHIPS_SHEET), keywords: "membership billing cancellation freeze monthly cutoff 27", action: "Find the Google Sheet" },
-  { title: "Youth Team", icon:"sheets", description: "The SCC Google Drive sheet is the source of truth for Competition Team and Friday Team details, rosters, pricing, session times, and waitlists.", href: driveSearch("Youth Team"), keywords: "coach comp friday youth roster prices classes", action: "Find the Google Sheet" },
-  { title: "Friday Team Calendar", icon:"calendar", description: "Both weekly Friday Team sessions are posted on Sunday night. Check assigned coaches, time changes, cancellations, and holiday exceptions before each session.", href: googleCalendar, keywords: "google schedule friday coaches holiday cancellation", action: "Open Google Calendar" },
+  { title: "Membership Cancellations", icon:"sheets", description: "Sheet: "+CANCELLED_MEMBERSHIPS_SHEET+". Record changes, cancellations, and freezes before the 27th.", href: driveSearch(CANCELLED_MEMBERSHIPS_SHEET), keywords: "membership billing cancellation freeze monthly cutoff 27", action: "Find the Google Sheet" },
+  { title: "Youth Team", icon:"sheets", description: "Competition and Friday Team rosters, pricing, session times, and waitlists.", href: driveSearch("Youth Team"), keywords: "coach comp friday youth roster prices classes", action: "Find the Google Sheet" },
+  { title: "Friday Team Calendar", icon:"calendar", description: "Posted Sunday nights. Check both sessions, coaches, time changes, cancellations, and holiday exceptions.", href: googleCalendar, keywords: "google schedule friday coaches holiday cancellation", action: "Open Google Calendar" },
   { title: "SCC Website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC Website" },
 ];
 const community: Resource = { title: "Community Events & Classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open Community Board" };
@@ -88,7 +88,7 @@ function groupFor(route: string) {
 
 function ResourceGrid({ items }: { items: Resource[] }) {
   return <div className="resource-grid">{items.map(item => <a className="resource-card" key={item.href} href={item.href} {...(item.href.startsWith("https://") ? {target:"_blank",rel:"noopener noreferrer"} : {})}>
-    <h3>{item.icon&&<GoogleIcon kind={item.icon}/>} {item.title}</h3>{item.workInProgress&&<span className="wip-label">Work in progress</span>}<p>{item.description}</p><span className="resource-action">{item.action || "Open resource"}</span>
+    <h3>{item.icon&&<GoogleIcon kind={item.icon}/>}<span className="resource-title">{item.title}</span></h3>{item.workInProgress&&<span className="wip-label">Work in progress</span>}<p>{item.description}</p><span className="resource-action">{item.action || "Open resource"}</span>
   </a>)}</div>;
 }
 
@@ -183,7 +183,7 @@ export default function App() {
     case "scoring-desk": page = <CompetitionDesk />; break;
     case "routesetting": page = section==="lab"?<><div className="builder-wip">Experimental routesetting workspace, not in use for staff operations.</div><CompetitionPlanning view="setting" /></>:<Directory title="Routesetting Schedule" description="Next wall reset and upcoming events."><HomeOperations/><a className="btn" href="#home">Go to Home</a><details className="source-details"><summary>Experimental Planning Workspace</summary><a href="#routesetting/lab">Open routesetting planning tool (work in progress)</a></details></Directory>; break;
     case "desk": page = <Directory title="Front Desk Procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><OperatingHours/><BillingReminder/><FrontDeskReference/><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common Tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
-    case "staff": page = <Directory title="Staff Guide" description="Staff directory, onboarding, timekeeping, scheduling, and front desk policies."><StaffDirectory youthSheetUrl={driveSearch("Youth Team")}/><section><h2>Staff Procedures</h2><ResourceGrid items={[share,...staff]}/></section><section><h2>Staff Essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
+    case "staff": page = <Directory title="Staff Guide" description="Staff directory, onboarding, timekeeping, scheduling, and front desk policies."><StaffDirectory youthSheetUrl={driveSearch("Youth Team")}/><section className="staff-procedures"><h2>Staff Procedures</h2><ResourceGrid items={[share,...staff]}/></section><section><h2>Staff Essentials</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
     case "community": page = <CommunityBoard key={section} section={section} />; break;
     case "onboarding": page = <Onboarding />; break;
     case "home": page = <Home />; break;
