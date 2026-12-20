@@ -50,3 +50,12 @@
 .staff-directory-contact p{margin:0;flex:1 1 300px}
 @media(max-width:800px){.team-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-directory-grid>.team-card:last-child{grid-column:1/-1}}
 @media(max-width:520px){.team-directory-grid{grid-template-columns:1fr}}
+
+.comp-wall-edit{display:grid;gap:.45rem;margin:.65rem 0;padding:.7rem;border:1px solid var(--line);border-radius:8px}
+.comp-wall-edit label{display:grid;gap:.3rem;font-size:.83rem;font-weight:650}
+.comp-wall-edit input{max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:.5rem;font:inherit}
+.comp-wall-edit button{justify-self:start}
+.comp-wall-confirm{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--ink);margin-top:.3rem}
+.comp-wall-confirm input{accent-color:#b53038;flex:none}
+.reset-confirmed{color:#78c68c}.reset-tentative{color:var(--red-2)}
+[data-theme="light"] .reset-confirmed{color:#236b37}

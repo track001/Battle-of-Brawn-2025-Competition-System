@@ -111,7 +111,7 @@ function Home() {
       <BillingReminder/><HomeOperations/><DesktopWidgetReference/>
       <section><h2>During Your Shift</h2><ResourceGrid items={[share,...desk]} /></section>
       <section><h2>Staff Essentials</h2><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
-      <section><h2>Competition Records</h2><ResourceGrid items={records} /></section>
+      <section><h2>Competition Records</h2><p className="small">Battle of Brawn is SCC’s annual bouldering competition, with Citizens and Open divisions. Use these records to answer questions about previous events, schedules, and results.</p><ResourceGrid items={records} /></section>
       <section><h2>Plan and Run a Competition</h2><ResourceGrid items={[...planningTools,...tools]} /></section>
       <section><h2>Staff Guide</h2><ResourceGrid items={staff} /></section>
     </>}
@@ -133,7 +133,7 @@ function CompetitionTools() {
 }
 
 function Brawn2025() {
-  return <Directory title="Battle of Brawn 2025" description="October 24–25, 2025 · Competition system development and event archive">
+  return <Directory title="Battle of Brawn 2025" description="October 24–25, 2025 · SCC’s annual bouldering competition, with Citizens and Open rounds. Competition system development and event archive.">
     <div className="guide-note"><strong>Archive status</strong><p>The repository documents the scoring workflow and tools used for 2025. A verified public 2025 standings file is not included in this repository; the live tools below are not archived results.</p></div>
     <section><h2>Citizen Competition Scoring</h2><p>Developed for an event anticipating more than 300 competitors. The Python workflow processed Google Forms and Sheets data to generate ranked standings by category.</p>
       <ol className="workflow"><li><strong>Collect</strong><span>Export the submitted competition data from Google Forms or Sheets.</span></li><li><strong>Validate</strong><span>Normalize manually entered values, review inconsistent entries, and confirm competitor categories.</span></li><li><strong>Rank</strong><span>Apply competition scoring and ranking logic, then produce ordered results by category.</span></li><li><strong>Review</strong><span>Resolve anomalies before publishing the verified standings.</span></li></ol>

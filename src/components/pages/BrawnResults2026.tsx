@@ -869,7 +869,7 @@ export default function BrawnResults2026({ section = "overview" }: { section?: s
       <header className="brawn26-header" id="brawn26-overview">
         <div className="brawn26-headerline">November 6–7, 2026 · Springs Climbing Center</div>
         <h1>Battle of Brawn 2026</h1>
-        <p>Official competition results, livestream replay, and event archive.</p>
+        <p>Battle of Brawn is SCC’s annual bouldering competition, featuring Citizens rounds and Open qualifiers and finals. Staff can find event schedules, scorecards, published results, and production records here.</p>
         <nav className="brawn26-nav" aria-label="2026 archive sections">
           {tabs.map(tab=><a key={tab.id} href={"#brawn2026/"+tab.id} aria-current={selected===tab.id?"page":undefined}>{tab.label}</a>)}
         </nav>

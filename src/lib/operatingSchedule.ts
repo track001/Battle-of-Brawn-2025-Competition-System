@@ -21,4 +21,20 @@ export const fullDateLabel=(date:string)=>new Intl.DateTimeFormat("en-US",{weekd
 export const dayHours=(date:string)=>{const holiday=holidayHours.find(x=>x.date===date);return {weekday:WEEKDAYS[weekdayIndex(date)],hours:holiday?.details||HOURS[WEEKDAYS[weekdayIndex(date)]].replace(" – "," to "),holiday};};
 export const upcomingExceptions=(date:string,days=30)=>[...holidayHours,...fridayExceptions].filter(x=>x.date>=date&&x.date<=datePlus(date,days)).sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind));
 export const COMP_WALL_LAST_RESET="2026-12-10";
-export function nextCompWall(date:string){const elapsed=Math.round((Date.parse(date+"T00:00:00Z")-Date.parse(COMP_WALL_LAST_RESET+"T00:00:00Z"))/86400000);return datePlus(COMP_WALL_LAST_RESET,Math.max(1,Math.ceil(elapsed/21))*21)}
+export const COMP_WALL_FIRST_TENTATIVE=datePlus(COMP_WALL_LAST_RESET,21);
+export const COMP_WALL_KEY="scc.comp-wall.schedule.v1";
+export type CompWallPlan={anchor:string;confirmed:string[]};
+export const isThursday=(date:string)=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+"T00:00:00Z"))&&new Date(date+"T00:00:00Z").toISOString().slice(0,10)===date&&weekdayIndex(date)===3;
+export function nextCompWall(date:string,anchor=COMP_WALL_FIRST_TENTATIVE){
+ const elapsed=Math.round((Date.parse(date+"T00:00:00Z")-Date.parse(anchor+"T00:00:00Z"))/86400000);
+ return datePlus(anchor,Math.max(0,Math.ceil(elapsed/21))*21);
+}
+export function upcomingCompWalls(date:string,anchor=COMP_WALL_FIRST_TENTATIVE,days=30){
+ const end=datePlus(date,days);const result:string[]=[];
+ for(let d=nextCompWall(date,anchor);d<=end;d=datePlus(d,21))result.push(d);
+ return result;
+}
+export function parseCompWallPlan(raw:string|null):CompWallPlan{
+ try{const p=JSON.parse(raw||"null");if(p&&isThursday(p.anchor)&&Array.isArray(p.confirmed))return {anchor:p.anchor,confirmed:p.confirmed.filter((d:unknown)=>typeof d==="string"&&isThursday(d)&&d>=p.anchor&&nextCompWall(d,p.anchor)===d)};}catch{/* Use default rotation. */}
+ return {anchor:COMP_WALL_FIRST_TENTATIVE,confirmed:[]};
+}

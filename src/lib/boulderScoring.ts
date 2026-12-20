@@ -6,6 +6,7 @@ export const PRESETS = {
 } as const;
 export type Preset=keyof typeof PRESETS;
 export const DEFAULT_MASTERS_AGE=40;
+export const parseMastersAge=(input:string):number|null=>/^\d{2}$/.test(input)&&Number(input)>=40&&Number(input)<=80?Number(input):null;
 export const brawnCategories=(mastersAge=DEFAULT_MASTERS_AGE)=>[
  ...["Recreational","Intermediate","Advanced","Open"].flatMap(division=>[division+" Women",division+" Men"]),
  "Master's ("+mastersAge+"+) Combined",
@@ -25,7 +26,9 @@ export const CARD_KEY="scc.scorecard.v1";
 export const blank=():Result=>({top:0,zone:0,low:0});
 export const newSession=(config:CardConfig=initialCard):Session=>({version:1,config:{...config},athletes:[],clock:{duration:config.minutes*60,remaining:config.minutes*60,end:null,phase:"Climb"},mode:"both",division:"All categories",showQR:false,updated:Date.now()});
 export const boulderValue=(c:CardConfig,i:number)=>c.base+(c.valueMode==="progressive"?i*c.step:0);
-export const categories=(c:CardConfig)=>Array.from(new Set(c.categories.split(",").map(v=>v.trim()).filter(Boolean))).slice(0,30);
+const categoryList=(c:CardConfig)=>Array.from(new Set(c.categories.split(/[,\n]+/).map(v=>v.trim()).filter(Boolean)));
+export const categories=(c:CardConfig)=>categoryList(c).slice(0,30);
+export const categoryError=(c:CardConfig)=>!categoryList(c).length?"Enter at least one award division.":categoryList(c).length>30?"Use 30 or fewer award divisions.":"";
 export const numberWithin=(v:number,min:number,max:number)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):min;
 export const nextResult=(r:Result,key:keyof Result,n:number,format:Preset):Result=>{
   const a={...r,[key]:numberWithin(n,0,200)};
@@ -82,7 +85,7 @@ export function readCard():CardConfig {
   const c=JSON.parse(localStorage.getItem(CARD_KEY)||"null");
   if(!c||!(c.format in PRESETS))return {...initialCard};
   const brawn=c.categoryMode==="brawn" || (!c.categoryMode&&c.categories==="Recreational, Intermediate, Advanced, Open");
-  const mastersAge=numberWithin(c.mastersAge??DEFAULT_MASTERS_AGE,18,100);
+  const mastersAge=parseMastersAge(String(c.mastersAge??DEFAULT_MASTERS_AGE))??DEFAULT_MASTERS_AGE;
   return {...initialCard,...c,categoryMode:brawn?"brawn":"custom",mastersAge,categories:brawn?brawnCategoriesText(mastersAge):c.categories};
  }catch{return {...initialCard}}
 }

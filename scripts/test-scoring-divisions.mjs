@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {initialCard,categories,brawnCategoriesText,readCard,readSession,newSession,rank,blank,CARD_KEY,SESSION_KEY} from "../src/lib/boulderScoring.ts";
+import {initialCard,categories,brawnCategoriesText,readCard,readSession,newSession,rank,blank,CARD_KEY,SESSION_KEY,parseMastersAge,categoryError} from "../src/lib/boulderScoring.ts";
 const map=new Map();
 globalThis.localStorage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
 assert.equal(categories(readCard()).length,12);
@@ -21,3 +21,14 @@ assert.equal(categories(readSession().config).length,4);
 const athletes=["Recreational Women","Recreational Men","Master's (40+) Combined","Master's (40+) Combined"].map((category,i)=>({id:String(i),name:"Test "+i,category,started:true,priorRank:0,results:[{...blank(),top:i+1}]}));
 assert.deepEqual(rank(initialCard,athletes).map(x=>x.rank),[1,1,1,2]);
 console.log("Category, editable age, storage migration, and division rank tests passed.");
+
+for(const age of ["40","45","80"])assert.equal(parseMastersAge(age),Number(age));
+for(const age of ["","39","81","4a","40.5","4e1"," 40","040","-40"])assert.equal(parseMastersAge(age),null);
+map.set(CARD_KEY,JSON.stringify({...initialCard,mastersAge:18}));assert.equal(readCard().mastersAge,40);
+map.set(CARD_KEY,JSON.stringify({...initialCard,mastersAge:99}));assert.equal(readCard().mastersAge,40);
+const customized={...initialCard,categoryMode:"custom",categories:"Open Women\nOpen Men, Adaptive Combined"};
+assert.deepEqual(categories(customized),["Open Women","Open Men","Adaptive Combined"]);
+assert.equal(categoryError(customized),"");
+assert.ok(categoryError({...customized,categories:""}));
+assert.ok(categoryError({...customized,categories:Array.from({length:31},(_,i)=>"Group "+i).join("\n")}));
+console.log("Master's age validation and custom division tests passed.");
