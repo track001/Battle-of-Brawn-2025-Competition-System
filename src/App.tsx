@@ -12,14 +12,20 @@ import CommunityBoard from "./components/pages/CommunityBoard";
 import CompetitionPlanning from "./components/pages/CompetitionPlanning";
 import StaffQuickLinks from "./components/pages/StaffQuickLinks";
 import "./styles/staff-resources.css";
+import ScorecardBuilder from "./components/pages/ScorecardBuilder";
+import CompetitionDesk,{AudienceDisplay} from "./components/pages/CompetitionDesk";
+import "./styles/competition-desk.css";
 
 type Resource = { title: string; description: string; href: string; keywords?: string; action?: string };
 const tools: Resource[] = [
   { title: "Finals projector", description: "Enter boulder scores, verify rankings, and display live standings.", href: "#finals/overview", keywords: "score tops zones attempts qualifier leaderboard", action: "Open projector" },
   { title: "Finals timer", description: "Run timed rounds with countdown cues, pause, and blackout controls.", href: "#timer/overview", keywords: "clock countdown sound fullscreen rounds", action: "Open timer" },
+  { title: "Public scoreboard", description: "Watch the current competition standings and shared clock on any device.", href: "#tv/live", keywords: "TV audience spectators broadcast scoreboard", action: "View live display" },
   { title: "Raffle generator", description: "Import eligible names, draw winners, and export a record.", href: "#raffle/overview", keywords: "prizes csv undo random", action: "Open raffle" },
 ];
 const planningTools: Resource[] = [
+  { title: "Scorecard builder", description: "Generate printable boulder scorecards and submission QR codes.", href: "#scorecard/overview", keywords: "print pdf QR scorecard redpoint", action: "Build scorecard" },
+  { title: "Scoring desk", description: "Enter scores, control the shared clock, and publish the public TV display.", href: "#scoring-desk/overview", keywords: "live results IFSC USAC audience TV broadcast", action: "Open scoring desk" },
   { title: "Competition builder", description: "Configure event details, divisions, rounds, scoring rules, and schedules.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Build a competition" },
   { title: "Routesetting dashboard", description: "Assign setters, schedule sessions, track boulder progress, and export route plans.", href: "#routesetting/overview", keywords: "setting setter hold color grades wall forerun boulders CSV local", action: "Open setting dashboard" },
 ];
@@ -70,7 +76,7 @@ const nav = [
 const getRoute = () => window.location.hash.replace(/^#/, "").split("/")[0] || "home";
 const getSection = () => window.location.hash.split("/")[1] || "overview";
 function groupFor(route: string) {
-  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle", "competition-builder", "routesetting"].includes(route)) return "competition";
+  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle", "competition-builder", "routesetting", "scorecard", "scoring-desk"].includes(route)) return "competition";
   if (["desk", "drawer", "mysql"].includes(route)) return "desk";
   if (["staff", "onboarding"].includes(route)) return "staff";
   if (route === "community") return "community";
@@ -154,6 +160,8 @@ export default function App() {
     { label: "2026 results", href: "#brawn2026/overview", active: route === "brawn2026" },
     { label: "2025 archive", href: "#brawn2025/overview", active: route === "brawn2025" },
     { label: "Competition builder", href: "#competition-builder/overview", active: route === "competition-builder" },
+    { label: "Scorecards", href: "#scorecard/overview", active: route === "scorecard" },
+    { label: "Scoring desk", href: "#scoring-desk/overview", active: route === "scoring-desk" },
     { label: "Routesetting", href: "#routesetting/overview", active: route === "routesetting" },
     { label: "Event tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
   ];
@@ -169,6 +177,8 @@ export default function App() {
     case "brawn2025": page = <Brawn2025 />; break;
     case "competition": page = <CompetitionTools />; break;
     case "competition-builder": page = <CompetitionPlanning view="builder" />; break;
+    case "scorecard": page = <ScorecardBuilder />; break;
+    case "scoring-desk": page = <CompetitionDesk />; break;
     case "routesetting": page = <CompetitionPlanning view="setting" />; break;
     case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
     case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={[share,...staff]}/><section><h2>Staff essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
@@ -177,6 +187,7 @@ export default function App() {
     case "home": page = <Home />; break;
     default: page = <Directory title="Resource not found"><p>This link does not match an available procedure. <a href="#home">Return to the hub</a>.</p></Directory>;
   }
+  if(route==="tv")return <AudienceDisplay remote={section==="live"}/>;
   return <div className="scc-root">
     <a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault(); document.getElementById("main-content")?.focus();}}>Skip to content</a>
     <header className="top"><div className="top-inner">
@@ -191,6 +202,6 @@ export default function App() {
       {route === "onboarding" && <div className="tool-navigation"><a href="#staff/overview">All staff resources</a></div>}
       {page}
     </main>
-    <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
+    <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter. A board climber at heart, she has undergone three climbing-related knee surgeries involving her ACL, meniscus, and PCL each time. Her routesetting tag is <strong>a4s</strong>, and her board climbing account is <strong>@a4s_board_account</strong>.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
   </div>;
 }

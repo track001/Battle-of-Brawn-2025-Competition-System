@@ -1,5 +1,5 @@
 export const STORAGE_KEY = "scc.competition.planning.v1";
-export const formats = ["Traditional redpoint", "Modified redpoint", "Tops and zones", "Points-based boulder", "Custom"] as const;
+export const formats = ["Traditional redpoint", "Modified redpoint", "Tops and zones", "Points-based boulder", "Custom", "USAC Modified Redpoint", "2018 IFSC Boulder", "2025 IFSC Boulder"] as const;
 export const stages = ["Planned", "Holds selected", "Set", "Forerunning", "Needs changes", "Ready"] as const;
 export const eventStates = ["Draft", "Planning", "Ready", "Completed", "Archived"] as const;
 export type Format = typeof formats[number];
@@ -24,8 +24,8 @@ export interface Workspace { version: 1; selectedId: string; competitions: Compe
 export const emptyWorkspace = (): Workspace => ({version:1, selectedId:"", competitions:[]});
 export const id = () => Array.from(window.crypto.getRandomValues(new Uint8Array(12))).map(v => v.toString(16).padStart(2,"0")).join("");
 export const newRound = (name = "Qualifiers", format: Format = "Traditional redpoint"): Round => ({
-  id:id(), name, format, boulders:format==="Traditional redpoint"?30:4, counted:format==="Traditional redpoint"?5:4,
-  minutes:format==="Traditional redpoint"?180:4, divisions:"", date:"", time:"", tieBreak:"Confirm with competition lead", rules:""
+  id:id(), name, format, boulders:format==="Traditional redpoint"?30:format.toLowerCase().includes("modified")?8:4, counted:format==="Traditional redpoint"?5:format.toLowerCase().includes("modified")?8:4,
+  minutes:format==="Traditional redpoint"?180:format.toLowerCase().includes("modified")?120:4, divisions:"", date:"", time:"", tieBreak:"Confirm with competition lead", rules:""
 });
 export const newBoulder = (roundId:string, number:string):Boulder => ({
   id:id(),roundId,number,wall:"",color:"",grade:"",style:"",setter:"",holds:"",date:"",status:"Planned",points:0,notes:""

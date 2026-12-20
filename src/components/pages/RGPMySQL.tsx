@@ -519,7 +519,7 @@ export default function RGPMySQL() {
         {/* TEMPORARY MANUAL CHECK-IN FALLBACK                               */}
         {/* ================================================================ */}
 
-        <section id="fallback"><h2>Manual check-in fallback</h2><div className="card"><h3>Record scans in Notepad</h3>
+        <section id="fallback"><h2>Manual check-in fallback</h2><div className="card"><h3 className="notepad-heading"><img src={process.env.PUBLIC_URL+"/notepad.svg"} width={24} height={24} alt=""/>Record scans in Notepad</h3>
 
           <p>
             If Computer 2 still cannot connect to Rock Gym Pro, you can

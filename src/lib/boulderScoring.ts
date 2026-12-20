@@ -1,0 +1,72 @@
+export const PRESETS = {
+  redpoint:{label:"Traditional Redpoint",description:"Complete any assigned boulders during the round. Add the highest-valued completed climbs (usually five). Local events can use attempts as a tie-break; specify the event rule before climbing.",link:"https://usaclimbing.org/wp-content/uploads/2026/02/USA_Climbing_Rulebook_2025-2026.20260209.pdf#page=84"},
+  modified:{label:"USAC Modified Redpoint",description:"Competitors attempt category-assigned boulders, usually with a limit on attempts. Top = 25, zone = 10, and optional low zone = 5. Deduct 0.1 for each prior unsuccessful attempt to that achievement; sum all assigned boulders. Select one or two zones per event.",link:"https://usaclimbing.org/wp-content/uploads/2026/02/USA_Climbing_Rulebook_2025-2026.20260209.pdf#page=81"},
+  ifsc2018:{label:"2018 IFSC Boulder",description:"Rank by most tops, then most zones, then fewest attempts to tops, then fewest attempts to zones. A top earns the zone even if the marked hold was skipped. Apply previous-round countback where required.",link:"https://itsrcowebs.com/Files/archives/article/100015/aebb36ce99ec4bc0994012c5d23834a3_IFSC-Rules_2018_V1.5.pdf#page=46"},
+  ifsc2025:{label:"2025 IFSC Boulder",description:"Each boulder earns up to 25 points for a top or 10 for a zone. Subtract 0.1 per earlier unsuccessful attempt to the achievement. The best nonnegative result per boulder counts; sum all boulders. Apply applicable countback separately.",link:"https://www.worldclimbing.com/news/new-rule-changes-take-effect-for-ifsc-world-cup-series-2025"}
+} as const;
+export type Preset=keyof typeof PRESETS;
+export type CardConfig={title:string;round:string;date:string;format:Preset;count:number;counted:number;valueMode:"progressive"|"even";base:number;step:number;twoZones:boolean;tieAttempts:boolean;categories:string;minutes:number;url:string;rules:string};
+export const initialCard:CardConfig={title:"SCC Competition",round:"Citizens",date:"",format:"redpoint",count:30,counted:5,valueMode:"progressive",base:100,step:100,twoZones:true,tieAttempts:true,categories:"Recreational, Intermediate, Advanced, Open",minutes:180,url:"",rules:"Record the attempt number on which you reach each scoring hold. Leave unearned achievements blank. Have the designated judge or witness initial the row. Return the paper scorecard to staff after submitting, if required."};
+export type Result={top:number;zone:number;low:number};
+export type Athlete={id:string;name:string;category:string;priorRank:number;results:Result[];started:boolean};
+export type Clock={duration:number;remaining:number;end:number|null;phase:string};
+export type Session={version:1;config:CardConfig;athletes:Athlete[];clock:Clock;mode:"both"|"scores"|"clock";division:string;showQR:boolean;updated:number};
+export const SESSION_KEY="scc.live.boulder.v1";
+export const CARD_KEY="scc.scorecard.v1";
+export const blank=():Result=>({top:0,zone:0,low:0});
+export const newSession=(config:CardConfig=initialCard):Session=>({version:1,config:{...config},athletes:[],clock:{duration:config.minutes*60,remaining:config.minutes*60,end:null,phase:"Climb"},mode:"both",division:"All categories",showQR:false,updated:Date.now()});
+export const boulderValue=(c:CardConfig,i:number)=>c.base+(c.valueMode==="progressive"?i*c.step:0);
+export const categories=(c:CardConfig)=>Array.from(new Set(c.categories.split(",").map(v=>v.trim()).filter(Boolean))).slice(0,30);
+export const numberWithin=(v:number,min:number,max:number)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):min;
+export const nextResult=(r:Result,key:keyof Result,n:number,format:Preset):Result=>{
+  const a={...r,[key]:numberWithin(n,0,200)};
+  if(format==="ifsc2018" && a.top>0 && (!a.zone||a.zone>a.top)) a.zone=a.top;
+  // Keep the recorded earlier zone/low-zone attempts if the athlete reaches the top.
+  return a;
+};
+export function pointsTenths(r:Result,format:Preset,twoZones:boolean):number {
+  const p=(a:number,value:number)=>a>0?Math.max(0,value-(a-1)):0;
+  return Math.max(p(r.top,250),p(r.zone,100),format==="modified"&&twoZones?p(r.low,50):0);
+}
+export function score(c:CardConfig,a:Athlete){
+ const rows=Array.from({length:c.count},(_,i)=>a.results[i]||blank());
+ const completed=rows.map((r,i)=>({r,i,points:boulderValue(c,i)})).filter(x=>x.r.top>0).sort((a,b)=>b.points-a.points||a.r.top-b.r.top);
+ const selected=completed.slice(0,Math.min(c.count,c.counted));
+ const tops=rows.filter(r=>r.top>0).length;
+ const zoneAttempts=rows.map(r=>c.format==="ifsc2018"&&r.top>0?Math.min(r.zone||r.top,r.top):r.zone);
+ const zones=zoneAttempts.filter(Boolean).length;
+ const topAttempts=rows.reduce((a,r)=>a+r.top,0);
+ const zoneTotal=zoneAttempts.reduce((a,r)=>a+r,0);
+ const redAttempts=selected.reduce((a,r)=>a+r.r.top,0);
+ const redTotal=selected.reduce((a,r)=>a+r.points,0);
+ const pts=rows.reduce((a,r)=>a+pointsTenths(r,c.format,c.twoZones),0);
+ const key=c.format==="redpoint"?[redTotal,...(c.tieAttempts?[-redAttempts]:[])]:c.format==="ifsc2018"?[tops,zones,-topAttempts,-zoneTotal]:[pts];
+ const display=c.format==="redpoint"?redTotal.toLocaleString("en-US")+" pts":c.format==="ifsc2018"?tops+"T / "+zones+"Z · "+topAttempts+" / "+zoneTotal+" attempts":(pts/10).toFixed(1)+" pts";
+ return {key,display,tops,zones,topAttempts,zoneTotal,redAttempts,redTotal,pts,selected};
+}
+export function rank(c:CardConfig,athletes:Athlete[]){
+ const rows=athletes.map(a=>({a,...score(c,a)}));
+ const cmp=(a:typeof rows[number],b:typeof rows[number])=>{
+  if(a.a.started!==b.a.started)return a.a.started?-1:1;
+  for(let i=0;i<a.key.length;i++)if(a.key[i]!==b.key[i])return b.key[i]-a.key[i];
+  // Countback is applied only when both ranks have been verified and entered.
+  if(c.format!=="redpoint"&&a.a.priorRank>0&&b.a.priorRank>0&&a.a.priorRank!==b.a.priorRank)return a.a.priorRank-b.a.priorRank;
+  return 0;
+ };
+ // Sort using a consistent countback policy for an entire division; if any
+ // started climber lacks a prior rank, leave all remaining score ties shared.
+ const result:Array<typeof rows[number]&{rank:number|null}>=[];
+ for(const category of Array.from(new Set(rows.map(r=>r.a.category)))){
+  const group=rows.filter(r=>r.a.category===category);
+  const countback=group.filter(r=>r.a.started).every(r=>r.a.priorRank>0);
+  const compare=(a:typeof rows[number],b:typeof rows[number])=>{if(!countback&&c.format!=="redpoint"){if(a.a.started!==b.a.started)return a.a.started?-1:1;for(let i=0;i<a.key.length;i++)if(a.key[i]!==b.key[i])return b.key[i]-a.key[i];return 0;}return cmp(a,b)};
+  group.sort((a,b)=>compare(a,b)||a.a.name.localeCompare(b.a.name));
+  let place=0;group.forEach((v,i)=>{if(i===0||compare(v,group[i-1]))place=i+1;result.push({...v,rank:v.a.started?place:null})});
+ }return result;
+}
+export function seconds(clock:Clock,now=Date.now()){return clock.end===null?clock.remaining:Math.max(0,Math.ceil((clock.end-now)/1000))}
+export const clockText=(s:number)=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+export function safeUrl(raw:string):string {try{const u=new URL(raw.trim());return u.protocol==="https:"&&!u.username&&!u.password&&u.href.length<=700?u.href:""}catch{return ""}}
+export function readCard():CardConfig {try{const c=JSON.parse(localStorage.getItem(CARD_KEY)||"null");return c&&c.format in PRESETS?{...initialCard,...c}: {...initialCard}}catch{return {...initialCard}}}
+export function readSession():Session|null{try{const raw=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");if(!raw||raw.version!==1||!raw.config||!(raw.config.format in PRESETS)||!Array.isArray(raw.athletes)||!raw.clock)return null;return raw as Session;}catch{return null}}
+export function csvResults(s:Session){const rows=rank(s.config,s.athletes);const escape=(v:unknown)=>{let t=String(v??"");if(/^[=+@-]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};const header=["Category","Rank","Display name","Score","Tops","Zones","Attempts to tops","Attempts to zones","Previous rank",...Array.from({length:s.config.count},(_,i)=>"B"+(i+1)+" top/zone/low attempts")];return [header,...rows.map(r=>[r.a.category,r.rank??"Not started",r.a.name,r.display,r.tops,r.zones,r.topAttempts,r.zoneTotal,r.a.priorRank||"",...Array.from({length:s.config.count},(_,i)=>{const v=r.a.results[i]||blank();return [v.top,v.zone,v.low].join("/")})])].map(row=>row.map(escape).join(",")).join("\r\n")}
