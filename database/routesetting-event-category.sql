@@ -1,0 +1,1 @@
+alter table public.scc_event_revisions drop constraint scc_event_revisions_category_check, add constraint scc_event_revisions_category_check check (category in ('Community','Class','Competition','Other','Routesetting'));

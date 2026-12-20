@@ -15,8 +15,11 @@ import "./styles/staff-resources.css";
 import ScorecardBuilder from "./components/pages/ScorecardBuilder";
 import CompetitionDesk,{AudienceDisplay} from "./components/pages/CompetitionDesk";
 import "./styles/competition-desk.css";
+import HomeOperations,{OperatingHours,BillingReminder,FrontDeskReference} from "./components/pages/HomeOperations";
+import {GoogleIcon} from "./components/pages/GoogleIcon";
+import "./styles/home-operations.css";
 
-type Resource = { title: string; description: string; href: string; keywords?: string; action?: string };
+type Resource = { title: string; description: string; href: string; keywords?: string; action?: string; icon?: "calendar"|"sheets"; workInProgress?:boolean };
 const tools: Resource[] = [
   { title: "Finals projector", description: "Enter boulder scores, verify rankings, and display live standings.", href: "#finals/overview", keywords: "score tops zones attempts qualifier leaderboard", action: "Open projector" },
   { title: "Finals timer", description: "Run timed rounds with countdown cues, pause, and blackout controls.", href: "#timer/overview", keywords: "clock countdown sound fullscreen rounds", action: "Open timer" },
@@ -26,8 +29,7 @@ const tools: Resource[] = [
 const planningTools: Resource[] = [
   { title: "Scorecard builder", description: "Generate printable boulder scorecards and submission QR codes.", href: "#scorecard/overview", keywords: "print pdf QR scorecard redpoint", action: "Build scorecard" },
   { title: "Scoring desk", description: "Enter scores, control the shared clock, and publish the public TV display.", href: "#scoring-desk/overview", keywords: "live results IFSC USAC audience TV broadcast", action: "Open scoring desk" },
-  { title: "Competition builder", description: "Configure event details, divisions, rounds, scoring rules, and schedules.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Build a competition" },
-  { title: "Routesetting dashboard", description: "Assign setters, schedule sessions, track boulder progress, and export route plans.", href: "#routesetting/overview", keywords: "setting setter hold color grades wall forerun boulders CSV local", action: "Open setting dashboard" },
+  { title: "Competition builder", description: "Experimental planning for events, divisions, rounds, rules, and schedules. Not required for SCC operations.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Open work in progress", workInProgress:true },
 ];
 const share: Resource = {title:"Waiver and Friday Team sign-up",description:"Copy the waiver, BAND invitation, and parent enrollment message.",href:"#desk/share",keywords:"waiver youth team Friday session parent email BAND invite copy",action:"Open shareable resources"};
 const desk: Resource[] = [
@@ -59,9 +61,9 @@ const sccSite = "https://springsclimbingcenter.com/";
 const driveSearch = (title: string) => "https://drive.google.com/drive/u/0/search?q=" + encodeURIComponent(title);
 const googleCalendar = "https://calendar.google.com/calendar/";
 const sccLinks: Resource[] = [
-  { title: "Cancelled memberships", description: "Review the CancelledMemberships2024 v2 spreadsheet in SCC Google Drive. Record membership changes, cancellations, and freezes before the 27th of each month.", href: driveSearch("CancelledMemberships2024 v2"), keywords: "membership billing cancellation freeze monthly cutoff 27", action: "Find the Google Sheet" },
-  { title: "Youth Team", description: "The SCC Google Drive sheet is the source of truth for Competition Team and Friday Team details, rosters, pricing, session times, and waitlists.", href: driveSearch("Youth Team"), keywords: "coach comp friday youth roster prices classes", action: "Find the Google Sheet" },
-  { title: "Friday Team calendar", description: "Both weekly Friday Team sessions are posted on Sunday night. Check assigned coaches, time changes, cancellations, and holiday exceptions before each session.", href: googleCalendar, keywords: "google schedule friday coaches holiday cancellation", action: "Open Google Calendar" },
+  { title: "Cancelled memberships", icon:"sheets", description: "Review the CancelledMemberships2024 v2 spreadsheet in SCC Google Drive. Record membership changes, cancellations, and freezes before the 27th of each month.", href: driveSearch("CancelledMemberships2024 v2"), keywords: "membership billing cancellation freeze monthly cutoff 27", action: "Find the Google Sheet" },
+  { title: "Youth Team", icon:"sheets", description: "The SCC Google Drive sheet is the source of truth for Competition Team and Friday Team details, rosters, pricing, session times, and waitlists.", href: driveSearch("Youth Team"), keywords: "coach comp friday youth roster prices classes", action: "Find the Google Sheet" },
+  { title: "Friday Team calendar", icon:"calendar", description: "Both weekly Friday Team sessions are posted on Sunday night. Check assigned coaches, time changes, cancellations, and holiday exceptions before each session.", href: googleCalendar, keywords: "google schedule friday coaches holiday cancellation", action: "Open Google Calendar" },
   { title: "SCC website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC website" },
 ];
 const community: Resource = { title: "Community events & classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open community board" };
@@ -85,7 +87,7 @@ function groupFor(route: string) {
 
 function ResourceGrid({ items }: { items: Resource[] }) {
   return <div className="resource-grid">{items.map(item => <a className="resource-card" key={item.href} href={item.href} {...(item.href.startsWith("https://") ? {target:"_blank",rel:"noopener noreferrer"} : {})}>
-    <h3>{item.title}</h3><p>{item.description}</p><span className="resource-action">{item.action || "Open resource"}</span>
+    <h3>{item.icon&&<GoogleIcon kind={item.icon}/>} {item.title}</h3>{item.workInProgress&&<span className="wip-label">Work in progress</span>}<p>{item.description}</p><span className="resource-action">{item.action || "Open resource"}</span>
   </a>)}</div>;
 }
 
@@ -98,16 +100,16 @@ function Home() {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = allResources.filter(item => terms.every(term => (item.title + " " + item.description + " " + (item.keywords || "")).toLowerCase().includes(term)));
   return <Directory title="SCC Operations Hub" description="Staff procedures, competition tools, and community events.">
-    <div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC website</a><a className="btn" href="#community/overview">Community events</a></div>
+    <OperatingHours/><div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC website</a><a className="btn" href="#community/overview">Community events</a></div>
     <form className="hub-search" onSubmit={e => { e.preventDefault(); if (matches.length === 1 && terms.length) { const href = matches[0].href; if (href.startsWith("https://")) window.open(href, "_blank", "noopener,noreferrer"); else window.location.hash = href; } }}>
       <label htmlFor="resource-search">Find a resource</label>
       <div><input id="resource-search" type="search" placeholder="Search drawer, RGP, results, timer…" value={query} onChange={e => setQuery(e.target.value)} />
       {query && <button type="button" className="btn" onClick={() => setQuery("")}>Clear</button>}</div>
     </form>
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
+      <BillingReminder/><HomeOperations/>
       <section><h2>During your shift</h2><ResourceGrid items={[share,...desk]} /></section>
-      <section><h2>Staff essentials</h2><div className="membership-reminder"><strong>Monthly membership review</strong><span>Enter changes, cancellations, and freezes before the 27th. <a href={sccLinks[0].href} target="_blank" rel="noreferrer">Find the spreadsheet</a>.</span></div><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
-      <section><h2>Community events</h2><ResourceGrid items={[community]} /></section>
+      <section><h2>Staff essentials</h2><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
       <section><h2>Competition records</h2><ResourceGrid items={records} /></section>
       <section><h2>Plan and run a competition</h2><ResourceGrid items={[...planningTools,...tools]} /></section>
       <section><h2>Staff guide</h2><ResourceGrid items={staff} /></section>
@@ -117,7 +119,7 @@ function Home() {
 
 function CompetitionTools() {
   return <Directory title="Competition tools" description="Plan future competitions and use independent live utilities for scoring, timing, and prizes.">
-    <section><h2>Planning tools</h2><ResourceGrid items={planningTools}/><p className="small resource-note">Competition plans and setting assignments are stored in your browser. Export JSON or CSV to share or back up.</p></section>
+    <section><h2>Competition preparation</h2><ResourceGrid items={planningTools}/><p className="small resource-note">Competition plans are experimental and stored in your browser. Export JSON or CSV to share or back up. For the next wall reset, use the Home page.</p></section>
     <div className="guide-note"><strong>Before the event</strong><p>Rehearse score entry, timing cues, and display positioning. Verify the scoring rules with the competition lead, and open each live tool in its own browser tab so switching pages does not interrupt the session.</p></div>
     <ResourceGrid items={tools} />
     <div className="link-row">{tools.map(tool => <a key={tool.href} href={tool.href} target="_blank" rel="noopener noreferrer" className="btn">{tool.title} (new tab)</a>)}</div>
@@ -159,10 +161,9 @@ export default function App() {
   const compLinks = [
     { label: "2026 results", href: "#brawn2026/overview", active: route === "brawn2026" },
     { label: "2025 archive", href: "#brawn2025/overview", active: route === "brawn2025" },
-    { label: "Competition builder", href: "#competition-builder/overview", active: route === "competition-builder" },
+    { label: "Builder (WIP)", href: "#competition-builder/overview", active: route === "competition-builder" },
     { label: "Scorecards", href: "#scorecard/overview", active: route === "scorecard" },
     { label: "Scoring desk", href: "#scoring-desk/overview", active: route === "scoring-desk" },
-    { label: "Routesetting", href: "#routesetting/overview", active: route === "routesetting" },
     { label: "Event tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
   ];
   const deskLinks = [{label:"All procedures",href:"#desk/overview",active:route === "desk" && section !== "share"},{label:"Share links & messages",href:"#desk/share",active:route==="desk"&&section==="share"}, {label:"Drawer count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP connection",href:"#mysql/overview",active:route === "mysql"}];
@@ -176,13 +177,13 @@ export default function App() {
     case "brawn2026": page = <BrawnResults2026 section={section} />; break;
     case "brawn2025": page = <Brawn2025 />; break;
     case "competition": page = <CompetitionTools />; break;
-    case "competition-builder": page = <CompetitionPlanning view="builder" />; break;
+    case "competition-builder": page = <><div className="builder-wip"><strong>Work in progress</strong> · Experimental competition planning. Existing SCC workflows remain in use while these tools are refined.</div><CompetitionPlanning view="builder" /></>; break;
     case "scorecard": page = <ScorecardBuilder />; break;
     case "scoring-desk": page = <CompetitionDesk />; break;
-    case "routesetting": page = <CompetitionPlanning view="setting" />; break;
-    case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
+    case "routesetting": page = section==="lab"?<><div className="builder-wip">Experimental routesetting workspace, not in use for staff operations.</div><CompetitionPlanning view="setting" /></>:<Directory title="Routesetting schedule" description="Next wall reset and upcoming events."><HomeOperations/><a className="btn" href="#home">Go to Home</a><details className="source-details"><summary>Experimental planning workspace</summary><a href="#routesetting/lab">Open routesetting planning tool (work in progress)</a></details></Directory>; break;
+    case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><OperatingHours/><BillingReminder/><FrontDeskReference/><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
     case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={[share,...staff]}/><section><h2>Staff essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
-    case "community": page = <CommunityBoard />; break;
+    case "community": page = <CommunityBoard key={section} section={section} />; break;
     case "onboarding": page = <Onboarding />; break;
     case "home": page = <Home />; break;
     default: page = <Directory title="Resource not found"><p>This link does not match an available procedure. <a href="#home">Return to the hub</a>.</p></Directory>;

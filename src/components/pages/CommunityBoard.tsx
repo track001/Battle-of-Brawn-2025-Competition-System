@@ -1,26 +1,28 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import CopyButton from "../CopyButton";
+import {GoogleIcon} from "./GoogleIcon";
+import {WALL_ROTATION} from "../../config/constants";
 
 const API = "https://ekdxtuiwkqczuneyqjdc.supabase.co" + "/rest/v1/";
 const KEY = "sb_publishable_uH4gPl_5WElBpKQyUlrJhg_23T7pQix";
-const categories = ["Community", "Class", "Competition", "Other"] as const;
+const categories = ["Community", "Class", "Competition", "Routesetting", "Other"] as const;
 const statuses = ["Scheduled", "Tentative", "Completed", "Cancelled"] as const;
-type EventRow = { event_id: string; revision: number; title: string; category: string; starts_on: string | null; ends_on: string | null; starts_at: string | null; ends_at: string | null; photo_album_url: string | null; notes: string; status: string; created_at: string };
+export type EventRow = { event_id: string; revision: number; title: string; category: string; starts_on: string | null; ends_on: string | null; starts_at: string | null; ends_at: string | null; photo_album_url: string | null; notes: string; status: string; created_at: string };
 type Draft = Omit<EventRow, "event_id" | "revision" | "created_at">;
 const newDraft = (): Draft => ({ title: "", category: "Community", starts_on: null, ends_on: null, starts_at: null, ends_at: null, photo_album_url: null, notes: "", status: "Tentative" });
-const today = () => {
+export const today = () => {
   const parts = new Intl.DateTimeFormat("en-US", {timeZone:"America/Denver",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const part = (type: string) => parts.find(p => p.type === type)?.value || "";
   return part("year")+"-"+part("month")+"-"+part("day");
 };
-const dateLabel = (date: string | null) => date ? new Date(date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "Date TBD";
-const timeLabel = (time: string | null) => {
+export const dateLabel = (date: string | null) => date ? new Date(date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "Date TBD";
+export const timeLabel = (time: string | null) => {
  if(!time) return "";
  const [h,m] = time.split(":").map(Number);
  return (h%12 || 12)+":"+String(m).padStart(2,"0")+" "+(h>=12?"PM":"AM")+" MT";
 };
 const past = (event: EventRow) => ["Completed", "Cancelled"].includes(event.status) || !!((event.ends_on || event.starts_on) && (event.ends_on || event.starts_on)! < today());
-const fields = "event_id,revision,title,category,starts_on,ends_on,starts_at,ends_at,photo_album_url,notes,status,created_at";
+export const fields = "event_id,revision,title,category,starts_on,ends_on,starts_at,ends_at,photo_album_url,notes,status,created_at";
 const isPhotoAlbum = (url: string | null): url is string => !!url && url.length <= 160 && /^https:\/\/photos\.app\.goo\.gl\/[A-Za-z0-9_-]+$/.test(url);
 function PhotoAlbumLink({ url }: { url: string | null }) {
   if (!isPhotoAlbum(url)) return null;
@@ -35,7 +37,7 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
  if (response.status === 204) return undefined as unknown as T;
  return response.json();
 }
-async function readAll(path: string): Promise<EventRow[]> {
+export async function readAll(path: string): Promise<EventRow[]> {
  const all: EventRow[] = [];
  for(let offset=0; ; offset+=250) {
    const chunk = await api<EventRow[]>(path+"&limit=250&offset="+offset);
@@ -48,16 +50,16 @@ function toDraft(row: EventRow): Draft {
  return {title,category,starts_on,ends_on,starts_at:starts_at?.slice(0,5)||null,ends_at:ends_at?.slice(0,5)||null,photo_album_url,notes,status};
 }
 
-export default function CommunityBoard() {
+export default function CommunityBoard({section="overview"}:{section?:string}) {
  const [events,setEvents] = useState<EventRow[]>([]);
  const [loading,setLoading] = useState(true);
  const [error,setError] = useState("");
  const [notice,setNotice] = useState("");
  const [query,setQuery] = useState("");
- const [category,setCategory] = useState("All categories");
+ const [category,setCategory] = useState(section==="setting"||section==="new-setting"?"Routesetting":"All categories");
  const [scope,setScope] = useState("All events");
  const [sort,setSort] = useState("upcoming");
- const [editor,setEditor] = useState<{row:EventRow|null;draft:Draft}|null>(null);
+ const [editor,setEditor] = useState<{row:EventRow|null;draft:Draft}|null>(()=>section==="new-setting"?{row:null,draft:{...newDraft(),category:"Routesetting",status:"Scheduled"}}:null);
  const [saving,setSaving] = useState(false);
  const [history,setHistory] = useState<{id:string;rows:EventRow[]}|null>(null);
  const [historyBusy,setHistoryBusy] = useState("");
@@ -109,13 +111,14 @@ export default function CommunityBoard() {
  function edit(row:EventRow,draft=toDraft(row)){setError("");setNotice("");setEditor({row,draft});window.scrollTo({top:0,behavior:"auto"});}
  return <div className="directory community-board">
    <header className="directory-header"><h1>Community events & classes</h1><p>Upcoming events and classes, with an archive of past events.</p></header>
-   <div className="event-head-actions"><button className="btn primary" onClick={()=>{setEditor({row:null,draft:newDraft()});setError("");setNotice("");}}>Add an event</button><button className="btn" onClick={()=>void refresh()} disabled={loading||saving}>{loading?"Refreshing…":"Refresh board"}</button><a className="btn" href="https://springsclimbingcenter.com/" target="_blank" rel="noreferrer">SCC website</a></div>
+   <div className="event-head-actions"><button className="btn primary" onClick={()=>{setEditor({row:null,draft:{...newDraft(),...(category==="Routesetting"?{category:"Routesetting",status:"Scheduled"}:{})}});setError("");setNotice("");}}>Add an event</button><button className="btn" onClick={()=>void refresh()} disabled={loading||saving}>{loading?"Refreshing…":"Refresh board"}</button><a className="btn" href="https://springsclimbingcenter.com/" target="_blank" rel="noreferrer">SCC website</a></div>
    <p className="event-notice">Community-editable, public information only. Entries may be unverified. Please do not include member names, youth rosters, contact details, or staff-only information. Mark cancelled or completed events instead of removing them.</p>
    {notice&&<p className="guide-note" role="status">{notice}</p>}
    {error&&<p className="event-error" role="alert">{error}</p>}
    {editor&&<form className="event-form" onSubmit={save}>
      <h2>{editor.row?"Edit event":"Add an event"}</h2>
      <div className="event-form-grid">
+       {editor.draft.category==="Routesetting"&&<label className="wide">Select wall<select value={WALL_ROTATION.find(w=>editor.draft.title===w+" reset")||""} onChange={e=>{if(e.target.value)update("title",e.target.value+" reset")}}><option value="">Choose wall or enter custom title</option>{WALL_ROTATION.map(w=><option key={w}>{w}</option>)}</select></label>}
        <label className="wide">Event name<input required maxLength={100} value={editor.draft.title} onChange={e=>update("title",e.target.value)} placeholder="e.g. Women's Climb Night"/></label>
        <label>Category<select value={editor.draft.category} onChange={e=>update("category",e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
        <label>Status<select value={editor.draft.status} onChange={e=>update("status",e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
@@ -124,11 +127,11 @@ export default function CommunityBoard() {
        <label>Start time (Mountain Time)<input type="time" value={editor.draft.starts_at||""} onChange={e=>update("starts_at",e.target.value||null)}/></label>
        <label>End time (Mountain Time)<input type="time" value={editor.draft.ends_at||""} onChange={e=>update("ends_at",e.target.value||null)}/></label>
        <label className="wide">Public Google Photos album (optional)<input type="url" maxLength={160} value={editor.draft.photo_album_url||""} onChange={e=>update("photo_album_url",e.target.value||null)} placeholder="https://photos.app.goo.gl/…"/></label>
-       <label className="wide">Public event details<textarea maxLength={600} value={editor.draft.notes} onChange={e=>update("notes",e.target.value)} placeholder="What should climbers know?"/></label>
+       <label className="wide">Public event details<textarea maxLength={600} value={editor.draft.notes} onChange={e=>update("notes",e.target.value)} placeholder="Public event details, wall reset schedule, or expected closure"/></label>
      </div>
      <div className="link-row"><button type="submit" className="btn primary" disabled={saving}>{saving?"Saving…":"Save to community board"}</button><button type="button" className="btn" disabled={saving} onClick={()=>setEditor(null)}>Cancel</button></div>
    </form>}
-   <div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer">Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer">Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team sign-up message</a></div></div>
+   <div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team sign-up message</a></div></div>
    <div className="event-toolbar">
       <label className="event-search">Search events<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Climb night, class, Brawn…"/></label>
       <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option>All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>

@@ -96,4 +96,6 @@ export const TOOLS_WE_USE = [
        Helpful for automatic 'Last Updated' timestamps in the footer.
        Converts the system date to a locale string on import.
        ============================== */
+export const WALL_ROTATION = ["Front of Tib", "Back of Tib", "Autobelays", "Left Side Nino", "Right Side Nino & Junior", "Right Side Grande", "Left Side Grande"] as const;
+
 export const LAST_UPDATED = new Date().toLocaleDateString();

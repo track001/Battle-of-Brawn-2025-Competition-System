@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import CopyButton from "../CopyButton";
+import {GoogleIcon} from "./GoogleIcon";
 
 export const WAIVER = "https://app.rockgympro.com/waiver/esign/sportclimbingcenterco/fc31702e-7c9a-481c-9c61-2a46b825a6b2";
+const waiverMessage = "Hello,\n\nPlease complete or renew your climbing waiver using the following link before your visit:\n"+WAIVER+"\n\nAs a reminder, waivers expire every two years.\n\nThank you!";
 const BAND = "https://band.us/n/a9aabd42Q821B";
 const YOUTH = "https://drive.google.com/drive/u/0/search?q=Youth%20Team";
 const CALENDAR = "https://calendar.google.com/calendar/";
@@ -44,14 +46,14 @@ export default function StaffQuickLinks() {
         <h3>Climbing waiver</h3>
         <p>Waivers expire every two years. Send the online waiver to guests and verify their waiver status in Rock Gym Pro.</p>
         <div className="link-row"><a className="btn primary" href={WAIVER} target="_blank" rel="noopener noreferrer">Open waiver</a><CopyButton text={WAIVER} label="Copy waiver link"/></div>
-        <details className="source-details"><summary>Copy an email message</summary><p className="share-preview">Please complete the SCC climbing waiver before your visit: {WAIVER}<br/><br/>Waivers expire every two years.</p><CopyButton label="Copy waiver email" text={"Hi!\n\nPlease complete the SCC climbing waiver before your visit: "+WAIVER+"\n\nWaivers expire every two years.\n\nThank you!"}/></details>
+        <details className="source-details"><summary>Copy an email message</summary><div className="share-preview">{waiverMessage}</div><CopyButton label="Copy waiver email" text={waiverMessage}/></details>
       </article>
       <article className="share-card">
         <h3 className="brand-heading"><img className="band-logo" src={process.env.PUBLIC_URL+"/band.webp"} alt="BAND app logo"/> Friday Recreational Team</h3>
         <p>BAND is the team's communication app for updates, cancellations, announcements, events, and direct messaging.</p>
         <div className="session-pair"><div><strong>Session 1</strong><span>4:30–5:30 p.m.</span></div><div><strong>Session 2</strong><span>5:15–6:15 p.m.</span></div></div>
         <p className="small">Check current openings in the Youth Team spreadsheet, and check Google Calendar for exceptions and assigned coaches. Do not confirm enrollment without reviewing availability.</p>
-        <div className="link-row"><a className="btn tiny" href={YOUTH} target="_blank" rel="noopener noreferrer">Find Youth Team</a><a className="btn tiny" href={CALENDAR} target="_blank" rel="noopener noreferrer">Google Calendar</a></div>
+        <div className="link-row"><a className="btn tiny" href={YOUTH} target="_blank" rel="noopener noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href={CALENDAR} target="_blank" rel="noopener noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a></div>
         <label className="share-label">Availability confirmed by staff<select value={availability} onChange={e=>setAvailability(e.target.value)}><option value="unchecked">Not checked</option><option value="both">Both sessions open</option><option value="first">Session 1 open</option><option value="second">Session 2 open</option><option value="waitlist">Both full (waitlist)</option></select></label>
         <div className="link-row"><CopyButton label="Copy parent email" text={message}/><a className="btn" href={BAND} target="_blank" rel="noopener noreferrer">Open BAND invite</a><CopyButton label="Copy BAND link" text={BAND}/></div>
         <details className="source-details"><summary>Preview parent message</summary><div className="share-preview">{message}</div></details>

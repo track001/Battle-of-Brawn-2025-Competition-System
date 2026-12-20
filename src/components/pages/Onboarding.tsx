@@ -67,7 +67,7 @@ export default function Onboarding() {
             <ol>
               <li>Fill out employment forms with your manager.</li>
               <li>
-                Get Slack + 7Shifts access working on your phone or SCC PC.
+                Set up Slack, 7Shifts, and Workforce access on your phone or the SCC PC.
               </li>
               <li>Create your Rock Gym Pro (RGP) clock in/out PIN.</li>
               <li>Shadow a front-desk open or close during week one.</li>
@@ -135,7 +135,7 @@ export default function Onboarding() {
         <div className="grid2">
           <Panel title="Slack">
             <ul>
-              <li>Accept your invite from management.</li>
+              <li>Provide your email address to management so they can send a Slack invitation. Accept the invitation.</li>
               <li>Install mobile or desktop; set notifications.</li>
               <li>
                 Join relevant channels like <code>#desk-staff</code> or{" "}
@@ -157,6 +157,7 @@ export default function Onboarding() {
               </li>
             </ul>
           </Panel>
+          <Panel title="Workforce"><p>Use Workforce to access your pay stubs and payroll information. Ask management for account access or assistance signing in.</p></Panel>
         </div>
       </section>
 
@@ -221,7 +222,7 @@ export default function Onboarding() {
           <Panel title="Billing cadence">
             <p>
               Monthly billing runs on the <b>{HOUSEKEEPING.billingRuns}</b>.
-              Expect questions; answer calmly, stick to facts.
+              Review the cancelled memberships sheet and enter changes, cancellations, and freezes before billing.
             </p>
           </Panel>
 

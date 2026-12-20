@@ -1,0 +1,21 @@
+/* Compact staff quick-reference cards and upcoming schedule. */
+.google-app-icon{display:inline-block;object-fit:contain;flex:none;vertical-align:middle;margin-right:.25rem}
+.resource-card h3{display:flex;gap:.28rem;align-items:center}
+.quick-hours{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:.8rem 1rem;margin:0 0 1rem;display:grid;gap:.5rem}
+.quick-hours h2{margin:0;font-size:15px}.hours-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}.hours-grid>div{display:grid;gap:.15rem;padding:.3rem .2rem}.hours-grid span{color:var(--muted);font-size:.88rem}
+.billing-status{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:1rem;margin:0 0 1rem}.billing-status.billing-due{border-color:#a34b51;background:linear-gradient(100deg,#a32b3422,transparent 85%),var(--panel)}
+.billing-status p{margin:.45rem 0 .65rem;color:var(--muted);font-size:.9rem}
+.billing-date{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.billing-count{margin-left:auto;font-size:1.35rem;font-weight:800;color:var(--red-2);font-variant-numeric:tabular-nums}
+.home-ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}.ops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:.9rem}
+.ops-card{border:1px solid var(--line);background:var(--panel);padding:1rem;border-radius:10px;min-width:0;transition:border-color .15s,box-shadow .15s}
+.ops-card:hover{border-color:#a65159;box-shadow:0 0 14px #b52b3315}
+.ops-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem}
+.ops-heading h2{margin:0;font-size:18px}.ops-heading a{font-size:.82rem}
+.ops-card h3{margin:0 0 .35rem}.ops-card h3:not(:first-child){margin-top:.65rem}.ops-date{font-size:.84rem;font-weight:600;color:var(--red-2)}
+.ops-card p{font-size:.88rem}.ops-card ul{padding-left:1.1rem}
+.wall-list{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .8rem;font-size:.85rem}
+.upcoming-list{list-style:none;padding:0!important;margin:.3rem 0 .8rem}.upcoming-list li{display:flex;gap:.6rem;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.upcoming-list li>div{display:grid;gap:.1rem;min-width:0}.upcoming-list li span{font-size:.78rem;color:var(--muted)}
+.staff-app-list{margin:0 0 .65rem}.staff-app-list dt{font-weight:700;display:flex;align-items:center;margin-top:.6rem}.staff-app-list dd{margin:0 0 .4rem;color:var(--muted);font-size:.85rem}
+.wip-label{font-size:.75rem;color:var(--red-2);font-weight:650}.builder-wip{max-width:1130px;padding:.7rem 1rem;margin:1rem auto 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:.85rem;color:var(--muted)}
+@media(max-width:750px){.home-ops-grid{grid-template-columns:1fr}.hours-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.builder-wip{margin:1rem .85rem 0}}
