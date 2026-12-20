@@ -1,7 +1,7 @@
 import React,{useState} from "react";
 
 type Crop=[number,number,number,number];
-type Sponsor={id:string;name:string;crop?:Crop;image?:string};
+type Sponsor={id:string;name:string;crop?:Crop;image?:string;asset?:string};
 export type SponsorSettings={enabled:boolean;selected:string[];custom:Sponsor[];overrides:Record<string,string>};
 const KEY="scc.scorecard.sponsors.v1";
 const SHEET=process.env.PUBLIC_URL+"/sponsor-reference.webp";
@@ -18,7 +18,7 @@ const PREVIOUS:Sponsor[]=[
  {id:"innersmiles",name:"Inner Smiles Orthodontics",crop:[405,849,181,146]},
  {id:"organic",name:"Organic Climbing USA",crop:[225,1074,172,68]},
  {id:"baselisk",name:"Baselisk",crop:[224,1233,172,78]},
- {id:"secret",name:"SECRET Holds (Warsaw, Poland)"}
+ {id:"secret",name:"SECRET Holds (Warsaw, Poland)",asset:process.env.PUBLIC_URL+"/secret-holds.webp"}
 ];
 const validImage=(x:unknown):x is string=>typeof x==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x)&&x.length<500000;
 export function readSponsors():SponsorSettings{
@@ -35,7 +35,7 @@ export function readSponsors():SponsorSettings{
 export function saveSponsors(settings:SponsorSettings){localStorage.setItem(KEY,JSON.stringify(settings))}
 const sponsors=(s:SponsorSettings)=>[...PREVIOUS.map(x=>({...x,image:s.overrides[x.id]})),...s.custom];
 function SponsorArt({s}:{s:Sponsor}){
- if(s.image)return <img className="sponsor-upload-art" src={s.image} alt={s.name}/>;
+ if(s.image||s.asset)return <img className="sponsor-upload-art" src={s.image||s.asset} alt={s.name}/>;
  if(s.crop){const [x,y,w,h]=s.crop;return <span className="sponsor-crop" role="img" aria-label={s.name} style={{aspectRatio:w+"/"+h,width:"min(100%, "+(46*w/h)+"px)"}}><img alt="" src={SHEET} style={{width:(716/w*100)+"%",left:(-x/w*100)+"%",top:(-y/h*100)+"%"}}/></span>}
  return <span className="sponsor-name-art">{s.name}</span>;
 }
@@ -70,7 +70,10 @@ export async function prepareLogo(file:File,mode:"auto"|"original"|"black"):Prom
   for(let i=0;i<a.length;i+=4)if(a[i+3]>64){visible++;if(Math.min(a[i],a[i+1],a[i+2])>185)light++}
   if(!visible)throw new Error("The logo disappeared during background removal. Try Keep original, or a transparent logo.");
   const whiteMark=light/visible>.55;
-  if(mode==="black"||whiteMark)for(let i=0;i<a.length;i+=4){if(mode==="black"||Math.min(a[i],a[i+1],a[i+2])>160){a[i]=0;a[i+1]=0;a[i+2]=0}}
+  // White lettering on transparent or dark-background marks must remain visible on paper.
+  const removedDarkBg=edge!==undefined&&Math.max(a[edge],a[edge+1],a[edge+2])<100;
+  const whiteOnTransparent=edge===undefined&&light>0;
+  if(mode==="black"||whiteMark||removedDarkBg||whiteOnTransparent)for(let i=0;i<a.length;i+=4){if(mode==="black"||Math.min(a[i],a[i+1],a[i+2])>160){a[i]=0;a[i+1]=0;a[i+2]=0}}
   ctx.putImageData(data,0,0);
   // Trim transparent margins so the logo prints at a useful size.
   let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[(y*w+x)*4+3]>32){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
@@ -81,21 +84,20 @@ export async function prepareLogo(file:File,mode:"auto"|"original"|"black"):Prom
 export default function SponsorPicker({s,update}:{s:SponsorSettings;update:(p:Partial<SponsorSettings>)=>void}){
  const [target,setTarget]=useState("new");const [name,setName]=useState("");const [mode,setMode]=useState<"auto"|"original"|"black">("auto");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
  const all=sponsors(s);
- function toggle(id:string,checked:boolean){update({selected:checked?Array.from(new Set([...s.selected,id])):s.selected.filter(x=>x!==id)})}
+ function toggle(id:string,checked:boolean){update({...(checked?{enabled:true}:{}),selected:checked?Array.from(new Set([...s.selected,id])):s.selected.filter(x=>x!==id)})}
  async function upload(file:File){
-  if(target==="new"&&!name.trim()){setMessage("Enter the sponsor's name before choosing a logo.");return}
   if(target==="new"&&s.custom.length>=20){setMessage("Maximum 20 custom sponsors. Remove a custom entry before adding another.");return}
   setBusy(true);setMessage("");
   try{const img=await prepareLogo(file,mode);
-   if(target==="new"){const id="custom-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);update({custom:[...s.custom,{id,name:name.trim().slice(0,100),image:img}],selected:[...s.selected,id]});setName("")}
-   else if(PREVIOUS.some(x=>x.id===target)){update({overrides:{...s.overrides,[target]:img},selected:Array.from(new Set([...s.selected,target]))})}
-   else{update({custom:s.custom.map(x=>x.id===target?{...x,image:img}:x),selected:Array.from(new Set([...s.selected,target]))})}
+   if(target==="new"){const id="custom-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);update({enabled:true,custom:[...s.custom,{id,name:(name.trim()||file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ")).slice(0,100),image:img}],selected:[...s.selected,id]});setName("")}
+   else if(PREVIOUS.some(x=>x.id===target)){update({enabled:true,overrides:{...s.overrides,[target]:img},selected:Array.from(new Set([...s.selected,target]))})}
+   else{update({enabled:true,custom:s.custom.map(x=>x.id===target?{...x,image:img}:x),selected:Array.from(new Set([...s.selected,target]))})}
    setMessage("Logo added. Check the white-paper preview before printing.");
   }catch(e){setMessage(e instanceof Error?e.message:"Could not process image.")}finally{setBusy(false)}
  }
- return <section className="sponsor-picker"><h3>Scorecard Sponsors</h3><label className="score-field check"><input type="checkbox" checked={s.enabled} onChange={e=>update({enabled:e.target.checked})}/> Enable sponsors at the bottom of the scorecard</label>
- {s.enabled&&<><p className="small">Choose only sponsors confirmed for this event. Past sponsors are available as options, not automatic endorsements. Logos are saved in this browser.</p><div className="sponsor-checklist">{all.map(x=><div key={x.id} className={"sponsor-option"+(s.selected.includes(x.id)?" selected":"")}><label><input type="checkbox" checked={s.selected.includes(x.id)} onChange={e=>toggle(x.id,e.target.checked)}/><span className="sponsor-sample" aria-hidden="true"><SponsorArt s={x}/></span><span>{x.name}</span></label>{x.id==="secret"&&!x.image&&<span className="small">Upload approved logo</span>}{x.id.startsWith("custom-")&&<button className="sponsor-remove" type="button" onClick={()=>{if(target===x.id)setTarget("new");update({custom:s.custom.filter(y=>y.id!==x.id),selected:s.selected.filter(y=>y!==x.id)})}}>Remove Custom Entry</button>}</div>)}</div>
- <details className="source-details"><summary>Add a Sponsor or Replace a Logo</summary><div className="score-fields"><label className="score-field wide">Sponsor<select disabled={busy} value={target} onChange={e=>setTarget(e.target.value)}><option value="new">Add a new sponsor</option>{all.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label>{target==="new"&&<label className="score-field wide">Sponsor name<input value={name} maxLength={100} onChange={e=>setName(e.target.value)} disabled={busy} placeholder="Name as it should appear"/></label>}<label className="score-field wide">Print image treatment<select value={mode} onChange={e=>setMode(e.target.value as typeof mode)} disabled={busy}><option value="auto">Automatic: remove solid background and darken white marks</option><option value="black">Black ink: remove solid background and use black</option><option value="original">Keep original image</option></select></label><label className="score-field wide">Upload logo (PNG, JPG, or WebP)<input disabled={busy} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);e.target.value=""}}/></label></div><p className="small">Transparent PNGs work best. Automatic cleanup is designed for solid backgrounds, and may not work for photographs, gradients, or logos with white details. Re-upload with another treatment if needed.</p></details>
- {busy&&<p role="status">Preparing logo…</p>}{message&&<p role="status" className="small">{message}</p>}<p className="small">{s.selected.length} selected. All selected logos will appear in the print preview.</p></>}
+ return <section className="sponsor-picker" id="scorecard-sponsor-settings"><h3>Scorecard Sponsors</h3><label className="score-field check"><input type="checkbox" checked={s.enabled} onChange={e=>update({enabled:e.target.checked})}/> Show Selected Sponsors on Scorecard</label>
+ <p className="small">Check confirmed sponsors or upload a logo below. Selecting a sponsor enables the footer automatically. Past sponsors are available as options, not automatic endorsements. Logos are saved in this browser.</p><div className="sponsor-checklist">{all.map(x=><div key={x.id} className={"sponsor-option"+(s.selected.includes(x.id)?" selected":"")}><label><input type="checkbox" checked={s.selected.includes(x.id)} onChange={e=>toggle(x.id,e.target.checked)}/><span className="sponsor-sample" aria-hidden="true"><SponsorArt s={x}/></span><span>{x.name}</span></label>{x.id.startsWith("custom-")&&<button className="sponsor-remove" type="button" onClick={()=>{if(target===x.id)setTarget("new");update({custom:s.custom.filter(y=>y.id!==x.id),selected:s.selected.filter(y=>y!==x.id)})}}>Remove Custom Entry</button>}</div>)}</div>
+ <div className="sponsor-upload-panel"><h4>Add a Sponsor or Replace a Logo</h4><div className="score-fields"><label className="score-field wide">Sponsor<select disabled={busy} value={target} onChange={e=>setTarget(e.target.value)}><option value="new">Add a new sponsor</option>{all.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label>{target==="new"&&<label className="score-field wide">Sponsor Name (Optional)<input value={name} maxLength={100} onChange={e=>setName(e.target.value)} disabled={busy} placeholder="Defaults to the filename"/></label>}<label className="score-field wide">Print Image Treatment<select value={mode} onChange={e=>setMode(e.target.value as typeof mode)} disabled={busy}><option value="auto">Automatic: remove solid background, darken light marks</option><option value="black">Black ink: remove solid background and use black</option><option value="original">Keep original image</option></select></label><label className="score-field wide">Upload Logo (PNG, JPG, or WebP)<input disabled={busy} type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);e.target.value=""}}/></label></div><p className="small">The scorecard uses a white background. Automatic cleanup removes solid backgrounds and darkens white lettering. Use Black Ink for a single-color logo, or Keep Original if cleanup changes important details. Check the preview before printing.</p></div>
+ {busy&&<p role="status">Preparing logo…</p>}{message&&<p role="status" className="small">{message}</p>}<p className="small">{s.selected.length} selected. {s.enabled?"Selected sponsors appear on the scorecard.":"Sponsor footer is turned off."}</p>
  </section>
 }

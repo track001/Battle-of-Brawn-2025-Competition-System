@@ -32,3 +32,17 @@ assert.equal(categoryError(customized),"");
 assert.ok(categoryError({...customized,categories:""}));
 assert.ok(categoryError({...customized,categories:Array.from({length:31},(_,i)=>"Group "+i).join("\n")}));
 console.log("Master's age validation and custom division tests passed.");
+
+const {openQualifierDefaults,OPEN_CATEGORIES,paperScoringRules,paperText}=await import("../src/lib/boulderScoring.ts");
+assert.equal(initialCard.showBib,false);
+const open={...initialCard,...openQualifierDefaults()};
+assert.equal(open.format,"modified");
+assert.deepEqual(categories(open),["Open Women","Open Men"]);
+map.set(CARD_KEY,JSON.stringify(open));assert.deepEqual(categories(readCard()),["Open Women","Open Men"]);
+assert.equal(readCard().showBib,false);
+map.set(CARD_KEY,JSON.stringify({...open,showBib:true}));assert.equal(readCard().showBib,true);
+assert.equal(paperText("Round — test"),"Round; test");
+assert.ok(paperScoringRules(open).some(rule=>rule.includes("25 points")));
+assert.ok(paperScoringRules(initialCard).some(rule=>rule.includes("best 5")));
+assert.equal(OPEN_CATEGORIES,"Open Women, Open Men");
+console.log("Open Qualifiers, optional bib number, and printed scoring instructions tests passed.");

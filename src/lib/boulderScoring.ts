@@ -15,8 +15,16 @@ export const brawnCategories=(mastersAge=DEFAULT_MASTERS_AGE)=>[
  "Youth 10–14 Boys"
 ];
 export const brawnCategoriesText=(age=DEFAULT_MASTERS_AGE)=>brawnCategories(age).join(", ");
-export type CardConfig={categoryMode?:"brawn"|"custom";mastersAge?:number;title:string;round:string;date:string;format:Preset;count:number;counted:number;valueMode:"progressive"|"even";base:number;step:number;twoZones:boolean;tieAttempts:boolean;categories:string;minutes:number;url:string;rules:string};
-export const initialCard:CardConfig={title:"SCC Competition",round:"Citizens",date:"",format:"redpoint",count:30,counted:5,valueMode:"progressive",base:100,step:100,twoZones:true,tieAttempts:true,categoryMode:"brawn",mastersAge:DEFAULT_MASTERS_AGE,categories:brawnCategoriesText(),minutes:180,url:"",rules:"Record the attempt number on which you reach each scoring hold. Leave unearned achievements blank. Have the designated judge or witness initial the row. Return the paper scorecard to staff after submitting, if required."};
+export type CardConfig={categoryMode?:"brawn"|"open"|"custom";mastersAge?:number;showBib?:boolean;title:string;round:string;date:string;format:Preset;count:number;counted:number;valueMode:"progressive"|"even";base:number;step:number;twoZones:boolean;tieAttempts:boolean;categories:string;minutes:number;url:string;rules:string};
+export const initialCard:CardConfig={title:"SCC Competition",round:"Citizens",date:"",format:"redpoint",count:30,counted:5,valueMode:"progressive",base:100,step:100,twoZones:true,tieAttempts:true,categoryMode:"brawn",showBib:false,mastersAge:DEFAULT_MASTERS_AGE,categories:brawnCategoriesText(),minutes:180,url:"",rules:"Record the attempt number on which you reach each scoring hold. Leave unearned achievements blank. Have the designated judge or witness initial the row. Return the paper scorecard to staff after submitting, if required."};
+export const OPEN_CATEGORIES="Open Women, Open Men";
+export const openQualifierDefaults=():Partial<CardConfig>=>({format:"modified",round:"Open Qualifiers",count:8,counted:8,minutes:120,twoZones:true,categoryMode:"open",categories:OPEN_CATEGORIES});
+export function paperScoringRules(c:CardConfig):string[]{
+ if(c.format==="redpoint")return ["Climb any assigned boulders in the round. Record the attempt on which you complete each boulder.","Your best "+Math.min(c.count,c.counted)+" completed boulders count toward your total.",c.tieAttempts?"Fewer attempts on those counted tops break ties.":"Equal point totals share a rank."];
+ if(c.format==="modified"||c.format==="ifsc2025")return ["Top: 25 points. Zone: 10 points."+(c.format==="modified"&&c.twoZones?" Low Zone: 5 points.":""),"Record the attempt number for every scoring hold reached. Subtract 0.1 points for each previous unsuccessful attempt to that achievement.","Only the best scoring achievement on each boulder counts. Add the scores from all assigned boulders."];
+ return ["The climber with the most tops ranks first, followed by the most zones.","If still tied, fewer attempts to tops, then fewer attempts to zones, determine rank.","Record the attempt number for each scoring hold. A top earns the zone."];
+}
+export const paperText=(value:string)=>value.replace(/\s*—\s*/g,"; ");
 export type Result={top:number;zone:number;low:number};
 export type Athlete={id:string;name:string;category:string;priorRank:number;results:Result[];started:boolean};
 export type Clock={duration:number;remaining:number;end:number|null;phase:string};
@@ -86,7 +94,7 @@ export function readCard():CardConfig {
   if(!c||!(c.format in PRESETS))return {...initialCard};
   const brawn=c.categoryMode==="brawn" || (!c.categoryMode&&c.categories==="Recreational, Intermediate, Advanced, Open");
   const mastersAge=parseMastersAge(String(c.mastersAge??DEFAULT_MASTERS_AGE))??DEFAULT_MASTERS_AGE;
-  return {...initialCard,...c,categoryMode:brawn?"brawn":"custom",mastersAge,categories:brawn?brawnCategoriesText(mastersAge):c.categories};
+  return {...initialCard,...c,showBib:c.showBib===true,categoryMode:brawn?"brawn":c.categoryMode==="open"?"open":"custom",mastersAge,categories:brawn?brawnCategoriesText(mastersAge):c.categoryMode==="open"?OPEN_CATEGORIES:c.categories};
  }catch{return {...initialCard}}
 }
 export function readSession():Session|null{try{const raw=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");if(!raw||raw.version!==1||!raw.config||!(raw.config.format in PRESETS)||!Array.isArray(raw.athletes)||!raw.clock)return null;return raw as Session;}catch{return null}}
