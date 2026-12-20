@@ -3,6 +3,7 @@ import CopyButton from "../CopyButton";
 import {GoogleIcon} from "./GoogleIcon";
 import {WALL_ROTATION} from "../../config/constants";
 import HolidaySchedule from "./HolidaySchedule";
+import {commercialWall,commercialWork,commercialTitle,commercialSessions,CommercialWork} from "../../lib/operatingSchedule";
 
 const API = "https://ekdxtuiwkqczuneyqjdc.supabase.co" + "/rest/v1/";
 const KEY = "sb_publishable_uH4gPl_5WElBpKQyUlrJhg_23T7pQix";
@@ -10,7 +11,7 @@ const SETTING_WALLS=[...WALL_ROTATION,"Comp Wall"];
 const categories = ["Community", "Class", "Competition", "Routesetting", "Other"] as const;
 const statuses = ["Scheduled", "Tentative", "Completed", "Cancelled"] as const;
 export type EventRow = { event_id: string; revision: number; title: string; category: string; starts_on: string | null; ends_on: string | null; starts_at: string | null; ends_at: string | null; photo_album_url: string | null; notes: string; status: string; created_at: string };
-type Draft = Omit<EventRow, "event_id" | "revision" | "created_at">;
+export type Draft = Omit<EventRow, "event_id" | "revision" | "created_at">;
 const newDraft = (): Draft => ({ title: "", category: "Community", starts_on: null, ends_on: null, starts_at: null, ends_at: null, photo_album_url: null, notes: "", status: "Tentative" });
 export const today = () => {
   const parts = new Intl.DateTimeFormat("en-US", {timeZone:"America/Denver",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
@@ -47,9 +48,22 @@ export async function readAll(path: string): Promise<EventRow[]> {
    if(chunk.length<250) return all;
  }
 }
-function toDraft(row: EventRow): Draft {
+export function toDraft(row: EventRow): Draft {
  const {title,category,starts_on,ends_on,starts_at,ends_at,photo_album_url,notes,status}=row;
  return {title,category,starts_on,ends_on,starts_at:starts_at?.slice(0,5)||null,ends_at:ends_at?.slice(0,5)||null,photo_album_url,notes,status};
+}
+
+export function commercialSessionLabels(row:EventRow):string[]{
+ if(!row.starts_on)return [];
+ const single=!row.ends_on||row.ends_on===row.starts_on;
+ return commercialSessions(row.starts_on,row.ends_on).map(session=>{
+   const custom=single&&row.starts_at?timeLabel(row.starts_at)+(row.ends_at?" to "+timeLabel(row.ends_at):""):null;
+   return dateLabel(session.date)+" · "+(custom||((session.hours?.label||"Time TBD")+(session.hours?" MT":"")));
+ });
+}
+export async function appendEventRevision(draft:Draft,previous:EventRow|null):Promise<void>{
+ const row={...draft,title:draft.title.trim(),notes:draft.notes.trim(),...(previous?{event_id:previous.event_id}:{}),revision:(previous?.revision||0)+1};
+ await api<EventRow[]>("scc_event_revisions",{method:"POST",headers:{Prefer:"return=representation,missing=default"},body:JSON.stringify(row)});
 }
 
 export default function CommunityBoard({section="overview"}:{section?:string}) {
@@ -100,8 +114,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
    if (album && !isPhotoAlbum(album)) {setError("Use a shared Google Photos link beginning with https://photos.app.goo.gl/.");return;}
    setSaving(true);setError("");setNotice("");
    try {
-     const row={...editor.draft,title,photo_album_url:album,notes:editor.draft.notes.trim(),...(editor.row?{event_id:editor.row.event_id}:{}),revision:(editor.row?.revision||0)+1};
-     await api<EventRow[]>("scc_event_revisions",{method:"POST",headers:{Prefer:"return=representation,missing=default"},body:JSON.stringify(row)});
+     await appendEventRevision({...editor.draft,title,photo_album_url:album},editor.row);
      setEditor(null);setHistory(null);setNotice("Saved to the shared SCC community board."); await refresh();
    } catch(e) {setError(e instanceof Error?e.message:"Unable to save the event.");}
    finally{setSaving(false);}
@@ -123,7 +136,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
    {editor&&<form className="event-form" onSubmit={save}>
      <h2>{editor.row?"Edit Event":"Add an Event"}</h2>
      <div className="event-form-grid">
-       {editor.draft.category==="Routesetting"&&<label className="wide">Select wall<select value={SETTING_WALLS.find(w=>editor.draft.title===w+" reset")||""} onChange={e=>{if(e.target.value)update("title",e.target.value+" reset")}}><option value="">Choose wall or enter custom title</option>{SETTING_WALLS.map(w=><option key={w}>{w}</option>)}</select></label>}
+       {editor.draft.category==="Routesetting"&&<><label>Select Wall<select value={commercialWall(editor.draft.title)||SETTING_WALLS.find(w=>editor.draft.title===w+" reset")||""} onChange={e=>{if(e.target.value)update("title",e.target.value==="Comp Wall"?"Comp Wall reset":commercialTitle(e.target.value,commercialWork(editor.draft.title)))}}><option value="">Choose wall or enter custom title</option>{SETTING_WALLS.map(w=><option key={w}>{w}</option>)}</select></label>{commercialWall(editor.draft.title)&&<label>Work Type<select value={commercialWork(editor.draft.title)} onChange={e=>update("title",commercialTitle(commercialWall(editor.draft.title)!,e.target.value as CommercialWork))}><option>Full Reset</option><option>Fill-In</option></select></label>}<p className="small wide">Commercial setting: Sundays 5 PM to 8 PM, and Mondays 8:30 AM to 2 PM (Mountain Time). Confirm exceptions in 7Shifts.</p></>}
        <label className="wide">Event name<input required maxLength={100} value={editor.draft.title} onChange={e=>update("title",e.target.value)} placeholder="e.g. Women's Climb Night"/></label>
        <label>Category<select value={editor.draft.category} onChange={e=>update("category",e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
        <label>Status<select value={editor.draft.status} onChange={e=>update("status",e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
@@ -136,7 +149,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
      </div>
      <div className="link-row"><button type="submit" className="btn primary" disabled={saving}>{saving?"Saving…":"Save to community board"}</button><button type="button" className="btn" disabled={saving} onClick={()=>setEditor(null)}>Cancel</button></div>
    </form>}
-   <HolidaySchedule date={today()} practiceOnly/><div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team Sign-Up Message</a></div></div>
+   <HolidaySchedule date={today()} practiceOnly/><div className="guide-note"><strong>Friday Team coaching</strong><p>Ti posts both sessions to the “Friday Team” Google Calendar every Sunday night, and Denver mirrors the schedule into 7Shifts. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team Sign-Up Message</a></div></div>
    <div className="event-toolbar">
       <label className="event-search">Search events<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Climb night, class, Brawn…"/></label>
       <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option>All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
@@ -145,7 +158,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
    </div>
    <p className="small" aria-live="polite">{loading?"Loading shared events…":visible.length+" "+(visible.length===1?"event":"events")}</p>
    <div className="event-list">{visible.map(row=><article className={"event-card"+(past(row)?" is-past":"")} key={row.event_id}>
-     <div className="event-date">{dateLabel(row.starts_on)}{row.ends_on&&row.ends_on!==row.starts_on&&<span>Through {dateLabel(row.ends_on)}</span>}{row.starts_at&&<span>{timeLabel(row.starts_at)}{row.ends_at&&<> to {timeLabel(row.ends_at)}</>}</span>}</div>
+     <div className="event-date">{dateLabel(row.starts_on)}{row.ends_on&&row.ends_on!==row.starts_on&&<span>Through {dateLabel(row.ends_on)}</span>}{row.category==="Routesetting"&&commercialWall(row.title)&&row.starts_on?commercialSessionLabels(row).map(label=><span key={label}>{label}</span>):row.starts_at&&<span>{timeLabel(row.starts_at)}{row.ends_at&&<> to {timeLabel(row.ends_at)}</>}</span>}</div>
      <div className="event-main"><h3>{row.title}</h3><div className="event-meta"><span>{row.category}</span><span className="event-status">{row.status}</span></div>{row.notes&&<p className="event-notes">{row.notes}</p>}<PhotoAlbumLink url={row.photo_album_url}/>{row.title==="Battle of Brawn 2025"&&<a href="#brawn2025/overview">2025 archive</a>}{row.title==="Battle of Brawn 2026"&&<a href="#brawn2026/overview">2026 competition results</a>}</div>
      <div className="event-actions"><button className="btn tiny" aria-label={"Edit "+row.title} onClick={()=>edit(row)}>Edit</button><button className="btn tiny" aria-label={"History for "+row.title} onClick={()=>void openHistory(row)} disabled={historyBusy===row.event_id}>{historyBusy===row.event_id?"Loading…":history?.id===row.event_id?"Close history":"History"}</button></div>
      {history?.id===row.event_id&&<div className="event-history"><strong>Previous versions</strong><ul>{history.rows.map(version=><li key={version.revision}>Version {version.revision}, {new Date(version.created_at).toLocaleString("en-US",{timeZone:"America/Denver"})}: {version.title} · {dateLabel(version.starts_on)} · {version.status}{version.revision===row.revision?" (current)":<> <button className="btn tiny" onClick={()=>edit(row,toDraft(version))}>Restore This Version</button></>}</li>)}</ul></div>}

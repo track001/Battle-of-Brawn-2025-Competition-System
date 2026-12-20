@@ -1,5 +1,5 @@
 // Date-only scheduling in Colorado Springs (America/Denver).
-import { HOURS, CLEANING_NIGHTS } from "../config/constants";
+import { HOURS, CLEANING_NIGHTS, WALL_ROTATION } from "../config/constants";
 export const WEEKDAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"] as const;
 export type ScheduleItem={date:string;label:string;details:string;kind:"hours"|"practice";status:"holiday"|"cancelled"|"makeup"|"unconfirmed"};
 export const holidayHours:ScheduleItem[]=[
@@ -38,3 +38,17 @@ export function parseCompWallPlan(raw:string|null):CompWallPlan{
  try{const p=JSON.parse(raw||"null");if(p&&isThursday(p.anchor)&&Array.isArray(p.confirmed))return {anchor:p.anchor,confirmed:p.confirmed.filter((d:unknown)=>typeof d==="string"&&isThursday(d)&&d>=p.anchor&&nextCompWall(d,p.anchor)===d)};}catch{/* Use default rotation. */}
  return {anchor:COMP_WALL_FIRST_TENTATIVE,confirmed:[]};
 }
+
+
+export type CommercialWork="Full Reset"|"Fill-In";
+export const commercialWall=(title:string)=>WALL_ROTATION.find(w=>[w+" reset",w+" full reset",w+" fill-in"].some(t=>t.toLowerCase()===title.trim().toLowerCase()))||null;
+export const commercialWork=(title:string):CommercialWork=>/ fill-in$/i.test(title)?"Fill-In":"Full Reset";
+export const commercialTitle=(wall:string,work:CommercialWork)=>wall+(work==="Fill-In"?" fill-in":" full reset");
+export function commercialHours(date:string){
+ const day=weekdayIndex(date);
+ return day===6?{start:"17:00",end:"20:00",label:"5 PM to 8 PM"}:day===0?{start:"08:30",end:"14:00",label:"8:30 AM to 2 PM"}:null;
+}
+export function commercialSessions(start:string,end?:string|null){
+ return (end&&end>start?[start,end]:[start]).map(date=>({date,hours:commercialHours(date)}));
+}
+export const isCalendarDate=(date:string)=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+"T00:00:00Z"))&&new Date(date+"T00:00:00Z").toISOString().slice(0,10)===date;

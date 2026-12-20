@@ -14,3 +14,16 @@ assert.ok(isThursday("2027-01-07"));assert.ok(!isThursday("2027-01-08"));assert.
 assert.deepEqual(parseCompWallPlan(JSON.stringify({anchor:"2027-01-07",confirmed:["2027-01-07","2027-01-14","2027-01-28"]})),{anchor:"2027-01-07",confirmed:["2027-01-07","2027-01-28"]});
 assert.deepEqual(parseCompWallPlan("{}"),{anchor:"2026-12-31",confirmed:[]});
 console.log("Comp Wall recurrence, date validation, and per-date confirmation tests passed.");
+const {commercialWall,commercialWork,commercialTitle,commercialHours,commercialSessions,isCalendarDate}=await import("../src/lib/operatingSchedule.ts");
+assert.equal(commercialWall("Front of Tib reset"),"Front of Tib");
+assert.equal(commercialWork("Front of Tib reset"),"Full Reset");
+assert.equal(commercialTitle("Back of Tib","Fill-In"),"Back of Tib fill-in");
+assert.equal(commercialWall("Back of Tib fill-in"),"Back of Tib");
+assert.equal(commercialWork("Back of Tib fill-in"),"Fill-In");
+assert.equal(commercialWall("Comp Wall reset"),null);
+assert.equal(commercialHours("2026-12-20").label,"5 PM to 8 PM");
+assert.equal(commercialHours("2026-12-21").label,"8:30 AM to 2 PM");
+assert.equal(commercialHours("2026-12-22"),null);
+assert.deepEqual(commercialSessions("2026-12-20","2026-12-21").map(s=>s.date),["2026-12-20","2026-12-21"]);
+assert.ok(isCalendarDate("2026-12-20"));assert.ok(!isCalendarDate("2027-02-30"));
+console.log("Commercial wall selection, work types, dates, and schedule tests passed.");
