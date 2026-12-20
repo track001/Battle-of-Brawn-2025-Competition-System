@@ -116,3 +116,5 @@
  .checkin .checkin-editor .link-row .btn{flex:1 1 auto}
 }
 @media(max-width:360px){.checkin-eventbar{grid-template-columns:minmax(0,1fr)}.checkin-new{justify-self:start}.checkin-filters{grid-template-columns:minmax(0,1fr)}}
+
+.checkin{max-width:1130px}
