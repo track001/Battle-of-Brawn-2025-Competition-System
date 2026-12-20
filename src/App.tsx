@@ -11,6 +11,7 @@ import Onboarding from "./components/pages/Onboarding";
 import CommunityBoard from "./components/pages/CommunityBoard";
 import CompetitionPlanning from "./components/pages/CompetitionPlanning";
 import StaffQuickLinks from "./components/pages/StaffQuickLinks";
+import StaffDirectory from "./components/pages/StaffDirectory";
 import "./styles/staff-resources.css";
 import ScorecardBuilder from "./components/pages/ScorecardBuilder";
 import CompetitionDesk,{AudienceDisplay} from "./components/pages/CompetitionDesk";
@@ -182,7 +183,7 @@ export default function App() {
     case "scoring-desk": page = <CompetitionDesk />; break;
     case "routesetting": page = section==="lab"?<><div className="builder-wip">Experimental routesetting workspace, not in use for staff operations.</div><CompetitionPlanning view="setting" /></>:<Directory title="Routesetting Schedule" description="Next wall reset and upcoming events."><HomeOperations/><a className="btn" href="#home">Go to Home</a><details className="source-details"><summary>Experimental Planning Workspace</summary><a href="#routesetting/lab">Open routesetting planning tool (work in progress)</a></details></Directory>; break;
     case "desk": page = <Directory title="Front Desk Procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><OperatingHours/><BillingReminder/><FrontDeskReference/><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common Tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
-    case "staff": page = <Directory title="Staff Guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={[share,...staff]}/><section><h2>Staff Essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
+    case "staff": page = <Directory title="Staff Guide" description="Staff directory, onboarding, timekeeping, scheduling, and front desk policies."><StaffDirectory youthSheetUrl={driveSearch("Youth Team")}/><section><h2>Staff Procedures</h2><ResourceGrid items={[share,...staff]}/></section><section><h2>Staff Essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
     case "community": page = <CommunityBoard key={section} section={section} />; break;
     case "onboarding": page = <Onboarding />; break;
     case "home": page = <Home />; break;
