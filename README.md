@@ -21,6 +21,8 @@
 | Live competition tools | [Projector, timer, and raffle](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#competition/tools) |
 | Front desk | [Cash reconciliation and RGP troubleshooting](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#desk/overview) |
 | Staff guide | [Onboarding, timekeeping, and policies](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#staff/overview) |
+| Community | [Shared events and classes](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#community/overview) |
+| SCC website | [Official gym website](https://springsclimbingcenter.com/) |
 
 The 2025 development record below is retained for historical context. Verified public 2025 standings are not included in this repository.
 
@@ -271,3 +273,9 @@ The 2026 archive documents the subsequent competition and improvements.
 The application is deployed to GitHub Pages from the main branch using GitHub Actions.
 
 This repository preserves the 2025 development record, the 2026 competition archive, live event utilities, and staff SOPs.
+
+## Community board and recurring resources
+
+The Community tab displays a shared, community-editable schedule, with category, date, status, and title filters. Completed and cancelled items remain visible. The separate SCC Supabase project stores append-only versions of public event information; anonymous visitors can SELECT and INSERT limited fields, but cannot UPDATE, DELETE, or TRUNCATE. A server-side trigger enforces sequential revisions and write limits. See `database/scc_public_community_events.sql` for schema and policy source. All entries are community-submitted and may be unverified; do not enter contact details, member information, staff-only details, or youth records. An administrator may need to moderate abusive entries.
+
+Staff essentials link to Google Drive searches for the actual CancelledMemberships2024 v2 and Youth Team spreadsheets, as well as Google Calendar. The existing SCC Google account permissions remain authoritative; no membership or youth roster data is copied into the hub. Review membership changes, cancellations, and freezes before the 27th of each month. Both Friday Team sessions are posted Sunday night; check the Calendar before coaching.

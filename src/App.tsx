@@ -8,6 +8,7 @@ import RaffleGenerator from "./components/pages/RaffleGenerator";
 import RGPMySQL from "./components/pages/RGPMySQL";
 import BrawnResults2026 from "./components/pages/BrawnResults2026";
 import Onboarding from "./components/pages/Onboarding";
+import CommunityBoard from "./components/pages/CommunityBoard";
 
 type Resource = { title: string; description: string; href: string; keywords?: string; action?: string };
 const tools: Resource[] = [
@@ -40,12 +41,23 @@ const quickLinks: Resource[] = [
   { title: "2026 scorecards", description: "Archived digital submission forms.", href: "#brawn2026/scorecards" },
   { title: "2026 livestream", description: "Watch the competition replay.", href: "#brawn2026/livestream" },
 ];
-const allResources = [...tools, ...desk, ...staff, ...records, ...quickLinks];
+const sccSite = "https://springsclimbingcenter.com/";
+const driveSearch = (title: string) => "https://drive.google.com/drive/u/0/search?q=" + encodeURIComponent(title);
+const googleCalendar = "https://calendar.google.com/calendar/";
+const sccLinks: Resource[] = [
+  { title: "Cancelled memberships", description: "Review the CancelledMemberships2024 v2 spreadsheet in SCC Google Drive. Record membership changes, cancellations, and freezes before the 27th of each month.", href: driveSearch("CancelledMemberships2024 v2"), keywords: "membership billing cancellation freeze monthly cutoff 27", action: "Find the Google Sheet" },
+  { title: "Youth Team", description: "The SCC Google Drive sheet is the source of truth for Competition Team and Friday Team details, rosters, pricing, session times, and waitlists.", href: driveSearch("Youth Team"), keywords: "coach comp friday youth roster prices classes", action: "Find the Google Sheet" },
+  { title: "Friday Team calendar", description: "Both weekly Friday Team sessions are posted on Sunday night. Check assigned coaches, time changes, cancellations, and holiday exceptions before each session.", href: googleCalendar, keywords: "google schedule friday coaches holiday cancellation", action: "Open Google Calendar" },
+  { title: "SCC website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC website" },
+];
+const community: Resource = { title: "Community events & classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open community board" };
+const allResources = [...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, community];
 const nav = [
   { label: "Home", route: "home", href: "#home" },
   { label: "Battle of Brawn", route: "competition", href: "#brawn2026/overview" },
   { label: "Front desk", route: "desk", href: "#desk/overview" },
   { label: "Staff guide", route: "staff", href: "#staff/overview" },
+  { label: "Community", route: "community", href: "#community/overview" },
 ];
 const getRoute = () => window.location.hash.replace(/^#/, "").split("/")[0] || "home";
 const getSection = () => window.location.hash.split("/")[1] || "overview";
@@ -53,11 +65,12 @@ function groupFor(route: string) {
   if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle"].includes(route)) return "competition";
   if (["desk", "drawer", "mysql"].includes(route)) return "desk";
   if (["staff", "onboarding"].includes(route)) return "staff";
+  if (route === "community") return "community";
   return "home";
 }
 
 function ResourceGrid({ items }: { items: Resource[] }) {
-  return <div className="resource-grid">{items.map(item => <a className="resource-card" key={item.href} href={item.href}>
+  return <div className="resource-grid">{items.map(item => <a className="resource-card" key={item.href} href={item.href} {...(item.href.startsWith("https://") ? {target:"_blank",rel:"noopener noreferrer"} : {})}>
     <h3>{item.title}</h3><p>{item.description}</p><span className="resource-action">{item.action || "Open resource"}</span>
   </a>)}</div>;
 }
@@ -70,14 +83,20 @@ function Home() {
   const [query, setQuery] = useState("");
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = allResources.filter(item => terms.every(term => (item.title + " " + item.description + " " + (item.keywords || "")).toLowerCase().includes(term)));
-  return <Directory title="Operations & competition hub" description="Find the procedure or tool you need for your shift, a competition, or staff training.">
-    <form className="hub-search" onSubmit={e => { e.preventDefault(); if (matches.length === 1 && terms.length) window.location.hash = matches[0].href; }}>
+  return <Directory title="Welcome to the SCC hub" description="A little less searching, a little more climbing. Find everything you need for a smooth shift, a great event, or a day of coaching.">
+    <div className="welcome-strip">
+      <div><span className="welcome-label">Springs Climbing Center</span><h2>See you on the wall.</h2><p>One place for our team, our climbers, and the tools that keep SCC running.</p></div>
+      <div className="welcome-actions"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC website</a><a className="btn" href="#community/overview">Community events</a></div>
+    </div>
+    <form className="hub-search" onSubmit={e => { e.preventDefault(); if (matches.length === 1 && terms.length) { const href = matches[0].href; if (href.startsWith("https://")) window.open(href, "_blank", "noopener,noreferrer"); else window.location.hash = href; } }}>
       <label htmlFor="resource-search">Find a resource</label>
       <div><input id="resource-search" type="search" placeholder="Search drawer, RGP, results, timer…" value={query} onChange={e => setQuery(e.target.value)} />
       {query && <button type="button" className="btn" onClick={() => setQuery("")}>Clear</button>}</div>
     </form>
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
       <section><h2>During your shift</h2><ResourceGrid items={desk} /></section>
+      <section><h2>Staff essentials</h2><div className="membership-reminder"><strong>Monthly membership review</strong><span>Enter changes, cancellations, and freezes before the 27th. <a href={sccLinks[0].href} target="_blank" rel="noreferrer">Find the spreadsheet</a>.</span></div><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
+      <section><h2>What's happening at SCC</h2><ResourceGrid items={[community]} /></section>
       <section><h2>Competition records</h2><ResourceGrid items={records} /></section>
       <section><h2>Run a competition</h2><ResourceGrid items={tools} /></section>
       <section><h2>Staff guide</h2><ResourceGrid items={staff} /></section>
@@ -138,8 +157,9 @@ export default function App() {
     case "brawn2026": page = <BrawnResults2026 section={section} />; break;
     case "brawn2025": page = <Brawn2025 />; break;
     case "competition": page = <CompetitionTools />; break;
-    case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><ResourceGrid items={desk}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
-    case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={staff}/></Directory>; break;
+    case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
+    case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={staff}/><section><h2>Staff essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
+    case "community": page = <CommunityBoard />; break;
     case "onboarding": page = <Onboarding />; break;
     case "home": page = <Home />; break;
     default: page = <Directory title="Resource not found"><p>This link does not match an available procedure. <a href="#home">Return to the hub</a>.</p></Directory>;
@@ -157,6 +177,6 @@ export default function App() {
       {route === "onboarding" && <div className="tool-navigation"><a href="#staff/overview">All staff resources</a></div>}
       {page}
     </main>
-    <footer className="foot"><div className="foot-inner"><div><strong>{CONTACT.name}</strong><div className="links"><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>Email</a><a href={"tel:" + CONTACT.phone.replace(/[^0-9]/g,"")}>Phone</a></div></div><div className="brand-mini">Springs Climbing Center · SOP Hub</div></div></footer>
+    <footer className="foot"><div className="foot-inner"><div><strong>{CONTACT.name}</strong><div className="links"><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>Email</a><a href={"tel:" + CONTACT.phone.replace(/[^0-9]/g,"")}>Phone</a></div></div><div className="brand-mini"><a href={sccSite} target="_blank" rel="noreferrer">Springs Climbing Center</a> · SOP Hub</div></div></footer>
   </div>;
 }
