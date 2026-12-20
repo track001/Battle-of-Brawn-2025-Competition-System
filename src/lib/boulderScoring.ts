@@ -65,6 +65,7 @@ export function rank(c:CardConfig,athletes:Athlete[]){
  }return result;
 }
 export function seconds(clock:Clock,now=Date.now()){return clock.end===null?clock.remaining:Math.max(0,Math.ceil((clock.end-now)/1000))}
+export function durationLabel(minutes:number){const m=Math.max(0,Math.floor(minutes||0));const h=Math.floor(m/60),rest=m%60;return m+" min"+(h?" ("+h+" "+(h===1?"hour":"hours")+(rest?" "+rest+" min":"")+")": "");}
 export const clockText=(s:number)=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 export function safeUrl(raw:string):string {try{const u=new URL(raw.trim());return u.protocol==="https:"&&!u.username&&!u.password&&u.href.length<=700?u.href:""}catch{return ""}}
 export function readCard():CardConfig {try{const c=JSON.parse(localStorage.getItem(CARD_KEY)||"null");return c&&c.format in PRESETS?{...initialCard,...c}: {...initialCard}}catch{return {...initialCard}}}

@@ -5,6 +5,7 @@ import {
   newSession, generateBoulders, validateWorkspace, loadWorkspace, download, filename, routeCsv, importRouteCsv,
 } from "../../lib/competitionPlanning";
 import "../../styles/planning.css";
+import {durationLabel} from "../../lib/boulderScoring";
 
 const dateLabel=(value:string)=>value?new Date(value+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"Date TBD";
 const timeLabel=(value:string)=>{if(!value)return "";const [h,m]=value.split(":").map(Number);return (h%12||12)+":"+String(m).padStart(2,"0")+" "+(h>=12?"PM":"AM");};
@@ -217,7 +218,7 @@ export default function CompetitionPlanning({view}:Props){
           <Field label="Round name"><input required maxLength={120} value={d.name} onChange={e=>edit({name:e.target.value})}/></Field><Field label="Scoring format"><select value={d.format} onChange={e=>edit({format:e.target.value as Format})}>{formats.map(f=><option key={f}>{f}</option>)}</select></Field>
           <NumberField label="Number of boulders" value={d.boulders} set={boulders=>edit({boulders,counted:Math.min(d.counted,boulders)})} min={1} max={200}/>
           <NumberField label="Boulders counted toward score" value={d.counted} set={counted=>edit({counted})} min={1} max={Math.max(1,d.boulders)}/>
-          <NumberField label="Time limit (minutes)" value={d.minutes} set={minutes=>edit({minutes})} min={1} max={1440}/>
+          <div><NumberField label="Time limit (minutes)" value={d.minutes} set={minutes=>edit({minutes})} min={1} max={1440}/><span className="duration-hint">{durationLabel(d.minutes)}</span></div>
           <TextField label="Round divisions (optional)" value={d.divisions} set={divisions=>edit({divisions})} max={500} placeholder="All divisions if blank"/>
           <DateField label="Round date" value={d.date} set={date=>edit({date})}/><Field label="Start time (MT)"><input type="time" value={d.time} onChange={e=>edit({time:e.target.value})}/></Field>
           <TextField wide label="Tie-break procedure" value={d.tieBreak} set={tieBreak=>edit({tieBreak})} max={500}/>
@@ -256,7 +257,7 @@ export default function CompetitionPlanning({view}:Props){
           {!plan.rounds.length&&<p className="plan-empty-inline">No rounds configured.</p>}
           <div className="round-grid">{plan.rounds.map(r=>{const rows=plan.boulders.filter(b=>b.roundId===r.id);return <article className="round-card" key={r.id}>
             <div className="plan-panel-title"><h3>{r.name}</h3><button className="btn tiny" onClick={()=>openEditor({type:"round",draft:{...r}})}>Edit round</button></div>
-            <p className="round-format">{r.format}</p><dl className="plan-details"><div><dt>Boulders</dt><dd>{r.boulders} ({r.counted} counted)</dd></div><div><dt>Time limit</dt><dd>{r.minutes} min</dd></div><div><dt>Start</dt><dd>{dateLabel(r.date)} {timeLabel(r.time)}</dd></div><div><dt>Divisions</dt><dd>{r.divisions||"All"}</dd></div></dl>
+            <p className="round-format">{r.format}</p><dl className="plan-details"><div><dt>Boulders</dt><dd>{r.boulders} ({r.counted} counted)</dd></div><div><dt>Time limit</dt><dd>{durationLabel(r.minutes)}</dd></div><div><dt>Start</dt><dd>{dateLabel(r.date)} {timeLabel(r.time)}</dd></div><div><dt>Divisions</dt><dd>{r.divisions||"All"}</dd></div></dl>
             <p className="small">Tie-break: {r.tieBreak||"Not specified"}</p>{r.rules&&<p className="plan-prewrap">{r.rules}</p>}
             <div className="link-row"><span className="small">{rows.length} / {r.boulders} boulders planned</span><button className="btn tiny" disabled={rows.length>=r.boulders} onClick={()=>addGenerated(r)}>Generate missing boulders</button></div>
           </article>})}</div>

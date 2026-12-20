@@ -1,5 +1,9 @@
 // Run with Node 22.6+ (node --experimental-strip-types scripts/test-planning.mjs).
 import assert from "node:assert/strict";
+import {durationLabel} from "../src/lib/boulderScoring.ts";
+assert.equal(durationLabel(180), "180 min (3 hours)");
+assert.equal(durationLabel(90), "90 min (1 hour 30 min)");
+assert.equal(durationLabel(4), "4 min");
 import {
   newCompetition, generateBoulders, validateWorkspace, routeCsv, importRouteCsv, parseCsv, loadWorkspace, STORAGE_KEY,
 } from "../src/lib/competitionPlanning.ts";

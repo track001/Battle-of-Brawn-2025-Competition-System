@@ -15,7 +15,7 @@ import "./styles/staff-resources.css";
 import ScorecardBuilder from "./components/pages/ScorecardBuilder";
 import CompetitionDesk,{AudienceDisplay} from "./components/pages/CompetitionDesk";
 import "./styles/competition-desk.css";
-import HomeOperations,{OperatingHours,BillingReminder,FrontDeskReference} from "./components/pages/HomeOperations";
+import HomeOperations,{OperatingHours,BillingReminder,FrontDeskReference,DesktopWidgetReference} from "./components/pages/HomeOperations";
 import {GoogleIcon} from "./components/pages/GoogleIcon";
 import "./styles/home-operations.css";
 
@@ -107,7 +107,7 @@ function Home() {
       {query && <button type="button" className="btn" onClick={() => setQuery("")}>Clear</button>}</div>
     </form>
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
-      <BillingReminder/><HomeOperations/>
+      <BillingReminder/><HomeOperations/><DesktopWidgetReference/>
       <section><h2>During your shift</h2><ResourceGrid items={[share,...desk]} /></section>
       <section><h2>Staff essentials</h2><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
       <section><h2>Competition records</h2><ResourceGrid items={records} /></section>
