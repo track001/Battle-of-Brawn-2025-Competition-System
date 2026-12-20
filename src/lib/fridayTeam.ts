@@ -113,7 +113,7 @@ export function validation(sessions:Session[],off:string[],friday:string,events:
     if(candidates.some(e=>!e.etag))errors.push(label(s)+": the existing event cannot be safely updated. Refresh the calendar.");
   }
   if(sessions.length===2&&sessions[0].date===sessions[1].date&&sessions[0].start<sessions[1].end&&sessions[1].start<sessions[0].end&&sessions[0].coaches.some(n=>sessions[1].coaches.includes(n))&&!overlapConfirmed)errors.push("The sessions overlap. Confirm shared coach coverage before publishing.");
-  return [...new Set(errors)];
+  return Array.from(new Set(errors));
 }
 export function changesFor(sessions:Session[],events:CalendarEvent[],off:string[],note:string):Change[] {
   const reference=events.find(e=>eventDay(e)===sessions[0].date&&/do not delete/i.test(e.summary||""));
