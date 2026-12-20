@@ -27,7 +27,7 @@ function Board({token,admin}:{token:string;admin:boolean}){
  async function open(id:string){const x=await request<{event:EventConfig;rows:Row[]}>({action:"roster",event:id});setEvent(x.event);setConfig({...x.event,shirt_cutoff:x.event.shirt_cutoff||""});setRows(x.rows);setSelected(null);setShowAdd(false);setRound("All");setWave("All");setArrival("All");setFilter("");setCreating(false)}
  async function list(){const x=await request<{events:EventConfig[]}>({action:"events"});setEvents(x.events);return x.events}
  async function access(){const x=await request<{requests:Access[]}>({action:"access-list"});setRequests(x.requests)}
- useEffect(()=>{void run(async()=>{const evs=await list();if(evs.length)await open(evs[0].id);else if(admin){setCreating(true);setView("setup")}if(admin)await access();setLoaded(true)}) // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{void run(async()=>{const evs=await list();if(evs.length)await open(evs[0].id);else if(admin){setCreating(true);setView("setup")}if(admin)await access();setLoaded(true)})
  },[token]);
  async function refreshRows(){if(!event)return;const x=await request<{event:EventConfig;rows:Row[]}>({action:"roster",event:event.id});setRows(x.rows);setEvent(x.event);setSelected(null);setShowAdd(false)}
  function closePerson(){setSelected(null);setShowAdd(false);requestAnimationFrame(()=>searchRef.current?.focus({preventScroll:true}))}
