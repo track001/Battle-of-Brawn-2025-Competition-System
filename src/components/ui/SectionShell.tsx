@@ -1,88 +1,32 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
-/**
- * SectionShell
- * Sticky left TOC + right content column, with smart in-page navigation.
- *
- * Senior Lead Review:
- * - Intercepts TOC clicks to prevent App-level router from showing "Page Not Found".
- * - Persists shareable deep links as: #<route>/<sectionId>.
- * - On mount or hashchange, auto-scrolls to the section if a sub-fragment exists.
- */
-export default function SectionShell({
-  toc,
-  children,
-  standard,
-}: {
-  toc: Array<{ id: string; label: string }>;
+export default function SectionShell({toc, children, standard}: {
+  toc: Array<{id:string;label:string}>;
   children: React.ReactNode;
   standard?: React.ReactNode;
 }) {
-  // Parse the current hash into [route, section]
-  const getHashParts = () => {
-    const raw = window.location.hash.replace(/^#/, "");
-    const [route = "", section = ""] = raw.split("/");
-    return { route, section };
-  };
-
-  // On load & when hash changes externally, scroll to the section if present
+  const [hash,setHash] = useState(window.location.hash);
   useEffect(() => {
-    const scroll = () => {
-      const { section } = getHashParts();
-      if (section) {
-        const el = document.getElementById(section);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    };
-    scroll();
-    window.addEventListener("hashchange", scroll);
-    return () => window.removeEventListener("hashchange", scroll);
-  }, []);
-
-  // Sidebar click handler: update hash to #<route>/<id> and scroll
-  const onNavClick = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    const { route } = getHashParts();
-    const next = `#${route || "timer"}/${id}`; // default "timer" if route missing
-    if (window.location.hash !== next) window.location.hash = next;
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const { route } = getHashParts(); // used to build hrefs for right-click/copy
-
-  return (
-    <div className="shell" style={{ padding: 20 }}>
-      {/* Left: sticky in-page nav */}
-      <nav
-        className="side"
-        aria-label="On this page"
-        style={{ position: "sticky", top: 70 }}
-      >
-        <div className="label">On this page</div>
-        <ul className="toc">
-          {toc.map((t) => {
-            const href = `#${route || "timer"}/${t.id}`;
-            return (
-              <li key={t.id}>
-                <a href={href} onClick={onNavClick(t.id)}>
-                  {t.label}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        {standard && (
-          <div className="callout" style={{ marginTop: 12 }}>
-            <div className="label">SCC Standard</div>
-            <div>{standard}</div>
-          </div>
-        )}
-      </nav>
-
-      {/* Right: main document area */}
-      <article className="doc">{children}</article>
-    </div>
-  );
+    const sync=()=>setHash(window.location.hash);
+    window.addEventListener("hashchange",sync);
+    return ()=>window.removeEventListener("hashchange",sync);
+  },[]);
+  const [route="", section="overview"] = hash.replace(/^#/,"").split("/");
+  const active = toc.some(t=>t.id===section) ? section : toc[0]?.id;
+  useEffect(()=>{
+    const element=document.getElementById(active);
+    if(element) {
+      if(active==="overview") window.scrollTo(0,0);
+      else element.scrollIntoView({block:"start"});
+    }
+  },[route,active]);
+  return <div className="shell">
+    <nav className="side" aria-label="Procedure contents">
+      <div className="label">On this page</div>
+      <ul className="toc">{toc.map(t=><li key={t.id}><a href={"#"+route+"/"+t.id} aria-current={active===t.id?"location":undefined}>{t.label}</a></li>)}</ul>
+      <div className="mobile-toc"><label htmlFor="procedure-section">Jump to a section</label><select id="procedure-section" value={active} onChange={e=>{window.location.hash=route+"/"+e.target.value;}}>{toc.map(t=><option value={t.id} key={t.id}>{t.label}</option>)}</select></div>
+      {standard&&<aside className="callout"><strong>Key requirements</strong>{standard}</aside>}
+    </nav>
+    <article className="doc">{children}</article>
+  </div>;
 }

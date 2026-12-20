@@ -3,7 +3,7 @@ import SectionShell from "../ui/SectionShell";
 
 /**
  * ============================================================================
- * SCC RGP / MySQL Connection Workaround
+ * SCC Restore the Rock Gym Pro connection
  * Created by Ti Schwarz
  * ============================================================================
  *
@@ -55,8 +55,7 @@ import SectionShell from "../ui/SectionShell";
 // const SCRIPT_PATH = "/SCC-RGP-Connection-Helper.ps1";
 
 // GITHUB PAGES PATH — UNCOMMENT WHEN MOVING TO GITHUB
-const SCRIPT_PATH =
-   "/Battle-of-Brawn-2025-Competition-System/SCC-RGP-Connection-Helper.ps1";
+const SCRIPT_PATH = (process.env.PUBLIC_URL || "") + "/SCC-RGP-Connection-Helper.ps1";
 
 export default function RGPMySQL() {
   const [scriptText, setScriptText] = useState("");
@@ -102,12 +101,13 @@ export default function RGPMySQL() {
    */
   const toc = [
     { id: "overview", label: "Overview" },
-    { id: "computers", label: "Which Computer?" },
+    { id: "computers", label: "Identify the computers" },
     { id: "rainmeter", label: "Desktop Status Widget" },
-    { id: "run-helper", label: "Run the Helper" },
-    { id: "what-it-does", label: "What It Checks" },
-    { id: "rgp", label: "RGP Instructions" },
-    { id: "script", label: "PowerShell Script" },
+    { id: "run-helper", label: "Run the connection helper" },
+    { id: "what-it-does", label: "What the helper checks" },
+    { id: "rgp", label: "Update Computer 2 if directed" },
+    { id: "fallback", label: "Manual check-in fallback" },
+    { id: "script", label: "Download and source" },
   ];
 
   return (
@@ -117,7 +117,7 @@ export default function RGPMySQL() {
       {/* ================================================================ */}
 
       <section id="overview">
-        <h1>RGP / MySQL Connection Workaround</h1>
+        <h1>Restore the Rock Gym Pro connection</h1>
 
         <p>
           Use this page when <strong>Rock Gym Pro Check-In</strong> on
@@ -140,6 +140,7 @@ export default function RGPMySQL() {
           <p>
             <strong>Do not guess an IP address.</strong>
           </p>
+          <p><a className="btn primary" href="#mysql/run-helper">Run the connection helper</a></p>
         </div>
 
         <div
@@ -166,7 +167,7 @@ export default function RGPMySQL() {
       {/* ================================================================ */}
 
       <section id="computers">
-        <h2>Which Computer?</h2>
+        <h2>Identify the computers</h2>
 
         <div
           style={{
@@ -216,7 +217,7 @@ export default function RGPMySQL() {
       {/* ================================================================ */}
 
       <section id="rainmeter">
-        <h2>Desktop Connection Status (Rainmeter)</h2>
+        <h2>Check the desktop status widget</h2>
 
         <p>
           The <strong>MySQL Connection</strong> widget on the desktop checks
@@ -276,7 +277,7 @@ export default function RGPMySQL() {
         </div>
 
         <div className="card" style={{ marginTop: "16px" }}>
-          <h3>Setup / notes</h3>
+          <h3>Widget setup and notes</h3>
           <ul>
             <li>
               The widget is configured to check host <code>SCC_PC</code> on
@@ -312,12 +313,11 @@ export default function RGPMySQL() {
         <h2>Run the RGP Connection Helper</h2>
 
         <div className="card">
-          <h3>On Computer 1 — RIGHT computer</h3>
+          <h3>Computer 1 (right): run the helper</h3>
 
           <ol>
             <li>
-              Download <strong>SCC-RGP-Connection-Helper.ps1</strong> using
-              the button at the bottom of this page.
+              Download <a href={SCRIPT_PATH} download>SCC-RGP-Connection-Helper.ps1</a>.
             </li>
 
             <li>
@@ -404,7 +404,7 @@ export default function RGPMySQL() {
         </p>
 
         <div className="card">
-          <h3>On Computer 2 — LEFT computer</h3>
+          <h3>Computer 2 (left): update the connection</h3>
 
           <ol>
             <li>
@@ -519,13 +519,7 @@ export default function RGPMySQL() {
         {/* TEMPORARY MANUAL CHECK-IN FALLBACK                               */}
         {/* ================================================================ */}
 
-        <div
-          className="card"
-          style={{
-            marginTop: "16px",
-          }}
-        >
-          <h3>If all else fails: record scans in Notepad</h3>
+        <section id="fallback"><h2>Manual check-in fallback</h2><div className="card"><h3>Record scans in Notepad</h3>
 
           <p>
             If Computer 2 still cannot connect to Rock Gym Pro, you can
@@ -564,7 +558,7 @@ export default function RGPMySQL() {
             This is only a temporary fallback so member check-ins can still be
             recorded while the Computer 2 connection is unavailable.
           </p>
-        </div>
+        </div></section>
 
       {/* ================================================================ */}
       {/* POWERSHELL SCRIPT                                                */}
@@ -598,7 +592,7 @@ export default function RGPMySQL() {
         {/* FULL SOURCE VIEWER                                           */}
         {/* ============================================================ */}
 
-        <div
+        <details className="source-details"><summary>View, copy, or download the full source</summary><div
           className="card"
           style={{
             marginTop: "24px",
@@ -615,8 +609,6 @@ export default function RGPMySQL() {
             <h3
               style={{
                 margin: "0 0 8px",
-                borderLeft: "4px solid #ef4444",
-                paddingLeft: "12px",
               }}
             >
               Developer Script (Full Source, RGP Connection Helper)
@@ -682,7 +674,7 @@ export default function RGPMySQL() {
                 "Loading SCC-RGP-Connection-Helper.ps1..."}
             </code>
           </pre>
-        </div>
+        </div></details>
 
         <p
           className="muted"

@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "./BrawnResults2026.css";
 
 /**
@@ -156,7 +156,7 @@ const results: Result[] = [
     description:
       "Women's and men's Open Qualifier standings, including the six finalists from each division.",
     cutoff:
-      "Qualifier scorecard submission cutoff: Saturday, November 7, 2026 at 9:30 AM.",
+      "Qualifier scorecard submission cutoff: Saturday, November 7, 2026, at 9:30 AM.",
     fileUrl: OPEN_PDF,
     downloadUrl: driveDownload(OPEN_FILE_ID),
     links: [],
@@ -169,7 +169,7 @@ const results: Result[] = [
     description:
       "Full competition results for Youth, Master's (40+), Beginner, Intermediate, and Advanced divisions.",
     cutoff:
-      "Citizens scoring cutoff: Saturday, November 7, 2026 at 6:15 PM.",
+      "Citizens scoring cutoff: Saturday, November 7, 2026, at 6:15 PM.",
     fileUrl: CITIZENS_PDF,
     downloadUrl: driveDownload(CITIZENS_FILE_ID),
     links: [
@@ -435,7 +435,7 @@ function BrawnLivestream() {
         />
 
         <ActionButton
-          label="Copy Livestream Link"
+          label="Copy link"
           onClick={async () => {
             if (await copyLink(LIVESTREAM_URL)) {
               window.alert("Livestream link copied.");
@@ -449,7 +449,7 @@ function BrawnLivestream() {
         />
 
         <ActionButton
-          label="Share Livestream"
+          label="Share replay"
           onClick={() =>
             shareResult("Livestream", LIVESTREAM_URL)
           }
@@ -619,7 +619,7 @@ function BrawnScorecardArchive() {
       >
         Score submissions are closed. The official
         competition standings are available in
-        the published results above.
+        the published results.
       </p>
 
       <div
@@ -701,7 +701,7 @@ function BrawnScorecardArchive() {
                   padding: "10px 0",
                 }}
               >
-                Show Embedded Form
+                Preview archived form
               </summary>
 
               <p
@@ -829,43 +829,19 @@ const contributions = [
 // MAIN COMPONENT
 // ==========================================================
 
-export default function BrawnResults2026() {
+export default function BrawnResults2026({ section = "overview" }: { section?: string }) {
   const [copied, setCopied] = useState("");
 
-  useEffect(() => {
-    const scrollToSection = () => {
-      const section =
-        window.location.hash.split("/")[1];
-
-      if (!section) return;
-
-      const element = document.getElementById(
-        `brawn26-${section}`
-      );
-
-      if (element) {
-        element.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }
-    };
-
-    scrollToSection();
-
-    window.addEventListener(
-      "hashchange",
-      scrollToSection
-    );
-
-    return () => {
-      window.removeEventListener(
-        "hashchange",
-        scrollToSection
-      );
-    };
-  }, []);
-
+  const tabs = [
+    {id:"overview",label:"Overview"},
+    {id:"open",label:"Open qualifiers"},
+    {id:"citizens",label:"Citizens"},
+    {id:"finals",label:"Open finals"},
+    {id:"livestream",label:"Livestream"},
+    {id:"scorecards",label:"Scorecards"},
+    {id:"production",label:"Planning & production"},
+  ];
+  const selected = tabs.some(tab=>tab.id===section) ? section : "overview";
   const handleCopy = async (
     id: string,
     url: string
@@ -890,81 +866,42 @@ export default function BrawnResults2026() {
   return (
     <div className="brawn26">
 
-      {/* ======================================================
-          LIVESTREAM — TOP OF RESULTS PAGE
-      ====================================================== */}
-
-      <BrawnLivestream />
-
-      {/* ======================================================
-          HEADER
-      ====================================================== */}
-
-      <header className="brawn26-header">
-        <div className="brawn26-headerline">
-          <span>
-            SPRINGS CLIMBING CENTER
-          </span>
-
-          <span>
-            NOVEMBER 6–7, 2026
-          </span>
-        </div>
-
+      <header className="brawn26-header" id="brawn26-overview">
+        <div className="brawn26-headerline">November 6–7, 2026 · Springs Climbing Center</div>
         <h1>Battle of Brawn 2026</h1>
-
-        <p>Competition Results</p>
-
-        <nav
-          className="brawn26-nav"
-          aria-label="Results navigation"
-        >
-          <a href="#brawn2026/livestream">
-            Livestream
-          </a>
-
-          <a href="#brawn2026/open">
-            Open Qualifiers
-          </a>
-
-          <a href="#brawn2026/citizens">
-            Citizens
-          </a>
-
-          <a href="#brawn2026/finals">
-            Open Finals
-          </a>
-
-          <a href="#brawn2026/scorecards">
-            Scorecards
-          </a>
+        <p>Official competition results, livestream replay, and event archive.</p>
+        <nav className="brawn26-nav" aria-label="2026 archive sections">
+          {tabs.map(tab=><a key={tab.id} href={"#brawn2026/"+tab.id} aria-current={selected===tab.id?"page":undefined}>{tab.label}</a>)}
         </nav>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "22px",
-          }}
-        >
-          <ActionButton
-            label="Share Results Page"
-            onClick={() =>
-              shareResult(
-                "Competition Results",
-                `${window.location.origin}${window.location.pathname}#brawn2026/`
-              )
-            }
-          />
-        </div>
       </header>
-
+      {selected === "overview" && (
+        <>
+          <div className="result-overview">
+            {results.map(result => <article className="result-card" key={result.id}>
+              <p className="result-date">{result.date}, 2026 · {result.status}</p>
+              <h2>{result.title}</h2><p>{result.description}</p>
+              <div className="link-row"><a className="btn primary" href={"#brawn2026/"+result.id}>View results</a>
+                {result.fileUrl && <a className="btn" href={result.fileUrl} target="_blank" rel="noreferrer">Open PDF</a>}
+                {result.imageUrl && <a className="btn" href={result.imageUrl} target="_blank" rel="noreferrer">Open scoreboard</a>}
+              </div>
+            </article>)}
+          </div>
+          <h2>Event archive</h2>
+          <div className="resource-grid">
+            <a className="resource-card" href="#brawn2026/livestream"><h3>Livestream replay</h3><p>Watch the event produced with BetaBreakerz.</p><span className="resource-action">Watch replay</span></a>
+            <a className="resource-card" href="#brawn2026/scorecards"><h3>Original scorecards</h3><p>Closed Citizens and Open Qualifier submission forms.</p><span className="resource-action">View archive</span></a>
+            <a className="resource-card" href="#brawn2026/production"><h3>Planning &amp; production</h3><p>Event management, scoring systems, and production documentation.</p><span className="resource-action">Read event record</span></a>
+          </div>
+          <div className="link-row"><ActionButton label="Share results page" onClick={()=>shareResult("Competition Results",getResultPageUrl("overview"))}/></div>
+        </>
+      )}
+      {selected === "livestream" && <BrawnLivestream />}
       {/* ======================================================
           COMPETITION RESULTS
       ====================================================== */}
 
-      <main className="brawn26-results">
-        {results.map((result) => {
+      <div className="brawn26-results">
+        {results.filter(result=>result.id===selected).map((result) => {
           const primaryUrl =
             result.fileUrl ||
             result.imageUrl ||
@@ -1291,9 +1228,7 @@ export default function BrawnResults2026() {
                       >
                         {link.label}
 
-                        <span aria-hidden="true">
-                          ↗
-                        </span>
+                        
                       </a>
                     ))}
                   </div>
@@ -1331,20 +1266,20 @@ export default function BrawnResults2026() {
             </section>
           );
         })}
-      </main>
+      </div>
 
       {/* ======================================================
           ORIGINAL COMPETITION SCORECARDS
       ====================================================== */}
 
-      <BrawnScorecardArchive />
+      {selected === "scorecards" && <BrawnScorecardArchive />}
 
       {/* ======================================================
           PLANNING & PRODUCTION
       ====================================================== */}
 
-      <section className="brawn26-production">
-        <details>
+      {selected === "production" && <section className="brawn26-production">
+        <details open>
           <summary>
             <div className="brawn26-productiontitle">
               <h2>
@@ -1397,7 +1332,7 @@ export default function BrawnResults2026() {
             </p>
           </div>
         </details>
-      </section>
+      </section>}
 
       {/* ======================================================
           FOOTER

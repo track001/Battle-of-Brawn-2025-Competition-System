@@ -618,7 +618,7 @@ export default function FinalsProjector() {
   const pipColor = "yellow";
 
   return (
-    <div
+    <div className="live-tool"
       style={{
         background: "#111",
         minHeight: "100dvh",
@@ -629,7 +629,7 @@ export default function FinalsProjector() {
     >
       {/* Title */}
       <div style={{ position: "relative", paddingTop: 10 }}>
-        <h1
+        <h1 className="tool-title"
           style={{
             fontSize: 46,
             fontWeight: 800,
@@ -638,7 +638,7 @@ export default function FinalsProjector() {
             marginTop: titleOffsetY,
           }}
         >
-          Battle of Brawn — Finals
+          Battle of Brawn Finals
         </h1>
         <div
           style={{
@@ -654,18 +654,18 @@ export default function FinalsProjector() {
       </div>
 
       {/* Content */}
-      <div
+      <div className="tool-grid"
         style={{
           display: "grid",
-          gridTemplateColumns: "1fr 24px 1fr",
+          gridTemplateColumns: "minmax(0,1fr) 24px minmax(0,1fr)",
           gap: 0,
           padding: 24,
         }}
       >
         {/* LEFT: WOMEN */}
-        <div style={{ background: "#1a1a1a", borderRadius: 16, padding: 16 }}>
+        <div className="tool-table" style={{ background: "#1a1a1a", borderRadius: 16, padding: 16 }}>
           <div style={{ fontSize: 28, fontWeight: 800, marginBottom: 10 }}>
-            Women — Standings
+            Women’s standings
           </div>
           <table
             style={{
@@ -800,12 +800,12 @@ export default function FinalsProjector() {
         </div>
 
         {/* spacer */}
-        <div />
+        <div className="projector-divider" />
 
         {/* RIGHT: MEN */}
-        <div style={{ background: "#1a1a1a", borderRadius: 16, padding: 16 }}>
+        <div className="tool-table" style={{ background: "#1a1a1a", borderRadius: 16, padding: 16 }}>
           <div style={{ fontSize: 28, fontWeight: 800, marginBottom: 10 }}>
-            Men — Standings
+            Men’s standings
           </div>
           <table
             style={{
@@ -941,7 +941,7 @@ export default function FinalsProjector() {
       </div>
 
       {/* Footer (clock + controls) */}
-      <div
+      <div className="tool-footer"
         style={{
           display: "grid",
           gridTemplateColumns: "auto 1fr",
@@ -959,7 +959,7 @@ export default function FinalsProjector() {
           }}
         >
           <button onClick={() => setManualPaused((p) => !p)} style={btnStyle}>
-            {manualPaused ? "Resume" : "Pause"}
+            {manualPaused ? "Resume": "Pause"}
           </button>
           <button onClick={() => setOverrides({})} style={btnStyle}>
             Reset Overrides
@@ -1013,7 +1013,7 @@ export default function FinalsProjector() {
         }}
       >
         <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>
-          SOP — Finals Projector
+          How to operate the finals projector
         </h2>
         <p style={{ opacity: 0.9, marginTop: 6 }}>
           Purpose: a clean, projector-safe scoreboard for Battle of Brawn finals
@@ -1054,23 +1054,23 @@ export default function FinalsProjector() {
         <h3 style={{ marginTop: 16, fontSize: 18 }}>Controls</h3>
         <ul style={{ marginTop: 6, paddingLeft: 20 }}>
           <li>
-            <b>Pause/Resume</b> — freeze recompute while doing bulk edits.
+            <b>Pause/Resume</b>: freeze recompute while doing bulk edits.
           </li>
           <li>
-            <b>Reset Overrides</b> — clears per-boulder edits.
+            <b>Reset Overrides</b>: clears per-boulder edits.
           </li>
           <li>
-            <b>Blackout</b> — full-screen black; exit via top-right button,{" "}
+            <b>Blackout</b>: full-screen black; exit via top-right button,{" "}
             <b>B</b>, <b>Esc</b>, or click.
           </li>
           <li>
-            <b>Climber width</b> — name column width.
+            <b>Climber width</b>: name column width.
           </li>
           <li>
-            <b>Title offset</b> — nudge title vertically.
+            <b>Title offset</b>: nudge title vertically.
           </li>
           <li>
-            <b>Tilt</b> — skew correction for projector angle.
+            <b>Tilt</b>: skew correction for projector angle.
           </li>
         </ul>
 
@@ -1086,10 +1086,10 @@ export default function FinalsProjector() {
         <h3 style={{ marginTop: 16, fontSize: 18 }}>Shortcuts</h3>
         <ul style={{ marginTop: 6, paddingLeft: 20 }}>
           <li>
-            <b>B</b> — toggle blackout
+            <b>B</b>: toggle blackout
           </li>
           <li>
-            <b>Esc</b> — exit blackout
+            <b>Esc</b>: exit blackout
           </li>
         </ul>
 
@@ -1127,8 +1127,8 @@ export default function FinalsProjector() {
             type="button"
             style={{
               ...btnStyle,
-              background: scriptVersion === "compact" ? "#bd202d" : "#222",
-              borderColor: scriptVersion === "compact" ? "#bd202d" : "#444",
+              background: scriptVersion === "compact" ? "#bd202d": "#222",
+              borderColor: scriptVersion === "compact" ? "#bd202d": "#444",
             }}
             onClick={() => setScriptVersion("compact")}
           >
@@ -1138,8 +1138,8 @@ export default function FinalsProjector() {
             type="button"
             style={{
               ...btnStyle,
-              background: scriptVersion === "original" ? "#bd202d" : "#222",
-              borderColor: scriptVersion === "original" ? "#bd202d" : "#444",
+              background: scriptVersion === "original" ? "#bd202d": "#222",
+              borderColor: scriptVersion === "original" ? "#bd202d": "#444",
             }}
             onClick={() => setScriptVersion("original")}
           >
@@ -1149,22 +1149,22 @@ export default function FinalsProjector() {
         <p style={{ marginTop: 12, opacity: 0.8, fontSize: 13 }}>
           {scriptVersion === "compact"
             ? "Compact v2.2: Windows WPF scoreboard for mirrored projectors and cropped livestream feeds; local autosave and first-name display."
-            : "Original: archived PowerShell projector source kept as a backup."}
+           : "Original: archived PowerShell projector source kept as a backup."}
         </p>
       </section>
 
-      {/* Developer source panel — both files remain separate in /public */}
-      <DeveloperPanel
+      {/* Developer source panel: both files remain separate in /public */}
+      <details className="live-source"><summary>View or download the selected PowerShell source</summary><DeveloperPanel
         title={scriptVersion === "compact"
-          ? "PowerShell Source — Finals Compact v2.2"
-          : "PowerShell Source — Original / Backup"}
+          ? "PowerShell Source: Finals Compact v2.2"
+         : "PowerShell Source: Original / Backup"}
         path={`${process.env.PUBLIC_URL}/${scriptVersion === "compact"
           ? "Battle-of-Brawn-Finals-Compact-v2.2.ps1"
-          : "FinalsProjector.ps1"}`}
+         : "FinalsProjector.ps1"}`}
         filename={scriptVersion === "compact"
           ? "Battle-of-Brawn-Finals-Compact-v2.2.ps1"
-          : "FinalsProjector.ps1"}
-      />
+         : "FinalsProjector.ps1"}
+      /></details>
 
       {/* FULLSCREEN BLACKOUT OVERLAY (Top-Right Exit only) */}
       {blackout && (

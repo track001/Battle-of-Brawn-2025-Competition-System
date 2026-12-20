@@ -317,7 +317,7 @@ export default function RaffleGenerator() {
   const small: React.CSSProperties = { fontSize: 12, color: "#aaa" };
 
   return (
-    <div style={page}>
+    <div className="live-tool" style={page}>
       <div style={topBar}>
         <div style={{ fontWeight: 900, fontSize: 20 }}>Raffle Generator</div>
         <div style={byTi}>by Ti</div>
@@ -329,7 +329,7 @@ export default function RaffleGenerator() {
           <h1 style={{ margin: 0, fontSize: 28, fontWeight: 900 }}>{title}</h1>
           <div style={{ marginTop: 4, color: "#bdbdbd" }}>{subTitle}</div>
 
-          <div style={{ marginTop: 16, ...drawRow }}>
+          <div className="tool-controls" style={{ marginTop: 16, ...drawRow }}>
             <button
               onClick={handleDraw}
               disabled={!canDraw}
@@ -370,7 +370,7 @@ export default function RaffleGenerator() {
           </div>
 
           {/* Current + Winners */}
-          <div
+          <div className="tool-grid"
             style={{
               display: "grid",
               gridTemplateColumns: "1fr 1.2fr",
@@ -413,7 +413,7 @@ export default function RaffleGenerator() {
         </div>
 
         {/* SETUP + SOP */}
-        <div
+        <div className="tool-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
@@ -429,7 +429,7 @@ export default function RaffleGenerator() {
               audience.
             </div>
 
-            <div
+            <div className="tool-grid"
               style={{
                 display: "grid",
                 gridTemplateColumns: "1fr 1fr",
@@ -521,7 +521,7 @@ export default function RaffleGenerator() {
           {/* SOP */}
           <div style={card}>
             <div style={{ display: "flex", alignItems: "center" }}>
-              <h2 style={{ margin: 0, flex: 1 }}>SOP — Running the Raffle</h2>
+              <h2 style={{ margin: 0, flex: 1 }}>How to run the raffle</h2>
               <button onClick={() => setSopOpen((o) => !o)} className="btn">
                 {sopOpen ? "Hide" : "Show"}
               </button>
@@ -554,7 +554,7 @@ export default function RaffleGenerator() {
                     >
                       Name
                     </code>
-                    ) — or paste into the box.
+                    ) or paste into the box.
                   </li>
                   <li>
                     Use <b>Draw Next Winner</b>. Each draw appends to the list
@@ -579,7 +579,7 @@ export default function RaffleGenerator() {
                   audience.
                 </div>
                 <div style={small}>
-                  CSV is optional — you can paste or add names one-by-one
+                  CSV is optional; you can paste or add names one at a time
                   anytime.
                 </div>
               </div>

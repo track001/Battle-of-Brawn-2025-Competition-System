@@ -315,11 +315,11 @@ $form.Add_Shown({ $form.Activate() })
     <SectionShell
       toc={[
         { id: "overview", label: "Overview" },
-        { id: "run", label: "Run Options" },
-        { id: "updates", label: "Version 2.1" },
-        { id: "screenshots", label: "Save Screenshots" },
+        { id: "run", label: "Open the drawer counter" },
+        { id: "screenshots", label: "Count and document the drawer" },
         { id: "troubleshoot", label: "Troubleshooting" },
-        { id: "dev", label: "Developer Script" },
+        { id: "updates", label: "Version history" },
+        { id: "dev", label: "Developer reference" },
       ]}
       standard={
         <ul style={{ margin: "8px 0 0 18px" }}>
@@ -335,15 +335,15 @@ $form.Add_Shown({ $form.Activate() })
     >
       {/* ================= STAFF-FACING ================= */}
       <section id="overview">
-        <h1>Drawer Counter (v2.1) — End of Day</h1>
-        <div className="accent" />
+        <h1>End-of-day drawer count (v2.1)</h1>
+        
         <p className="muted">
-          This tool exists to make counting the drawer faster. And to save
-          screenshots if the drawer is under the target.
+          Reconcile the cash drawer to $200 at closing. Include the sticky-note amount and save evidence of any shortage.
         </p>
 
+        <div className="link-row"><a className="btn primary" href="#drawer/run">Open the drawer counter</a><a className="btn" href="#drawer/screenshots">Closing checklist</a></div>
         <div className="grid2">
-          <Panel title="Why this exists">
+          <Panel title="What the tool checks">
             <ul>
               <li>
                 Standardizes coin math so totals are consistent across staff and
@@ -369,9 +369,9 @@ $form.Add_Shown({ $form.Activate() })
       </section>
 
       <section id="run">
-        <h2>Run Options</h2>
+        <h2>Open the drawer counter</h2>
 
-        <Panel title="Option A — Rainmeter (Computer 1)">
+        <Panel title="Recommended: Rainmeter (Computer 1)">
           <ol>
             <li>Find the <b>SOP HUB</b> widget on the desktop.</li>
             <li>Click <b>RUN DRAWER COUNTER</b>.</li>
@@ -383,7 +383,7 @@ $form.Add_Shown({ $form.Activate() })
           </p>
         </Panel>
 
-        <Panel title="Option B — PowerShell ISE">
+        <Panel title="Alternative: PowerShell ISE">
           <ol>
             <li>Open <b>Windows PowerShell ISE</b> from the Start menu.</li>
             <li>
@@ -396,7 +396,7 @@ $form.Add_Shown({ $form.Activate() })
           </ol>
         </Panel>
 
-        <Panel title="Option C — File Explorer">
+        <Panel title="Alternative: File Explorer">
           <ol>
             <li>
               Open <code>{String.raw`C:\Users\sport\OneDrive\Desktop\TS\Working Scripts`}</code>.
@@ -409,23 +409,9 @@ $form.Add_Shown({ $form.Activate() })
         </Panel>
       </section>
 
-      <section id="updates">
-        <h2>What Changed — v2.1</h2>
-        <Panel title="November 3, 2026">
-          <ul>
-            <li>The Screenshot button now opens the Save As window in the Drawer Screenshots folder by default.</li>
-            <li>The folder is created automatically if it does not exist.</li>
-            <li>Screenshot names include a date and time.</li>
-            <li>Added an error message if a screenshot cannot be saved.</li>
-            <li>Kept the $200 target, sticky-note amount, theme toggle, and count log.</li>
-            <li>Added the SOP Hub Rainmeter shortcut for Computer 1.</li>
-          </ul>
-        </Panel>
-      </section>
-
       <section id="screenshots">
-        <h2>Save Screenshots</h2>
-        <Panel title="Record what you did:">
+        <h2>Count and document the drawer</h2>
+        <Panel title="Closing checklist">
           <ol>
             <li>Enter quantities for bills and coins.</li>
             <li>
@@ -472,9 +458,23 @@ $form.Add_Shown({ $form.Activate() })
         </Panel>
       </section>
 
+      <section id="updates">
+        <h2>Version history: v2.1</h2>
+        <Panel title="November 3, 2026">
+          <ul>
+            <li>The Screenshot button now opens the Save As window in the Drawer Screenshots folder by default.</li>
+            <li>The folder is created automatically if it does not exist.</li>
+            <li>Screenshot names include a date and time.</li>
+            <li>Added an error message if a screenshot cannot be saved.</li>
+            <li>Kept the $200 target, sticky-note amount, theme toggle, and count log.</li>
+            <li>Added the SOP Hub Rainmeter shortcut for Computer 1.</li>
+          </ul>
+        </Panel>
+      </section>
+
       {/* ================= DEVELOPER SCRIPT (VISIBLE) ================= */}
       <section id="dev">
-        <h2>Developer Script (Full Source, v2.1)</h2>
+        <h2>Developer reference (v2.1)</h2>
         <p className="muted small" style={{ marginTop: 0 }}>
           Keep the authoritative copy at{" "}
           <code>{String.raw`C:\Users\sport\OneDrive\Desktop\TS\Working Scripts\DrawerCountv2.ps1`}</code>.
@@ -482,12 +482,12 @@ $form.Add_Shown({ $form.Activate() })
           before replacing the version on Computer 1.
         </p>
 
-        <ScriptViewerLite
+        <details className="source-details"><summary>View, copy, or download the full script</summary><ScriptViewerLite
           filename="DrawerCountv2.ps1"
           value={script}
           onChange={() => {}}
           maxHeight={640}
-        />
+        /></details>
       </section>
     </SectionShell>
   );

@@ -40,7 +40,8 @@ export default function Panel({
   as: Root = "div",
 }: PanelProps) {
   // If we have a title, wire up aria-labelledby
-  const headingId = title ? `${id ?? "panel"}-heading` : undefined;
+  const uniqueId = React.useId();
+  const headingId = title ? `${id ?? uniqueId}-heading` : undefined;
 
   return (
     <Root

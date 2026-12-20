@@ -626,7 +626,7 @@ export default function FinalsTimer() {
   }, [tick]);
 
   return (
-    <div
+    <div className="live-tool"
       style={{
         background: "#111",
         minHeight: "100dvh",
@@ -637,7 +637,7 @@ export default function FinalsTimer() {
     >
       {/* Title */}
       <div style={{ position: "relative", paddingTop: 10 }}>
-        <h1
+        <h1 className="tool-title"
           style={{
             fontSize: 46,
             fontWeight: 800,
@@ -666,9 +666,9 @@ export default function FinalsTimer() {
         style={{ display: "grid", placeItems: "center", padding: "8px 24px 0" }}
       >
         <div style={{ textAlign: "center" }}>
-          <div
+          <div className="timer-digits"
             style={{
-              fontSize: phase === "pre" ? 240 : 220,
+              fontSize: phase === "pre" ? 240: 220,
               fontWeight: 900,
               color: "#FF2B2B",
               lineHeight: 1.0,
@@ -677,15 +677,15 @@ export default function FinalsTimer() {
             {phase === "pre"
               ? preRemaining > 0
                 ? preRemaining
-                : timeText
-              : timeText}
+               : timeText
+             : timeText}
           </div>
-          <div style={{ fontSize: 44, height: 54 }}>{statusText}</div>
+          <div className="timer-status" style={{ fontSize: 44, height: 54 }}>{statusText}</div>
         </div>
       </div>
 
       {/* Controls row 1 */}
-      <div
+      <div className="tool-controls"
         style={{
           display: "flex",
           justifyContent: "center",
@@ -712,13 +712,13 @@ export default function FinalsTimer() {
           onClick={onPause}
           disabled={!(phase === "run" || phase === "paused")}
         >
-          {phase === "paused" ? "Resume" : "Pause"}
+          {phase === "paused" ? "Resume": "Pause"}
         </button>
         <button style={btnStyle} onClick={onReset}>
           Reset
         </button>
         <button style={btnStyle} onClick={toggleFullscreen}>
-          {isFs ? "Exit Fullscreen" : "Fullscreen"}
+          {isFs ? "Exit Fullscreen": "Fullscreen"}
         </button>
         <button style={btnStyle} onClick={() => setBlackout((b) => !b)}>
           Blackout
@@ -726,7 +726,7 @@ export default function FinalsTimer() {
       </div>
 
       {/* Controls row 2 */}
-      <div
+      <div className="tool-controls"
         style={{
           display: "flex",
           justifyContent: "center",
@@ -762,7 +762,7 @@ export default function FinalsTimer() {
       </div>
 
       {/* Footer controls + clock */}
-      <div
+      <div className="tool-footer"
         style={{
           display: "grid",
           gridTemplateColumns: "auto 1fr",
@@ -826,7 +826,7 @@ export default function FinalsTimer() {
         }}
       >
         <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>
-          SOP — Finals Timer
+          How to operate the finals timer
         </h2>
         <p style={{ opacity: 0.9, marginTop: 6 }}>
           Projector-safe timer with big 3–2–1, drift-free countdown, audible
@@ -853,7 +853,7 @@ export default function FinalsTimer() {
       </section>
 
       {/* Dev panel with embedded script */}
-      <DeveloperPanel source={PS_TIMER} filename="FinalsTimer.ps1" />
+      <details className="live-source"><summary>View or download the PowerShell timer source</summary><DeveloperPanel source={PS_TIMER} filename="FinalsTimer.ps1" /></details>
 
       {/* Blackout overlay */}
       {blackout && (

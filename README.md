@@ -1,4 +1,4 @@
-# Battle of Brawn 2025 Competition Scoring System
+# SCC Operations & Battle of Brawn Competition Hub
 
 > Competition scoring, event operations, and automation platform developed for Springs Climbing Center in preparation for Battle of Brawn 2025.
 
@@ -10,6 +10,19 @@
 ## Live System
 
 **[Open the SCC Operations & Competition System](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/)**
+
+## Find the right resource
+
+| Resource | Link |
+|---|---|
+| Home and resource search | [Open hub](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#home) |
+| Battle of Brawn 2026 | [Results and event archive](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#brawn2026/overview) |
+| Battle of Brawn 2025 | [Development and event archive](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#brawn2025/overview) |
+| Live competition tools | [Projector, timer, and raffle](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#competition/tools) |
+| Front desk | [Cash reconciliation and RGP troubleshooting](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#desk/overview) |
+| Staff guide | [Onboarding, timekeeping, and policies](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#staff/overview) |
+
+The 2025 development record below is retained for historical context. Verified public 2025 standings are not included in this repository.
 
 ## Citizen Competition Scoring & Ranking
 
@@ -34,14 +47,14 @@ Unlike the Finals Projector, this workflow was developed as a **Python data-proc
 **Technology:** `Python` · `Google Forms` · `Google Sheets` · `Data Processing` · `Data Validation` · `Ranking Logic`
 ### Competition Tools
 
-- **[Finals Projector](https://2rfr8h.csb.app/#finals/overview)** — Live finals scoring and standings display
-- **[Finals Timer](https://2rfr8h.csb.app/#timer/overview)** — Projector-safe competition timer with audible cues
-- **[Raffle Generator](https://2rfr8h.csb.app/#raffle/overview)** — Randomized competitor raffle and winner tracking
+- **[Finals Projector](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#finals/overview)** — Live finals scoring and standings display
+- **[Finals Timer](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#timer/overview)** — Projector-safe competition timer with audible cues
+- **[Raffle Generator](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#raffle/overview)** — Randomized competitor raffle and winner tracking
 
 ### Operations Tools
 
 - **Drawer Counter** — PowerShell-based end-of-day cash drawer reconciliation and audit workflow
-- **[New Hire Onboarding](https://2rfr8h.csb.app/#onboarding/overview)** — Centralized onboarding procedures, account setup, forms, and front-desk references
+- **[New Hire Onboarding](https://track001.github.io/Battle-of-Brawn-2025-Competition-System/#onboarding/overview)** — Centralized onboarding procedures, account setup, forms, and front-desk references
 - **Tools We Use** — Internal reference material for recurring operational workflows
 
 ---
@@ -235,7 +248,7 @@ For Battle of Brawn, the mission was running a safe, fair, and engaging climbing
 It was important that I recognize that the software was not the mission, but rather the software existed to support the mission.
 
 This distinction influenced how I approached scoring, timing, documentation, automation, and interface design throughout this week long project.
-Improvements, as always, can and will be made prior to Battle of Brawn 2026 (:
+The 2026 archive documents the subsequent competition and improvements.
 
 ---
 
@@ -255,6 +268,6 @@ Improvements, as always, can and will be made prior to Battle of Brawn 2026 (:
 
 ## Current Hosting
 
-The application is currently maintained as a browser-accessible CodeSandbox deployment.
+The application is deployed to GitHub Pages from the main branch using GitHub Actions.
 
-This repository serves as the project portfolio, technical documentation, and development record for the Battle of Brawn 2025 competition system.
+This repository preserves the 2025 development record, the 2026 competition archive, live event utilities, and staff SOPs.

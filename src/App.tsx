@@ -1,263 +1,162 @@
-
-import React, { useEffect, useState, Suspense, lazy } from "react";
+import React, { useEffect, useState } from "react";
 import "./styles/theme.css";
 import { CONTACT } from "./config/constants";
-
-// ============================================================================
-// EAGER PAGES
-// ============================================================================
 import DrawerCounter from "./components/pages/DrawerCounter";
 import FinalsProjector from "./components/pages/FinalsProjector";
 import FinalsTimer from "./components/pages/FinalsTimer";
 import RaffleGenerator from "./components/pages/RaffleGenerator";
 import RGPMySQL from "./components/pages/RGPMySQL";
 import BrawnResults2026 from "./components/pages/BrawnResults2026";
+import Onboarding from "./components/pages/Onboarding";
 
-// ============================================================================
-// LAZY PAGES
-// ============================================================================
-const Onboarding = lazy(() => import("./components/pages/Onboarding"));
+type Resource = { title: string; description: string; href: string; keywords?: string; action?: string };
+const tools: Resource[] = [
+  { title: "Finals projector", description: "Enter boulder scores, verify rankings, and display live standings.", href: "#finals/overview", keywords: "score tops zones attempts qualifier leaderboard", action: "Open projector" },
+  { title: "Finals timer", description: "Run timed rounds with countdown cues, pause, and blackout controls.", href: "#timer/overview", keywords: "clock countdown sound fullscreen rounds", action: "Open timer" },
+  { title: "Raffle generator", description: "Import eligible names, draw winners, and export a record.", href: "#raffle/overview", keywords: "prizes csv undo random", action: "Open raffle" },
+];
+const desk: Resource[] = [
+  { title: "End-of-day drawer count", description: "Reconcile the $200 drawer, include the sticky-note amount, and record shortages.", href: "#drawer/overview", keywords: "cash close coins rainmeter screenshot", action: "Read procedure" },
+  { title: "Restore Rock Gym Pro check-in", description: "Troubleshoot the database connection from Computer 1 before changing Computer 2.", href: "#mysql/overview", keywords: "RGP MySQL disconnected check in server rainmeter", action: "Read procedure" },
+];
+const staff: Resource[] = [
+  { title: "New employee onboarding", description: "Complete first-day forms, set up accounts, and learn the front desk.", href: "#onboarding/overview", keywords: "new hire first day employment forms", action: "Start onboarding" },
+  { title: "Timeclock and PIN", description: "Set up your RGP PIN or resolve a missed punch.", href: "#onboarding/rgp", keywords: "clock in clock out", action: "Read procedure" },
+  { title: "Shift trading and time off", description: "Request coverage in 7Shifts and follow the approval process.", href: "#onboarding/shift-trading", keywords: "schedule swap time off PTO", action: "Read policy" },
+  { title: "Front desk policies and hours", description: "Review billing, cancellations, cleaning, and operating hours.", href: "#onboarding/expectations", keywords: "membership billing operating hours", action: "Read policy" },
+];
+const records: Resource[] = [
+  { title: "Battle of Brawn 2026", description: "November 6–7, 2026. Published results, livestream, and scorecard archive.", href: "#brawn2026/overview", keywords: "citizens open qualifiers finals rankings PDF scorecards livestream", action: "View 2026 records" },
+  { title: "Battle of Brawn 2025", description: "October 24–25, 2025. Event history, scoring workflow, and technical documentation.", href: "#brawn2025/overview", keywords: "archive python citizen scoring competition", action: "View 2025 records" },
+];
+const quickLinks: Resource[] = [
+  { title: "Save a drawer discrepancy", description: "Capture evidence and notify desk staff.", href: "#drawer/screenshots", keywords: "shortage screenshot cash Slack" },
+  { title: "Run the connection helper", description: "Start on Computer 1, the right-hand computer.", href: "#mysql/run-helper", keywords: "PowerShell MySQL RGP repair" },
+  { title: "Manual check-in fallback", description: "Record member scans if Computer 2 is unavailable.", href: "#mysql/fallback", keywords: "Notepad scanner barcode" },
+  { title: "Employment forms", description: "Complete the required paperwork with a manager.", href: "#onboarding/forms", keywords: "I-9 W-4 direct deposit" },
+  { title: "2026 citizens results", description: "Published PDF, podium, and full standings.", href: "#brawn2026/citizens" },
+  { title: "2026 open qualifiers", description: "Published qualifier standings.", href: "#brawn2026/open" },
+  { title: "2026 open finals", description: "Final rankings and scoreboard image.", href: "#brawn2026/finals" },
+  { title: "2026 scorecards", description: "Archived digital submission forms.", href: "#brawn2026/scorecards" },
+  { title: "2026 livestream", description: "Watch the competition replay.", href: "#brawn2026/livestream" },
+];
+const allResources = [...tools, ...desk, ...staff, ...records, ...quickLinks];
+const nav = [
+  { label: "Home", route: "home", href: "#home" },
+  { label: "Battle of Brawn", route: "competition", href: "#brawn2026/overview" },
+  { label: "Front desk", route: "desk", href: "#desk/overview" },
+  { label: "Staff guide", route: "staff", href: "#staff/overview" },
+];
+const getRoute = () => window.location.hash.replace(/^#/, "").split("/")[0] || "home";
+const getSection = () => window.location.hash.split("/")[1] || "overview";
+function groupFor(route: string) {
+  if (["brawn2025", "brawn2026", "competition", "finals", "timer", "raffle"].includes(route)) return "competition";
+  if (["desk", "drawer", "mysql"].includes(route)) return "desk";
+  if (["staff", "onboarding"].includes(route)) return "staff";
+  return "home";
+}
 
-/**
- * ============================================================================
- * SCC Operations SOP Hub — App.tsx
- * ----------------------------------------------------------------------------
- * Handles:
- *   - Main SCC header
- *   - Navigation buttons
- *   - Hash-based page routing
- *   - Footer
- *
- * Pages currently available:
- *   - Drawer Counter
- *   - Finals Projector
- *   - Finals Timer
- *   - Raffle Generator
- *   - RGP / MySQL
- *   - Brawn 2026 Results
- *   - Onboarding
- *
- * IMPORTANT:
- * Individual pages control their own layouts.
- * Do not add a .shell or .doc wrapper around Page here.
- * ============================================================================
- */
+function ResourceGrid({ items }: { items: Resource[] }) {
+  return <div className="resource-grid">{items.map(item => <a className="resource-card" key={item.href} href={item.href}>
+    <h3>{item.title}</h3><p>{item.description}</p><span className="resource-action">{item.action || "Open resource"}</span>
+  </a>)}</div>;
+}
+
+function Directory({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+  return <div className="directory"><header className="directory-header"><h1>{title}</h1>{description && <p>{description}</p>}</header>{children}</div>;
+}
+
+function Home() {
+  const [query, setQuery] = useState("");
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = allResources.filter(item => terms.every(term => (item.title + " " + item.description + " " + (item.keywords || "")).toLowerCase().includes(term)));
+  return <Directory title="Operations & competition hub" description="Find the procedure or tool you need for your shift, a competition, or staff training.">
+    <form className="hub-search" onSubmit={e => { e.preventDefault(); if (matches.length === 1 && terms.length) window.location.hash = matches[0].href; }}>
+      <label htmlFor="resource-search">Find a resource</label>
+      <div><input id="resource-search" type="search" placeholder="Search drawer, RGP, results, timer…" value={query} onChange={e => setQuery(e.target.value)} />
+      {query && <button type="button" className="btn" onClick={() => setQuery("")}>Clear</button>}</div>
+    </form>
+    {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
+      <section><h2>During your shift</h2><ResourceGrid items={desk} /></section>
+      <section><h2>Competition records</h2><ResourceGrid items={records} /></section>
+      <section><h2>Run a competition</h2><ResourceGrid items={tools} /></section>
+      <section><h2>Staff guide</h2><ResourceGrid items={staff} /></section>
+    </>}
+  </Directory>;
+}
+
+function CompetitionTools() {
+  return <Directory title="Competition tools" description="Use these live utilities for scoring, timing, and prizes. They are separate from the published annual results.">
+    <div className="guide-note"><strong>Before the event</strong><p>Rehearse score entry, timing cues, and display positioning. Verify the scoring rules with the competition lead, and open each live tool in its own browser tab so switching pages does not interrupt the session.</p></div>
+    <ResourceGrid items={tools} />
+    <div className="link-row">{tools.map(tool => <a key={tool.href} href={tool.href} target="_blank" rel="noopener noreferrer" className="btn">{tool.title} (new tab)</a>)}</div>
+    <section><h2>Competition-day workflow</h2><ol className="workflow">
+      <li><strong>Prepare</strong><span>Confirm categories, finalist names, qualifier ranks, display, audio, and the eligible raffle pool.</span></li>
+      <li><strong>Score and time</strong><span>Run the finals projector and timer in separate tabs. Validate the entered scores against the judges' records before announcing results.</span></li>
+      <li><strong>Publish and archive</strong><span>Review discrepancies, preserve final standings and source records, and export the raffle winners.</span></li>
+    </ol></section>
+  </Directory>;
+}
+
+function Brawn2025() {
+  return <Directory title="Battle of Brawn 2025" description="October 24–25, 2025 · Competition system development and event archive">
+    <div className="guide-note"><strong>Archive status</strong><p>The repository documents the scoring workflow and tools used for 2025. A verified public 2025 standings file is not included in this repository; the live tools below are not archived results.</p></div>
+    <section><h2>Citizen competition scoring</h2><p>Developed for an event anticipating more than 300 competitors. The Python workflow processed Google Forms and Sheets data to generate ranked standings by category.</p>
+      <ol className="workflow"><li><strong>Collect</strong><span>Export the submitted competition data from Google Forms or Sheets.</span></li><li><strong>Validate</strong><span>Normalize manually entered values, review inconsistent entries, and confirm competitor categories.</span></li><li><strong>Rank</strong><span>Apply competition scoring and ranking logic, then produce ordered results by category.</span></li><li><strong>Review</strong><span>Resolve anomalies before publishing the verified standings.</span></li></ol>
+    </section>
+    <section><h2>Finals and event operations</h2><ResourceGrid items={tools}/></section>
+    <section><h2>Development record</h2><p>Primary implementation sprint: October 19–26, 2025. The initial system combined finals scoring, timing, raffle administration, and staff procedures in one hub.</p><a className="btn" href="https://github.com/track001/Battle-of-Brawn-2025-Competition-System#citizen-competition-scoring--ranking" target="_blank" rel="noreferrer">Read technical documentation</a></section>
+  </Directory>;
+}
 
 export default function App() {
-  const [hash, setHash] = useState<string>(
-    window.location.hash || "#drawer/overview"
-  );
-
-  // ==========================================================================
-  // KEEP ROUTE STATE IN SYNC WITH THE URL
-  // ==========================================================================
+  const [location, setLocation] = useState({ route: getRoute(), section: getSection() });
   useEffect(() => {
-    const onHash = () => {
-      setHash(window.location.hash || "#drawer/overview");
-    };
-
-    window.addEventListener("hashchange", onHash);
-
-    return () => {
-      window.removeEventListener("hashchange", onHash);
-    };
+    const sync = () => setLocation({ route: getRoute(), section: getSection() });
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
   }, []);
-
-  // ==========================================================================
-  // REDIRECT BARE PAGE ROUTES TO THEIR OVERVIEW SECTION
-  // ==========================================================================
+  const { route, section } = location;
+  const group = groupFor(route);
   useEffect(() => {
-    const bareRoutes = new Set([
-      "#drawer",
-      "#finals",
-      "#timer",
-      "#raffle",
-      "#mysql",
-      "#brawn2026",
-      "#onboarding",
-    ]);
-
-    if (bareRoutes.has(hash)) {
-      window.location.hash = `${hash}/overview`;
-    }
-  }, [hash]);
-
-  // ==========================================================================
-  // PAGE ROUTER
-  // ==========================================================================
-  const Page = (() => {
-    if (hash.startsWith("#drawer")) {
-      return <DrawerCounter />;
-    }
-
-    if (hash.startsWith("#finals")) {
-      return <FinalsProjector />;
-    }
-
-    if (hash.startsWith("#timer")) {
-      return <FinalsTimer />;
-    }
-
-    if (hash.startsWith("#raffle")) {
-      return <RaffleGenerator />;
-    }
-
-    if (hash.startsWith("#mysql")) {
-      return <RGPMySQL />;
-    }
-
-    // BRAWN 2026 RESULTS PAGE
-    if (hash.startsWith("#brawn2026")) {
-      return <BrawnResults2026 />;
-    }
-
-    if (hash.startsWith("#onboarding")) {
-      return (
-        <Suspense
-          fallback={
-            <div
-              className="muted"
-              style={{
-                padding: 24,
-              }}
-            >
-              Loading Onboarding…
-            </div>
-          }
-        >
-          <Onboarding />
-        </Suspense>
-      );
-    }
-
-    // Unknown route
-    return (
-      <div
-        style={{
-          padding: 24,
-        }}
-      >
-        <h1>Page Not Found</h1>
-
-        <p className="muted">
-          The section <code>{hash || "(none)"}</code> is not available. Use the
-          header buttons to open an existing SOP.
-        </p>
-      </div>
-    );
-  })();
-
-  // ==========================================================================
-  // APPLICATION
-  // ==========================================================================
-  return (
-    <div className="scc-root">
-      {/* ====================================================================
-          HEADER
-          ==================================================================== */}
-      <header className="top">
-        <div className="top-inner">
-          {/* SCC BRAND */}
-          <div className="brand">
-            <img
-              src={`${process.env.PUBLIC_URL}/SCC_OldLogo.jpg`}
-              className="logo"
-              alt="Springs Climbing Center red logo"
-            />
-
-            <div className="wordmark">
-              <div className="title">Springs Climbing Center</div>
-              <div className="subtitle">Operations SOP Hub</div>
-            </div>
-          </div>
-
-          {/* ================================================================
-              MAIN NAVIGATION
-              ================================================================ */}
-
-          <a href="#drawer/overview" className="btn">
-            Drawer Counter
-          </a>
-
-          <a href="#finals/overview" className="btn">
-            Finals Projector
-          </a>
-
-          <a href="#timer/overview" className="btn">
-            Finals Timer
-          </a>
-
-          <a href="#raffle/overview" className="btn">
-            Raffle Generator
-          </a>
-
-          <a href="#mysql/overview" className="btn">
-            RGP / MySQL
-          </a>
-
-          <a href="#brawn2026/overview" className="btn">
-            Brawn 2026 Results
-          </a>
-
-          <a href="#onboarding/overview" className="btn">
-            Onboarding
-          </a>
-        </div>
-      </header>
-
-      {/* ====================================================================
-          MAIN PAGE CONTENT
-          ==================================================================== */}
-      <main>{Page}</main>
-
-      {/* ====================================================================
-          FOOTER
-          ==================================================================== */}
-      <footer className="foot">
-        <div className="foot-inner">
-          <div className="who">
-            <div className="name">{CONTACT.name}</div>
-
-            <div className="links">
-              <a
-                href={CONTACT.linkedin}
-                target="_blank"
-                rel="noreferrer"
-              >
-                LinkedIn
-              </a>
-
-              <span>•</span>
-
-              <a
-                href={CONTACT.github}
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub
-              </a>
-
-              <span>•</span>
-
-              <a href={`mailto:${CONTACT.email}`}>
-                {CONTACT.email}
-              </a>
-
-              <span>•</span>
-
-              <a
-                href={`tel:${CONTACT.phone.replace(/[^0-9]/g, "")}`}
-              >
-                {CONTACT.phone}
-              </a>
-            </div>
-          </div>
-
-          <div className="brand-mini">
-            SCC • SOP Hub
-          </div>
-        </div>
-      </footer>
+    // SOP pages own their section scrolling. Directories and result views start at the top.
+    if (!["drawer", "mysql", "onboarding"].includes(route)) window.scrollTo(0, 0);
+  }, [route, section]);
+  const compLinks = [
+    { label: "2026 results", href: "#brawn2026/overview", active: route === "brawn2026" },
+    { label: "2025 archive", href: "#brawn2025/overview", active: route === "brawn2025" },
+    { label: "Event tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
+  ];
+  const deskLinks = [{label:"All procedures",href:"#desk/overview",active:route === "desk"}, {label:"Drawer count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP connection",href:"#mysql/overview",active:route === "mysql"}];
+  let page: React.ReactNode;
+  switch (route) {
+    case "drawer": page = <DrawerCounter />; break;
+    case "finals": page = <FinalsProjector />; break;
+    case "timer": page = <FinalsTimer />; break;
+    case "raffle": page = <RaffleGenerator />; break;
+    case "mysql": page = <RGPMySQL />; break;
+    case "brawn2026": page = <BrawnResults2026 section={section} />; break;
+    case "brawn2025": page = <Brawn2025 />; break;
+    case "competition": page = <CompetitionTools />; break;
+    case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><ResourceGrid items={desk}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
+    case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={staff}/></Directory>; break;
+    case "onboarding": page = <Onboarding />; break;
+    case "home": page = <Home />; break;
+    default: page = <Directory title="Resource not found"><p>This link does not match an available procedure. <a href="#home">Return to the hub</a>.</p></Directory>;
+  }
+  return <div className="scc-root">
+    <a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault(); document.getElementById("main-content")?.focus();}}>Skip to content</a>
+    <header className="top"><div className="top-inner">
+      <a href="#home" className="brand"><img src={process.env.PUBLIC_URL + "/SCC_OldLogo.jpg"} className="logo" alt="" /><div className="wordmark"><div className="title">Springs Climbing Center</div><div className="subtitle">Operations SOP Hub</div></div></a>
+      <nav className="main-nav" aria-label="Main navigation">{nav.map(item => <a key={item.route} href={item.href} aria-current={group===item.route ? "page" : undefined}>{item.label}</a>)}</nav>
     </div>
-  );
+    {(group === "competition" || group === "desk") && <nav className="sub-nav" aria-label={group === "competition" ? "Competition navigation" : "Front desk navigation"}>{(group === "competition" ? compLinks : deskLinks).map(item => <a key={item.href} href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>)}</nav>}
+    </header>
+    <main id="main-content" tabIndex={-1}>
+      {["finals","timer","raffle"].includes(route) && <div className="tool-navigation"><a href="#competition/tools">All event tools</a><span>Live utility · returning to a different page may reset your session.</span></div>}
+      {route === "onboarding" && <div className="tool-navigation"><a href="#staff/overview">All staff resources</a></div>}
+      {page}
+    </main>
+    <footer className="foot"><div className="foot-inner"><div><strong>{CONTACT.name}</strong><div className="links"><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>Email</a><a href={"tel:" + CONTACT.phone.replace(/[^0-9]/g,"")}>Phone</a></div></div><div className="brand-mini">Springs Climbing Center · SOP Hub</div></div></footer>
+  </div>;
 }

@@ -25,7 +25,7 @@ const HOUSEKEEPING = {
 
 /**
  * ============================================================================
- * Onboarding — First-day and week-one checklist (SCC)
+ * Onboarding: First-day and week-one checklist (SCC)
  * ----------------------------------------------------------------------------
  * Audience: New staff. Action-first. Minimal jargon.
  * ============================================================================
@@ -37,11 +37,11 @@ export default function Onboarding() {
       toc={[
         { id: "overview", label: "Overview" },
         { id: "forms", label: "Employment Forms" },
-        { id: "accounts", label: "Accounts & Access" },
+        { id: "accounts", label: "Set up your accounts" },
         { id: "rgp", label: "Rock Gym Pro (RGP) PIN" },
-        { id: "rgp-quick", label: "RGP Timeclock — Quick Reference" },
+        { id: "rgp-quick", label: "Timeclock troubleshooting" },
         { id: "expectations", label: "Front Desk Expectations" },
-        { id: "shift-trading", label: "Shift Trading Policy" },
+        { id: "shift-trading", label: "Shift trading and time off" },
       ]}
       standard={
         <ul style={{ margin: "8px 0 0 18px" }}>
@@ -54,10 +54,10 @@ export default function Onboarding() {
     >
       {/* ===================== Overview ===================== */}
       <section id="overview">
-        <h1>Onboarding — First Day</h1>
-        <div className="accent" />
+        <h1>First-day onboarding</h1>
+        
         <p className="muted">
-          This is your one-link orientation. Start at Employment Forms, then
+          Start with your employment forms, then
           create your accounts, set your Rock Gym Pro PIN, and review front desk
           expectations.
         </p>
@@ -74,7 +74,7 @@ export default function Onboarding() {
             </ol>
           </Panel>
 
-          <Panel title="Front Desk Hours (reference)">
+          <Panel title="Operating hours">
             <table className="spec">
               <thead>
                 <tr>
@@ -97,64 +97,40 @@ export default function Onboarding() {
 
       {/* ===================== Forms ===================== */}
       <section id="forms">
-        <h2>Employment Forms (Day 1)</h2>
+        <h2>Complete employment forms</h2>
 
         <div className="grid2">
           <Panel title="Complete with manager present">
             <ol>
               <li>
-                <b>Form I-9</b> — Employment eligibility verification. Bring
+                <b>Form I-9</b>: Employment eligibility verification. Bring
                 your required IDs.
               </li>
               <li>
-                <b>Form W-4</b> — Federal tax withholding. <b>Note:</b> W-2 is
+                <b>Form W-4</b>: Federal tax withholding. <b>Note:</b> W-2 is
                 the year-end wage statement; you don’t fill it out.
               </li>
               <li>
-                <b>Employee Acknowledgement</b> — Policy & safety agreement;
+                <b>Employee Acknowledgement</b>: Policy & safety agreement;
                 media consent if needed.
               </li>
               <li>
-                <b>Direct Deposit</b> (optional but recommended) — Provide
+                <b>Direct Deposit</b> (optional but recommended): Provide
                 routing and account numbers.
               </li>
             </ol>
           </Panel>
 
-          <Panel title="Downloads (reference copies)">
-            <p className="muted small">
-              These are placeholders under <code>/public/forms</code>. Swap the
-              links with the Google Drive versions when ready.
-            </p>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              <a className="btn tiny" href="/forms/I-9.pdf" download>
-                Download I-9
-              </a>
-
-              <a className="btn tiny" href="/forms/W-4.pdf" download>
-                Download W-4
-              </a>
-
-              <a
-                className="btn tiny"
-                href="/forms/EmployeeAcknowledgement.pdf"
-                download
-              >
-                Acknowledgement
-              </a>
-
-              <a className="btn tiny" href="/forms/DirectDeposit.pdf" download>
-                Direct Deposit
-              </a>
-            </div>
+          <Panel title="Where to get the forms">
+            <p>Request the current employment forms from your manager. The hub does not host verified copies of these documents.</p>
+            <p>Complete and return the forms using the approved SCC process. Do not upload identification or banking details to this public hub.</p>
           </Panel>
         </div>
       </section>
 
       {/* ===================== Accounts ===================== */}
       <section id="accounts">
-        <h2>Accounts & Access</h2>
+        <h2>Set up your accounts</h2>
 
         <div className="grid2">
           <Panel title="Slack">
@@ -186,7 +162,7 @@ export default function Onboarding() {
 
       {/* ===================== RGP PIN ===================== */}
       <section id="rgp">
-        <h2>Rock Gym Pro (RGP) — Clock In/Out PIN</h2>
+        <h2>Set up your Rock Gym Pro timeclock PIN</h2>
 
         <Panel title="What RGP is">
           <p>
@@ -212,7 +188,7 @@ export default function Onboarding() {
 
       {/* ===================== RGP QUICK REF ===================== */}
       <section id="rgp-quick">
-        <h2>RGP Timeclock — Quick Reference</h2>
+        <h2>Timeclock troubleshooting</h2>
 
         <div className="grid2">
           <Panel title="Missed punch / wrong time">
@@ -239,7 +215,7 @@ export default function Onboarding() {
 
       {/* ===================== Expectations ===================== */}
       <section id="expectations">
-        <h2>Front Desk — Expectations</h2>
+        <h2>Front desk policies</h2><p><a href="#onboarding/overview">View operating hours</a></p>
 
         <div className="grid2">
           <Panel title="Billing cadence">
@@ -256,7 +232,7 @@ export default function Onboarding() {
           <Panel title="Cleaners">
             <p>
               Night cleaners are scheduled:{" "}
-              <b>{HOUSEKEEPING.cleanersNights.join(", ")}</b>.
+              <b>{HOUSEKEEPING.cleanersNights.slice(0,-1).join(", ") + ", and " + HOUSEKEEPING.cleanersNights[HOUSEKEEPING.cleanersNights.length-1]}</b>.
             </p>
           </Panel>
         </div>
@@ -264,7 +240,7 @@ export default function Onboarding() {
 
       {/* ===================== Shift Trading ===================== */}
       <section id="shift-trading">
-        <h2>Shift Trading Policy</h2>
+        <h2>Shift trading and time off</h2>
 
         <div className="grid2">
           <Panel title="Quick policy">
