@@ -48,7 +48,7 @@ export type Session={version:1;config:CardConfig;athletes:Athlete[];clock:Clock;
 export const SESSION_KEY="scc.live.boulder.v1";
 export const CARD_KEY="scc.scorecard.v1";
 export const blank=():Result=>({top:0,zone:0,low:0});
-export const newSession=(config:CardConfig=initialCard):Session=>({version:1,config:{...config},athletes:[],clock:{duration:config.minutes*60,remaining:config.minutes*60,end:null,phase:"Climb"},mode:"both",division:"All categories",showQR:false,updated:Date.now()});
+export const newSession=(config:CardConfig=initialCard):Session=>({version:1,config:{...config,roundType:roundTypeFor(config),attemptLimit:attemptLimit(config)},athletes:[],clock:{duration:config.minutes*60,remaining:config.minutes*60,end:null,phase:"Climb"},mode:"both",division:"All categories",showQR:false,updated:Date.now()});
 export const boulderValue=(c:CardConfig,i:number)=>c.base+(c.valueMode==="progressive"?i*c.step:0);
 const categoryList=(c:CardConfig)=>Array.from(new Set(c.categories.split(/[,\n]+/).map(v=>v.trim()).filter(Boolean)));
 export const categories=(c:CardConfig)=>categoryList(c).slice(0,30);

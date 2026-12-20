@@ -58,3 +58,5 @@ for(const n of [0,21,1.5])assert.equal(attemptLimit({...open,attemptLimit:n}),8)
 assert.equal(attemptLimit({...open,roundType:undefined,attemptLimit:undefined}),8);
 assert.equal(roundDefaults("open-finals",initialCard).categories,OPEN_CATEGORIES);
 console.log("Round presets, attempt defaults, limits, and printed rules passed.");
+
+assert.equal(newSession({...open,attemptLimit:undefined}).config.attemptLimit,8);
