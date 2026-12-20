@@ -2,7 +2,7 @@
 import React from "react";
 import Panel from "../Panel";
 import SectionShell from "../ui/SectionShell";
-import { HOURS as HOURS_CONST, CANCELLED_MEMBERSHIPS_SHEET } from "../../config/constants";
+import { HOURS as HOURS_CONST, CANCELLED_MEMBERSHIPS_SHEET, CLEANING_NIGHTS } from "../../config/constants";
 
 // Fallback to prevent runtime crashes if HOURS isn't defined
 const HOURS = HOURS_CONST ?? {
@@ -18,7 +18,7 @@ const HOURS = HOURS_CONST ?? {
 // Housekeeping values used by the onboarding page
 const HOUSEKEEPING = {
   billingRuns: "27th of each month",
-  cleanersNights: ["Sunday", "Tuesday", "Thursday", "Friday"],
+  cleanersNights: CLEANING_NIGHTS,
   cancelPolicy:
     "Cancellations must be submitted through springsclimbingcenter.com; no phone or in-person cancellations. The website form ensures proper documentation.",
 };
@@ -37,11 +37,11 @@ export default function Onboarding() {
       toc={[
         { id: "overview", label: "Overview" },
         { id: "forms", label: "Employment Forms" },
-        { id: "accounts", label: "Set up your accounts" },
+        { id: "accounts", label: "Set Up Your Accounts" },
         { id: "rgp", label: "Rock Gym Pro (RGP) PIN" },
-        { id: "rgp-quick", label: "Timeclock troubleshooting" },
+        { id: "rgp-quick", label: "Timeclock Troubleshooting" },
         { id: "expectations", label: "Front Desk Expectations" },
-        { id: "shift-trading", label: "Shift trading and time off" },
+        { id: "shift-trading", label: "Shift Trading and Time Off" },
       ]}
       standard={
         <ul style={{ margin: "8px 0 0 18px" }}>
@@ -54,7 +54,7 @@ export default function Onboarding() {
     >
       {/* ===================== Overview ===================== */}
       <section id="overview">
-        <h1>First-day onboarding</h1>
+        <h1>First-Day Onboarding</h1>
         
         <p className="muted">
           Start with your employment forms, then
@@ -63,7 +63,7 @@ export default function Onboarding() {
         </p>
 
         <div className="grid2">
-          <Panel title="What happens today">
+          <Panel title="What Happens Today">
             <ol>
               <li>Fill out employment forms with your manager.</li>
               <li>
@@ -74,7 +74,7 @@ export default function Onboarding() {
             </ol>
           </Panel>
 
-          <Panel title="Operating hours">
+          <Panel title="Operating Hours">
             <table className="spec">
               <thead>
                 <tr>
@@ -98,10 +98,10 @@ export default function Onboarding() {
 
       {/* ===================== Forms ===================== */}
       <section id="forms">
-        <h2>Complete employment forms</h2>
+        <h2>Complete Employment Forms</h2>
 
         <div className="grid2">
-          <Panel title="Complete with manager present">
+          <Panel title="Complete with Manager Present">
             <ol>
               <li>
                 <b>Form I-9</b>: Employment eligibility verification. Bring
@@ -122,7 +122,7 @@ export default function Onboarding() {
             </ol>
           </Panel>
 
-          <Panel title="Where to get the forms">
+          <Panel title="Where to Get the Forms">
             <p>Request the current employment forms from your manager. The hub does not host verified copies of these documents.</p>
             <p>Complete and return the forms using the approved SCC process. Do not upload identification or banking details to this public hub.</p>
           </Panel>
@@ -131,7 +131,7 @@ export default function Onboarding() {
 
       {/* ===================== Accounts ===================== */}
       <section id="accounts">
-        <h2>Set up your accounts</h2>
+        <h2>Set Up Your Accounts</h2>
 
         <div className="grid2">
           <Panel title="Slack">
@@ -152,9 +152,7 @@ export default function Onboarding() {
                 Accept your invite, finish your profile, and set availability.
               </li>
               <li>
-                Request time off in 7Shifts <i>and</i> log it (by creating an
-                all-day event) in the Google Calendar under{" "}
-                <b>“Staff Requested Time Off”</b>.
+                Submit time off in 7Shifts first for Denver to approve or deny. Also add it to the <b>Staff Requested Time Off</b> Google Calendar. <a href="#onboarding/shift-trading">View Time-Off Instructions</a>.
               </li>
             </ul>
           </Panel>
@@ -164,9 +162,9 @@ export default function Onboarding() {
 
       {/* ===================== RGP PIN ===================== */}
       <section id="rgp">
-        <h2>Set up your Rock Gym Pro timeclock PIN</h2>
+        <h2>Set Up Your Rock Gym Pro Timeclock PIN</h2>
 
-        <Panel title="What RGP is">
+        <Panel title="What RGP Is">
           <p>
             <b>Rock Gym Pro (RGP)</b> is the gym’s point-of-sale and membership
             system. It handles check-ins, retail, waivers, and the timeclock.
@@ -174,7 +172,7 @@ export default function Onboarding() {
           </p>
         </Panel>
 
-        <Panel title="Create or update your PIN">
+        <Panel title="Create or Update Your PIN">
           <ol>
             <li>
               At the front desk, open <b>RGP</b>.
@@ -190,10 +188,10 @@ export default function Onboarding() {
 
       {/* ===================== RGP QUICK REF ===================== */}
       <section id="rgp-quick">
-        <h2>Timeclock troubleshooting</h2>
+        <h2>Timeclock Troubleshooting</h2>
 
         <div className="grid2">
-          <Panel title="Missed punch / wrong time">
+          <Panel title="Missed Punch / Wrong Time">
             <ol>
               <li>
                 Message <b>Denver</b> or <b>Alex</b> with date, shift, and what
@@ -202,7 +200,7 @@ export default function Onboarding() {
             </ol>
           </Panel>
 
-          <Panel title="If your PIN doesn’t work">
+          <Panel title="If Your PIN Doesn’t Work">
             <ul>
               <li>
                 Confirm you’re on the timeclock screen (under <b>Data Entry</b>
@@ -217,17 +215,17 @@ export default function Onboarding() {
 
       {/* ===================== Expectations ===================== */}
       <section id="expectations">
-        <h2>Front desk policies</h2><p><a href="#onboarding/overview">View operating hours</a></p>
+        <h2>Front Desk Policies</h2><p><a href="#onboarding/overview">View operating hours</a></p>
 
         <div className="grid2">
-          <Panel title="Billing cadence">
+          <Panel title="Billing Cadence">
             <p>
               Monthly billing runs on the <b>{HOUSEKEEPING.billingRuns}</b>.
               Review <a href={"https://drive.google.com/drive/u/0/search?q="+encodeURIComponent(CANCELLED_MEMBERSHIPS_SHEET)} target="_blank" rel="noreferrer">{CANCELLED_MEMBERSHIPS_SHEET}</a> and enter changes, cancellations, and freezes before billing.
             </p>
           </Panel>
 
-          <Panel title="Membership cancellations">
+          <Panel title="Membership Cancellations">
             <p>{HOUSEKEEPING.cancelPolicy}</p>
           </Panel>
 
@@ -242,10 +240,23 @@ export default function Onboarding() {
 
       {/* ===================== Shift Trading ===================== */}
       <section id="shift-trading">
-        <h2>Shift trading and time off</h2>
+        <h2>Shift Trading and Time Off</h2>
+        <Panel title="How to Request Time Off">
+          <ol>
+            <li><strong>Submit the request in 7Shifts first.</strong> Select the dates and, if applicable, hours you need off. Denver approves or denies the request in 7Shifts.</li>
+            <li>Open Google Calendar using the authorized SCC account. Create an event and select the calendar named <strong>Staff Requested Time Off</strong>.</li>
+            <li>Title the event <strong>Name Off - MM/DD/YYYY</strong>, using the date you submitted the request. Example: <strong>Ti Off - 12/19/2026</strong>.</li>
+            <li>Set the start and end dates to the actual requested time off. Choose All Day for full days, or enter the start and end times for partial days. For multiple days, include the entire requested range.</li>
+            <li>Save the event. Check 7Shifts for Denver's decision, and update the calendar if your request changes or is denied. A calendar entry is not an approval.</li>
+          </ol>
+          <div className="link-row"><a className="btn" href="https://app.7shifts.com/" target="_blank" rel="noreferrer">Open 7Shifts</a><a className="btn" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer">Open Google Calendar</a></div>
+          <details className="source-details timeoff-example"><summary>View Google Calendar Example</summary>
+            <figure><a href={process.env.PUBLIC_URL+"/timeoff-example.webp"} target="_blank" rel="noreferrer"><img src={process.env.PUBLIC_URL+"/timeoff-example.webp"} alt="Google Calendar example showing Ti Off - 12/19/2026, an all-day date range, and the Staff Requested Time Off calendar selected." loading="lazy"/></a><figcaption>Example only. The title records the request date; the event range records the actual time off.</figcaption></figure>
+          </details>
+        </Panel>
 
         <div className="grid2">
-          <Panel title="Quick policy">
+          <Panel title="Quick Policy">
             <ul>
               <li>
                 <b>
@@ -264,7 +275,7 @@ export default function Onboarding() {
             </ul>
           </Panel>
 
-          <Panel title="How to request a trade (7Shifts)">
+          <Panel title="How to Request a Trade (7Shifts)">
             <ol>
               <li>Open 7Shifts → find the shift you want to trade.</li>
               <li>
@@ -286,7 +297,7 @@ export default function Onboarding() {
             </ol>
           </Panel>
 
-          <Panel title="If no one picks it up">
+          <Panel title="If No One Picks It Up">
             <ul>
               <li>
                 You remain scheduled. <b>Plan to work the shift</b> unless it is
@@ -299,7 +310,7 @@ export default function Onboarding() {
             </ul>
           </Panel>
 
-          <Panel title="Manager approval & best practices">
+          <Panel title="Manager Approval & Best Practices">
             <ul>
               <li>
                 <b>Denver</b> (Gym Manager) final-approves trades in 7Shifts.{" "}

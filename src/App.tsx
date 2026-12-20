@@ -21,41 +21,41 @@ import "./styles/home-operations.css";
 
 type Resource = { title: string; description: string; href: string; keywords?: string; action?: string; icon?: "calendar"|"sheets"; workInProgress?:boolean };
 const tools: Resource[] = [
-  { title: "Finals projector", description: "Enter boulder scores, verify rankings, and display live standings.", href: "#finals/overview", keywords: "score tops zones attempts qualifier leaderboard", action: "Open projector" },
-  { title: "Finals timer", description: "Run timed rounds with countdown cues, pause, and blackout controls.", href: "#timer/overview", keywords: "clock countdown sound fullscreen rounds", action: "Open timer" },
-  { title: "Public scoreboard", description: "Watch the current competition standings and shared clock on any device.", href: "#tv/live", keywords: "TV audience spectators broadcast scoreboard", action: "View live display" },
-  { title: "Raffle generator", description: "Import eligible names, draw winners, and export a record.", href: "#raffle/overview", keywords: "prizes csv undo random", action: "Open raffle" },
+  { title: "Finals Projector", description: "Enter boulder scores, verify rankings, and display live standings.", href: "#finals/overview", keywords: "score tops zones attempts qualifier leaderboard", action: "Open Projector" },
+  { title: "Finals Timer", description: "Run timed rounds with countdown cues, pause, and blackout controls.", href: "#timer/overview", keywords: "clock countdown sound fullscreen rounds", action: "Open Timer" },
+  { title: "Public Scoreboard", description: "Watch the current competition standings and shared clock on any device.", href: "#tv/live", keywords: "TV audience spectators broadcast scoreboard", action: "View Live Display" },
+  { title: "Raffle Generator", description: "Import eligible names, draw winners, and export a record.", href: "#raffle/overview", keywords: "prizes csv undo random", action: "Open Raffle" },
 ];
 const planningTools: Resource[] = [
-  { title: "Scorecard builder", description: "Generate printable boulder scorecards and submission QR codes.", href: "#scorecard/overview", keywords: "print pdf QR scorecard redpoint", action: "Build scorecard" },
-  { title: "Scoring desk", description: "Enter scores, control the shared clock, and publish the public TV display.", href: "#scoring-desk/overview", keywords: "live results IFSC USAC audience TV broadcast", action: "Open scoring desk" },
-  { title: "Competition builder", description: "Experimental planning for events, divisions, rounds, rules, and schedules. Not required for SCC operations.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Open work in progress", workInProgress:true },
+  { title: "Scorecard Builder", description: "Generate printable boulder scorecards and submission QR codes.", href: "#scorecard/overview", keywords: "print pdf QR scorecard redpoint", action: "Build Scorecard" },
+  { title: "Scoring Desk", description: "Enter scores, control the shared clock, and publish the public TV display.", href: "#scoring-desk/overview", keywords: "live results IFSC USAC audience TV broadcast", action: "Open Scoring Desk" },
+  { title: "Competition Builder", description: "Experimental planning for events, divisions, rounds, rules, and schedules. Not required for SCC operations.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Open Work in Progress", workInProgress:true },
 ];
-const share: Resource = {title:"Waiver and Friday Team sign-up",description:"Copy the waiver, BAND invitation, and parent enrollment message.",href:"#desk/share",keywords:"waiver youth team Friday session parent email BAND invite copy",action:"Open shareable resources"};
+const share: Resource = {title:"Waiver and Friday Team Sign-Up",description:"Copy the waiver, BAND invitation, and parent enrollment message.",href:"#desk/share",keywords:"waiver youth team Friday session parent email BAND invite copy",action:"Open Shareable Resources"};
 const desk: Resource[] = [
-  { title: "End-of-day drawer count", description: "Reconcile the $200 drawer, include the sticky-note amount, and record shortages.", href: "#drawer/overview", keywords: "cash close coins rainmeter screenshot", action: "Read procedure" },
-  { title: "Restore Rock Gym Pro check-in", description: "Troubleshoot the database connection from Computer 1 before changing Computer 2.", href: "#mysql/overview", keywords: "RGP MySQL disconnected check in server rainmeter", action: "Read procedure" },
+  { title: "End-of-Day Drawer Count", description: "Reconcile the $200 drawer, include the sticky-note amount, and record shortages.", href: "#drawer/overview", keywords: "cash close coins rainmeter screenshot", action: "Read Procedure" },
+  { title: "Restore Rock Gym Pro Check-In", description: "Troubleshoot the database connection from Computer 1 before changing Computer 2.", href: "#mysql/overview", keywords: "RGP MySQL disconnected check in server rainmeter", action: "Read Procedure" },
 ];
 const staff: Resource[] = [
-  { title: "New employee onboarding", description: "Complete first-day forms, set up accounts, and learn the front desk.", href: "#onboarding/overview", keywords: "new hire first day employment forms", action: "Start onboarding" },
-  { title: "Timeclock and PIN", description: "Set up your RGP PIN or resolve a missed punch.", href: "#onboarding/rgp", keywords: "clock in clock out", action: "Read procedure" },
-  { title: "Shift trading and time off", description: "Request coverage in 7Shifts and follow the approval process.", href: "#onboarding/shift-trading", keywords: "schedule swap time off PTO", action: "Read policy" },
-  { title: "Front desk policies and hours", description: "Review billing, cancellations, cleaning, and operating hours.", href: "#onboarding/expectations", keywords: "membership billing operating hours", action: "Read policy" },
+  { title: "New Employee Onboarding", description: "Complete first-day forms, set up accounts, and learn the front desk.", href: "#onboarding/overview", keywords: "new hire first day employment forms", action: "Start Onboarding" },
+  { title: "Timeclock and PIN", description: "Set up your RGP PIN or resolve a missed punch.", href: "#onboarding/rgp", keywords: "clock in clock out", action: "Read Procedure" },
+  { title: "Shift Trading and Time Off", description: "Submit time off in 7Shifts for Denver’s decision, then record it on the Staff Requested Time Off Google Calendar.", href: "#onboarding/shift-trading", keywords: "schedule swap time off PTO", action: "Read Policy" },
+  { title: "Front Desk Policies and Hours", description: "Review billing, cancellations, cleaning, and operating hours.", href: "#onboarding/expectations", keywords: "membership billing operating hours", action: "Read Policy" },
 ];
 const records: Resource[] = [
-  { title: "Battle of Brawn 2026", description: "November 6–7, 2026. Published results, livestream, and scorecard archive.", href: "#brawn2026/overview", keywords: "citizens open qualifiers finals rankings PDF scorecards livestream", action: "View 2026 records" },
-  { title: "Battle of Brawn 2025", description: "October 24–25, 2025. Event history, scoring workflow, and technical documentation.", href: "#brawn2025/overview", keywords: "archive python citizen scoring competition", action: "View 2025 records" },
+  { title: "Battle of Brawn 2026", description: "November 6–7, 2026. Published results, livestream, and scorecard archive.", href: "#brawn2026/overview", keywords: "citizens open qualifiers finals rankings PDF scorecards livestream", action: "View 2026 Records" },
+  { title: "Battle of Brawn 2025", description: "October 24–25, 2025. Event history, scoring workflow, and technical documentation.", href: "#brawn2025/overview", keywords: "archive python citizen scoring competition", action: "View 2025 Records" },
 ];
 const quickLinks: Resource[] = [
-  { title: "Save a drawer discrepancy", description: "Capture evidence and notify desk staff.", href: "#drawer/screenshots", keywords: "shortage screenshot cash Slack" },
-  { title: "Run the connection helper", description: "Start on Computer 1, the right-hand computer.", href: "#mysql/run-helper", keywords: "PowerShell MySQL RGP repair" },
-  { title: "Manual check-in fallback", description: "Record member scans if Computer 2 is unavailable.", href: "#mysql/fallback", keywords: "Notepad scanner barcode" },
-  { title: "Employment forms", description: "Complete the required paperwork with a manager.", href: "#onboarding/forms", keywords: "I-9 W-4 direct deposit" },
-  { title: "2026 citizens results", description: "Published PDF, podium, and full standings.", href: "#brawn2026/citizens" },
-  { title: "2026 open qualifiers", description: "Published qualifier standings.", href: "#brawn2026/open" },
-  { title: "2026 open finals", description: "Final rankings and scoreboard image.", href: "#brawn2026/finals" },
-  { title: "2026 scorecards", description: "Archived digital submission forms.", href: "#brawn2026/scorecards" },
-  { title: "2026 livestream", description: "Watch the competition replay.", href: "#brawn2026/livestream" },
+  { title: "Save a Drawer Discrepancy", description: "Capture evidence and notify desk staff.", href: "#drawer/screenshots", keywords: "shortage screenshot cash Slack" },
+  { title: "Run the Connection Helper", description: "Start on Computer 1, the right-hand computer.", href: "#mysql/run-helper", keywords: "PowerShell MySQL RGP repair" },
+  { title: "Manual Check-in Fallback", description: "Record member scans if Computer 2 is unavailable.", href: "#mysql/fallback", keywords: "Notepad scanner barcode" },
+  { title: "Employment Forms", description: "Complete the required paperwork with a manager.", href: "#onboarding/forms", keywords: "I-9 W-4 direct deposit" },
+  { title: "2026 Citizens Results", description: "Published PDF, podium, and full standings.", href: "#brawn2026/citizens" },
+  { title: "2026 Open Qualifiers", description: "Published qualifier standings.", href: "#brawn2026/open" },
+  { title: "2026 Open Finals", description: "Final rankings and scoreboard image.", href: "#brawn2026/finals" },
+  { title: "2026 Scorecards", description: "Archived digital submission forms.", href: "#brawn2026/scorecards" },
+  { title: "2026 Livestream", description: "Watch the competition replay.", href: "#brawn2026/livestream" },
 ];
 const sccSite = "https://springsclimbingcenter.com/";
 const driveSearch = (title: string) => "https://drive.google.com/drive/u/0/search?q=" + encodeURIComponent(title);
@@ -63,16 +63,16 @@ const googleCalendar = "https://calendar.google.com/calendar/";
 const sccLinks: Resource[] = [
   { title: CANCELLED_MEMBERSHIPS_SHEET, icon:"sheets", description: "Review the cancelled memberships spreadsheet in SCC Google Drive. Record membership changes, cancellations, and freezes before the 27th of each month.", href: driveSearch(CANCELLED_MEMBERSHIPS_SHEET), keywords: "membership billing cancellation freeze monthly cutoff 27", action: "Find the Google Sheet" },
   { title: "Youth Team", icon:"sheets", description: "The SCC Google Drive sheet is the source of truth for Competition Team and Friday Team details, rosters, pricing, session times, and waitlists.", href: driveSearch("Youth Team"), keywords: "coach comp friday youth roster prices classes", action: "Find the Google Sheet" },
-  { title: "Friday Team calendar", icon:"calendar", description: "Both weekly Friday Team sessions are posted on Sunday night. Check assigned coaches, time changes, cancellations, and holiday exceptions before each session.", href: googleCalendar, keywords: "google schedule friday coaches holiday cancellation", action: "Open Google Calendar" },
-  { title: "SCC website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC website" },
+  { title: "Friday Team Calendar", icon:"calendar", description: "Both weekly Friday Team sessions are posted on Sunday night. Check assigned coaches, time changes, cancellations, and holiday exceptions before each session.", href: googleCalendar, keywords: "google schedule friday coaches holiday cancellation", action: "Open Google Calendar" },
+  { title: "SCC Website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC Website" },
 ];
-const community: Resource = { title: "Community events & classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open community board" };
+const community: Resource = { title: "Community Events & Classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open Community Board" };
 const allResources = [...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, share, community];
 const nav = [
   { label: "Home", route: "home", href: "#home" },
   { label: "Battle of Brawn", route: "competition", href: "#brawn2026/overview" },
-  { label: "Front desk", route: "desk", href: "#desk/overview" },
-  { label: "Staff guide", route: "staff", href: "#staff/overview" },
+  { label: "Front Desk", route: "desk", href: "#desk/overview" },
+  { label: "Staff Guide", route: "staff", href: "#staff/overview" },
   { label: "Community", route: "community", href: "#community/overview" },
 ];
 const getRoute = () => window.location.hash.replace(/^#/, "").split("/")[0] || "home";
@@ -100,7 +100,7 @@ function Home() {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = allResources.filter(item => terms.every(term => (item.title + " " + item.description + " " + (item.keywords || "")).toLowerCase().includes(term)));
   return <Directory title="SCC Operations Hub" description="Staff procedures, competition tools, and community events.">
-    <OperatingHours/><div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC website</a><a className="btn" href="#community/overview">Community events</a></div>
+    <OperatingHours/><div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC Website</a><a className="btn" href="#community/overview">Community Events</a></div>
     <form className="hub-search" onSubmit={e => { e.preventDefault(); if (matches.length === 1 && terms.length) { const href = matches[0].href; if (href.startsWith("https://")) window.open(href, "_blank", "noopener,noreferrer"); else window.location.hash = href; } }}>
       <label htmlFor="resource-search">Find a resource</label>
       <div><input id="resource-search" type="search" placeholder="Search drawer, RGP, results, timer…" value={query} onChange={e => setQuery(e.target.value)} />
@@ -108,22 +108,22 @@ function Home() {
     </form>
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
       <BillingReminder/><HomeOperations/><DesktopWidgetReference/>
-      <section><h2>During your shift</h2><ResourceGrid items={[share,...desk]} /></section>
-      <section><h2>Staff essentials</h2><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
-      <section><h2>Competition records</h2><ResourceGrid items={records} /></section>
-      <section><h2>Plan and run a competition</h2><ResourceGrid items={[...planningTools,...tools]} /></section>
-      <section><h2>Staff guide</h2><ResourceGrid items={staff} /></section>
+      <section><h2>During Your Shift</h2><ResourceGrid items={[share,...desk]} /></section>
+      <section><h2>Staff Essentials</h2><ResourceGrid items={sccLinks.slice(0,3)} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
+      <section><h2>Competition Records</h2><ResourceGrid items={records} /></section>
+      <section><h2>Plan and Run a Competition</h2><ResourceGrid items={[...planningTools,...tools]} /></section>
+      <section><h2>Staff Guide</h2><ResourceGrid items={staff} /></section>
     </>}
   </Directory>;
 }
 
 function CompetitionTools() {
-  return <Directory title="Competition tools" description="Plan future competitions and use independent live utilities for scoring, timing, and prizes.">
-    <section><h2>Competition preparation</h2><ResourceGrid items={planningTools}/><p className="small resource-note">Competition plans are experimental and stored in your browser. Export JSON or CSV to share or back up. For the next wall reset, use the Home page.</p></section>
+  return <Directory title="Competition Tools" description="Plan future competitions and use independent live utilities for scoring, timing, and prizes.">
+    <section><h2>Competition Preparation</h2><ResourceGrid items={planningTools}/><p className="small resource-note">Competition plans are experimental and stored in your browser. Export JSON or CSV to share or back up. For the next wall reset, use the Home page.</p></section>
     <div className="guide-note"><strong>Before the event</strong><p>Rehearse score entry, timing cues, and display positioning. Verify the scoring rules with the competition lead, and open each live tool in its own browser tab so switching pages does not interrupt the session.</p></div>
     <ResourceGrid items={tools} />
     <div className="link-row">{tools.map(tool => <a key={tool.href} href={tool.href} target="_blank" rel="noopener noreferrer" className="btn">{tool.title} (new tab)</a>)}</div>
-    <section><h2>Competition-day workflow</h2><ol className="workflow">
+    <section><h2>Competition-Day Workflow</h2><ol className="workflow">
       <li><strong>Prepare</strong><span>Confirm categories, finalist names, qualifier ranks, display, audio, and the eligible raffle pool.</span></li>
       <li><strong>Score and time</strong><span>Run the finals projector and timer in separate tabs. Validate the entered scores against the judges' records before announcing results.</span></li>
       <li><strong>Publish and archive</strong><span>Review discrepancies, preserve final standings and source records, and export the raffle winners.</span></li>
@@ -134,11 +134,11 @@ function CompetitionTools() {
 function Brawn2025() {
   return <Directory title="Battle of Brawn 2025" description="October 24–25, 2025 · Competition system development and event archive">
     <div className="guide-note"><strong>Archive status</strong><p>The repository documents the scoring workflow and tools used for 2025. A verified public 2025 standings file is not included in this repository; the live tools below are not archived results.</p></div>
-    <section><h2>Citizen competition scoring</h2><p>Developed for an event anticipating more than 300 competitors. The Python workflow processed Google Forms and Sheets data to generate ranked standings by category.</p>
+    <section><h2>Citizen Competition Scoring</h2><p>Developed for an event anticipating more than 300 competitors. The Python workflow processed Google Forms and Sheets data to generate ranked standings by category.</p>
       <ol className="workflow"><li><strong>Collect</strong><span>Export the submitted competition data from Google Forms or Sheets.</span></li><li><strong>Validate</strong><span>Normalize manually entered values, review inconsistent entries, and confirm competitor categories.</span></li><li><strong>Rank</strong><span>Apply competition scoring and ranking logic, then produce ordered results by category.</span></li><li><strong>Review</strong><span>Resolve anomalies before publishing the verified standings.</span></li></ol>
     </section>
-    <section><h2>Finals and event operations</h2><ResourceGrid items={tools}/></section>
-    <section><h2>Development record</h2><p>Primary implementation sprint: October 19–26, 2025. The initial system combined finals scoring, timing, raffle administration, and staff procedures in one hub.</p><a className="btn" href="https://github.com/track001/Battle-of-Brawn-2025-Competition-System#citizen-competition-scoring--ranking" target="_blank" rel="noreferrer">Read technical documentation</a></section>
+    <section><h2>Finals and Event Operations</h2><ResourceGrid items={tools}/></section>
+    <section><h2>Development Record</h2><p>Primary implementation sprint: October 19–26, 2025. The initial system combined finals scoring, timing, raffle administration, and staff procedures in one hub.</p><a className="btn" href="https://github.com/track001/Battle-of-Brawn-2025-Competition-System#citizen-competition-scoring--ranking" target="_blank" rel="noreferrer">Read Technical Documentation</a></section>
   </Directory>;
 }
 
@@ -159,14 +159,14 @@ export default function App() {
     if(route==="desk"&&section==="share"){requestAnimationFrame(()=>document.getElementById("share-resources")?.scrollIntoView({block:"start"}));}else if (!["drawer", "mysql", "onboarding"].includes(route)) window.scrollTo(0, 0);
   }, [route, section]);
   const compLinks = [
-    { label: "2026 results", href: "#brawn2026/overview", active: route === "brawn2026" },
-    { label: "2025 archive", href: "#brawn2025/overview", active: route === "brawn2025" },
+    { label: "2026 Results", href: "#brawn2026/overview", active: route === "brawn2026" },
+    { label: "2025 Archive", href: "#brawn2025/overview", active: route === "brawn2025" },
     { label: "Builder (WIP)", href: "#competition-builder/overview", active: route === "competition-builder" },
     { label: "Scorecards", href: "#scorecard/overview", active: route === "scorecard" },
-    { label: "Scoring desk", href: "#scoring-desk/overview", active: route === "scoring-desk" },
-    { label: "Event tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
+    { label: "Scoring Desk", href: "#scoring-desk/overview", active: route === "scoring-desk" },
+    { label: "Event Tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
   ];
-  const deskLinks = [{label:"All procedures",href:"#desk/overview",active:route === "desk" && section !== "share"},{label:"Share links & messages",href:"#desk/share",active:route==="desk"&&section==="share"}, {label:"Drawer count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP connection",href:"#mysql/overview",active:route === "mysql"}];
+  const deskLinks = [{label:"All Procedures",href:"#desk/overview",active:route === "desk" && section !== "share"},{label:"Share Links & Messages",href:"#desk/share",active:route==="desk"&&section==="share"}, {label:"Drawer Count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP Connection",href:"#mysql/overview",active:route === "mysql"}];
   let page: React.ReactNode;
   switch (route) {
     case "drawer": page = <DrawerCounter />; break;
@@ -180,13 +180,13 @@ export default function App() {
     case "competition-builder": page = <><div className="builder-wip"><strong>Work in progress</strong> · Experimental competition planning. Existing SCC workflows remain in use while these tools are refined.</div><CompetitionPlanning view="builder" /></>; break;
     case "scorecard": page = <ScorecardBuilder />; break;
     case "scoring-desk": page = <CompetitionDesk />; break;
-    case "routesetting": page = section==="lab"?<><div className="builder-wip">Experimental routesetting workspace, not in use for staff operations.</div><CompetitionPlanning view="setting" /></>:<Directory title="Routesetting schedule" description="Next wall reset and upcoming events."><HomeOperations/><a className="btn" href="#home">Go to Home</a><details className="source-details"><summary>Experimental planning workspace</summary><a href="#routesetting/lab">Open routesetting planning tool (work in progress)</a></details></Directory>; break;
-    case "desk": page = <Directory title="Front desk procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><OperatingHours/><BillingReminder/><FrontDeskReference/><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
-    case "staff": page = <Directory title="Staff guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={[share,...staff]}/><section><h2>Staff essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
+    case "routesetting": page = section==="lab"?<><div className="builder-wip">Experimental routesetting workspace, not in use for staff operations.</div><CompetitionPlanning view="setting" /></>:<Directory title="Routesetting Schedule" description="Next wall reset and upcoming events."><HomeOperations/><a className="btn" href="#home">Go to Home</a><details className="source-details"><summary>Experimental Planning Workspace</summary><a href="#routesetting/lab">Open routesetting planning tool (work in progress)</a></details></Directory>; break;
+    case "desk": page = <Directory title="Front Desk Procedures" description="Daily operations, cash reconciliation, and technical troubleshooting."><OperatingHours/><BillingReminder/><FrontDeskReference/><StaffQuickLinks/><ResourceGrid items={[...desk,sccLinks[0]]}/><section><h2>Common Tasks</h2><ResourceGrid items={quickLinks.slice(0,3)}/></section></Directory>; break;
+    case "staff": page = <Directory title="Staff Guide" description="First-day onboarding, timekeeping, scheduling, and front desk policies."><ResourceGrid items={[share,...staff]}/><section><h2>Staff Essentials in SCC Google Drive and Calendar</h2><ResourceGrid items={sccLinks}/><p className="small resource-note">Sign in with an authorized SCC account. Rosters and membership details stay in Google Drive.</p></section></Directory>; break;
     case "community": page = <CommunityBoard key={section} section={section} />; break;
     case "onboarding": page = <Onboarding />; break;
     case "home": page = <Home />; break;
-    default: page = <Directory title="Resource not found"><p>This link does not match an available procedure. <a href="#home">Return to the hub</a>.</p></Directory>;
+    default: page = <Directory title="Resource Not Found"><p>This link does not match an available procedure. <a href="#home">Return to the hub</a>.</p></Directory>;
   }
   if(route==="tv")return <AudienceDisplay remote={section==="live"}/>;
   return <div className="scc-root">
@@ -203,6 +203,6 @@ export default function App() {
       {route === "onboarding" && <div className="tool-navigation"><a href="#staff/overview">All staff resources</a></div>}
       {page}
     </main>
-    <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter. A board climber at heart, she has undergone three climbing-related knee surgeries involving her ACL, meniscus, and PCL each time. Her routesetting tag is <strong>a4s</strong>, and her board climbing account is <strong>@a4s_board_account</strong>.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
+    <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the Author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter. A board climber at heart, she has undergone three climbing-related knee surgeries involving her ACL, meniscus, and PCL each time. Her routesetting tag is <strong>a4s</strong>, and her board climbing account is <strong>@a4s_board_account</strong>.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
   </div>;
 }

@@ -40,13 +40,13 @@ export default function StaffQuickLinks() {
   const [availability,setAvailability] = useState("unchecked");
   const message=parentMessage(availability);
   return <section className="staff-quicklinks" id="share-resources" aria-labelledby="share-resources-heading">
-    <h2 id="share-resources-heading">Links and messages to share</h2>
+    <h2 id="share-resources-heading">Links and Messages to Share</h2>
     <div className="share-grid">
       <article className="share-card">
-        <h3>Climbing waiver</h3>
+        <h3>Climbing Waiver</h3>
         <p>Waivers expire every two years. Send the online waiver to guests and verify their waiver status in Rock Gym Pro.</p>
-        <div className="link-row"><a className="btn primary" href={WAIVER} target="_blank" rel="noopener noreferrer">Open waiver</a><CopyButton text={WAIVER} label="Copy waiver link"/></div>
-        <details className="source-details"><summary>Copy an email message</summary><div className="share-preview">{waiverMessage}</div><CopyButton label="Copy waiver email" text={waiverMessage}/></details>
+        <div className="link-row"><a className="btn primary" href={WAIVER} target="_blank" rel="noopener noreferrer">Open Waiver</a><CopyButton text={WAIVER} label="Copy Waiver Link"/></div>
+        <details className="source-details"><summary>Copy an Email Message</summary><div className="share-preview">{waiverMessage}</div><CopyButton label="Copy Waiver Email" text={waiverMessage}/></details>
       </article>
       <article className="share-card">
         <h3 className="brand-heading"><img className="band-logo" src={process.env.PUBLIC_URL+"/band.webp"} alt="BAND app logo"/> Friday Recreational Team</h3>
@@ -55,8 +55,8 @@ export default function StaffQuickLinks() {
         <p className="small">Check current openings in the Youth Team spreadsheet, and check Google Calendar for exceptions and assigned coaches. Do not confirm enrollment without reviewing availability.</p><p className="small"><a href="#home">View holiday hours and Friday Team exceptions</a></p>
         <div className="link-row"><a className="btn tiny" href={YOUTH} target="_blank" rel="noopener noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href={CALENDAR} target="_blank" rel="noopener noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a></div>
         <label className="share-label">Availability confirmed by staff<select value={availability} onChange={e=>setAvailability(e.target.value)}><option value="unchecked">Not checked</option><option value="both">Both sessions open</option><option value="first">Session 1 open</option><option value="second">Session 2 open</option><option value="waitlist">Both full (waitlist)</option></select></label>
-        <div className="link-row"><CopyButton label="Copy parent email" text={message}/><a className="btn" href={BAND} target="_blank" rel="noopener noreferrer">Open BAND invite</a><CopyButton label="Copy BAND link" text={BAND}/></div>
-        <details className="source-details"><summary>Preview parent message</summary><div className="share-preview">{message}</div></details>
+        <div className="link-row"><CopyButton label="Copy Parent Email" text={message}/><a className="btn" href={BAND} target="_blank" rel="noopener noreferrer">Open BAND Invite</a><CopyButton label="Copy BAND Link" text={BAND}/></div>
+        <details className="source-details"><summary>Preview Parent Message</summary><div className="share-preview">{message}</div></details>
       </article>
     </div>
   </section>;

@@ -28,7 +28,7 @@ export const fields = "event_id,revision,title,category,starts_on,ends_on,starts
 const isPhotoAlbum = (url: string | null): url is string => !!url && url.length <= 160 && /^https:\/\/photos\.app\.goo\.gl\/[A-Za-z0-9_-]+$/.test(url);
 function PhotoAlbumLink({ url }: { url: string | null }) {
   if (!isPhotoAlbum(url)) return null;
-  return <div className="album-actions"><a className="photo-album-link" href={url} target="_blank" rel="noopener noreferrer"><span className="photo-logo"><img src={process.env.PUBLIC_URL+"/google-photos.webp"} alt=""/></span>Google Photos album</a><CopyButton text={url} label="Copy album link" tiny/></div>;
+  return <div className="album-actions"><a className="photo-album-link" href={url} target="_blank" rel="noopener noreferrer"><span className="photo-logo"><img src={process.env.PUBLIC_URL+"/google-photos.webp"} alt=""/></span>Google Photos album</a><CopyButton text={url} label="Copy Album Link" tiny/></div>;
 }
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
  const response = await fetch(API+path,{...init,headers:{apikey:KEY,"Content-Type":"application/json",...(init.headers || {})}});
@@ -115,13 +115,13 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
  }
  function edit(row:EventRow,draft=toDraft(row)){setError("");setNotice("");setEditor({row,draft});window.scrollTo({top:0,behavior:"auto"});}
  return <div className="directory community-board">
-   <header className="directory-header"><h1>Community events & classes</h1><p>Upcoming events and classes, with an archive of past events.</p></header>
-   <div className="event-head-actions"><button className="btn primary" onClick={()=>{setEditor({row:null,draft:{...newDraft(),...(category==="Routesetting"?{category:"Routesetting",status:"Scheduled"}:{})}});setError("");setNotice("");}}>Add an event</button><button className="btn" onClick={()=>void refresh()} disabled={loading||saving}>{loading?"Refreshing…":"Refresh board"}</button><a className="btn" href="https://springsclimbingcenter.com/" target="_blank" rel="noreferrer">SCC website</a></div>
+   <header className="directory-header"><h1>Community Events & Classes</h1><p>Upcoming events and classes, with an archive of past events.</p></header>
+   <div className="event-head-actions"><button className="btn primary" onClick={()=>{setEditor({row:null,draft:{...newDraft(),...(category==="Routesetting"?{category:"Routesetting",status:"Scheduled"}:{})}});setError("");setNotice("");}}>Add an Event</button><button className="btn" onClick={()=>void refresh()} disabled={loading||saving}>{loading?"Refreshing…":"Refresh board"}</button><a className="btn" href="https://springsclimbingcenter.com/" target="_blank" rel="noreferrer">SCC Website</a></div>
    <p className="event-notice">Community-editable, public information only. Entries may be unverified. Please do not include member names, youth rosters, contact details, or staff-only information. Mark cancelled or completed events instead of removing them.</p>
    {notice&&<p className="guide-note" role="status">{notice}</p>}
    {error&&<p className="event-error" role="alert">{error}</p>}
    {editor&&<form className="event-form" onSubmit={save}>
-     <h2>{editor.row?"Edit event":"Add an event"}</h2>
+     <h2>{editor.row?"Edit Event":"Add an Event"}</h2>
      <div className="event-form-grid">
        {editor.draft.category==="Routesetting"&&<label className="wide">Select wall<select value={SETTING_WALLS.find(w=>editor.draft.title===w+" reset")||""} onChange={e=>{if(e.target.value)update("title",e.target.value+" reset")}}><option value="">Choose wall or enter custom title</option>{SETTING_WALLS.map(w=><option key={w}>{w}</option>)}</select></label>}
        <label className="wide">Event name<input required maxLength={100} value={editor.draft.title} onChange={e=>update("title",e.target.value)} placeholder="e.g. Women's Climb Night"/></label>
@@ -136,7 +136,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
      </div>
      <div className="link-row"><button type="submit" className="btn primary" disabled={saving}>{saving?"Saving…":"Save to community board"}</button><button type="button" className="btn" disabled={saving} onClick={()=>setEditor(null)}>Cancel</button></div>
    </form>}
-   <HolidaySchedule date={today()} practiceOnly/><div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team sign-up message</a></div></div>
+   <HolidaySchedule date={today()} practiceOnly/><div className="guide-note"><strong>Friday Team coaching</strong><p>Two sessions are posted to Google Calendar every Sunday night. Check coach assignments and any time changes, cancellations, or holiday exceptions. Staff can review current rosters, pricing, and team details in the Youth Team sheet.</p><div className="link-row"><a className="btn tiny" href="https://calendar.google.com/calendar/" target="_blank" rel="noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a><a className="btn tiny" href="https://drive.google.com/drive/u/0/search?q=Youth%20Team" target="_blank" rel="noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href="#desk/share">Friday Team Sign-Up Message</a></div></div>
    <div className="event-toolbar">
       <label className="event-search">Search events<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Climb night, class, Brawn…"/></label>
       <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option>All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
@@ -148,7 +148,7 @@ export default function CommunityBoard({section="overview"}:{section?:string}) {
      <div className="event-date">{dateLabel(row.starts_on)}{row.ends_on&&row.ends_on!==row.starts_on&&<span>Through {dateLabel(row.ends_on)}</span>}{row.starts_at&&<span>{timeLabel(row.starts_at)}{row.ends_at&&<> to {timeLabel(row.ends_at)}</>}</span>}</div>
      <div className="event-main"><h3>{row.title}</h3><div className="event-meta"><span>{row.category}</span><span className="event-status">{row.status}</span></div>{row.notes&&<p className="event-notes">{row.notes}</p>}<PhotoAlbumLink url={row.photo_album_url}/>{row.title==="Battle of Brawn 2025"&&<a href="#brawn2025/overview">2025 archive</a>}{row.title==="Battle of Brawn 2026"&&<a href="#brawn2026/overview">2026 competition results</a>}</div>
      <div className="event-actions"><button className="btn tiny" aria-label={"Edit "+row.title} onClick={()=>edit(row)}>Edit</button><button className="btn tiny" aria-label={"History for "+row.title} onClick={()=>void openHistory(row)} disabled={historyBusy===row.event_id}>{historyBusy===row.event_id?"Loading…":history?.id===row.event_id?"Close history":"History"}</button></div>
-     {history?.id===row.event_id&&<div className="event-history"><strong>Previous versions</strong><ul>{history.rows.map(version=><li key={version.revision}>Version {version.revision}, {new Date(version.created_at).toLocaleString("en-US",{timeZone:"America/Denver"})}: {version.title} · {dateLabel(version.starts_on)} · {version.status}{version.revision===row.revision?" (current)":<> <button className="btn tiny" onClick={()=>edit(row,toDraft(version))}>Restore this version</button></>}</li>)}</ul></div>}
+     {history?.id===row.event_id&&<div className="event-history"><strong>Previous versions</strong><ul>{history.rows.map(version=><li key={version.revision}>Version {version.revision}, {new Date(version.created_at).toLocaleString("en-US",{timeZone:"America/Denver"})}: {version.title} · {dateLabel(version.starts_on)} · {version.status}{version.revision===row.revision?" (current)":<> <button className="btn tiny" onClick={()=>edit(row,toDraft(version))}>Restore This Version</button></>}</li>)}</ul></div>}
    </article>)}</div>
    {!loading&&!visible.length&&!error&&<p className="guide-note">No matching events. Try a different filter, or add an event.</p>}
  </div>;

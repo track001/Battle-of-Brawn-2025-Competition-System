@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-export default function CopyButton({ text, label="Copy link", tiny=false }: { text:string; label?:string; tiny?:boolean }) {
+export default function CopyButton({ text, label="Copy Link", tiny=false }: { text:string; label?:string; tiny?:boolean }) {
   const [status,setStatus] = useState<"idle"|"copied"|"manual">("idle");
   const fallback = useRef<HTMLTextAreaElement>(null);
   useEffect(()=>{setStatus("idle");},[text]);

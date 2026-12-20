@@ -366,7 +366,7 @@ const DeveloperPanel: React.FC<{ source: string; filename: string }> = ({
             style={btnStyle}
             onClick={() => navigator.clipboard.writeText(source)}
           >
-            Copy all
+            Copy All
           </button>
           <button style={btnStyle} onClick={download}>
             Download .ps1
@@ -705,7 +705,7 @@ export default function FinalsTimer() {
           onClick={onStartPrep}
           disabled={phase === "pre" || phase === "run" || phase === "paused"}
         >
-          Start w/ 3–2–1
+          Start with 3–2–1
         </button>
         <button
           style={btnStyle}
@@ -826,13 +826,13 @@ export default function FinalsTimer() {
         }}
       >
         <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>
-          How to operate the finals timer
+          How to Operate the Finals Timer
         </h2>
         <p style={{ opacity: 0.9, marginTop: 6 }}>
           Projector-safe timer with big 3–2–1, drift-free countdown, audible
           cues, ±10s, and fast Fullscreen/Blackout.
         </p>
-        <h3 style={{ marginTop: 16, fontSize: 18 }}>Quick start</h3>
+        <h3 style={{ marginTop: 16, fontSize: 18 }}>Quick Start</h3>
         <ol style={{ marginTop: 6, paddingLeft: 20 }}>
           <li>
             Set time in <b>MM:SS</b> if needed (default 04:00).
@@ -853,7 +853,7 @@ export default function FinalsTimer() {
       </section>
 
       {/* Dev panel with embedded script */}
-      <details className="live-source"><summary>View or download the PowerShell timer source</summary><DeveloperPanel source={PS_TIMER} filename="FinalsTimer.ps1" /></details>
+      <details className="live-source"><summary>View or Download the PowerShell Timer Source</summary><DeveloperPanel source={PS_TIMER} filename="FinalsTimer.ps1" /></details>
 
       {/* Blackout overlay */}
       {blackout && (

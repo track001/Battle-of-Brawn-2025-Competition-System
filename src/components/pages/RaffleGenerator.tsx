@@ -458,7 +458,7 @@ export default function RaffleGenerator() {
                   className="btn"
                   style={{ marginTop: 8 }}
                 >
-                  Download sample CSV
+                  Download Sample CSV
                 </button>
               </div>
 
@@ -521,7 +521,7 @@ export default function RaffleGenerator() {
           {/* SOP */}
           <div style={card}>
             <div style={{ display: "flex", alignItems: "center" }}>
-              <h2 style={{ margin: 0, flex: 1 }}>How to run the raffle</h2>
+              <h2 style={{ margin: 0, flex: 1 }}>How to Run the Raffle</h2>
               <button onClick={() => setSopOpen((o) => !o)} className="btn">
                 {sopOpen ? "Hide" : "Show"}
               </button>

@@ -398,7 +398,7 @@ const DeveloperPanel: React.FC<{
             {wrap ? "Disable wrap" : "Enable wrap"}
           </button>
           <button style={btnStyle} onClick={copyAll} disabled={!text || !!loadError}>
-            Copy all
+            Copy All
           </button>
           <button style={btnStyle} onClick={download} disabled={!text || !!loadError}>
             Download .ps1
@@ -1013,14 +1013,14 @@ export default function FinalsProjector() {
         }}
       >
         <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>
-          How to operate the finals projector
+          How to Operate the Finals Projector
         </h2>
         <p style={{ opacity: 0.9, marginTop: 6 }}>
           Purpose: a clean, projector-safe scoreboard for Battle of Brawn finals
           that staff can edit live without touching Sheets.
         </p>
 
-        <h3 style={{ marginTop: 16, fontSize: 18 }}>Quick start</h3>
+        <h3 style={{ marginTop: 16, fontSize: 18 }}>Quick Start</h3>
         <ol style={{ marginTop: 6, paddingLeft: 20 }}>
           <li>
             Type finalist names into <b>Climber</b> (Women left, Men right).
@@ -1036,7 +1036,7 @@ export default function FinalsProjector() {
           <li>Ranking updates when you stop typing for ~0.6s.</li>
         </ol>
 
-        <h3 style={{ marginTop: 16, fontSize: 18 }}>Data entry rules</h3>
+        <h3 style={{ marginTop: 16, fontSize: 18 }}>Data Entry Rules</h3>
         <ul style={{ marginTop: 6, paddingLeft: 20 }}>
           <li>
             Accepted: <code>1T</code>, <code>1Z</code>, <code>1T1Z</code>,{" "}
@@ -1075,7 +1075,7 @@ export default function FinalsProjector() {
         </ul>
 
         <h3 style={{ marginTop: 16, fontSize: 18 }}>
-          Ranking logic (tie-breaks)
+          Ranking Logic (Tie-Breaks)
         </h3>
         <p style={{ marginTop: 6 }}>
           Sort by: <b>Tops ↓</b>, then <b>Zones ↓</b>, then{" "}
@@ -1115,7 +1115,7 @@ export default function FinalsProjector() {
         />
 
         <h3 style={{ marginTop: 8, fontSize: 18 }}>
-          Developer: Download / View PowerShell build
+          Developer: Download / View PowerShell Build
         </h3>
         <p style={{ marginTop: 6, opacity: 0.8 }}>
           Both Windows PowerShell versions are kept in source control. Select
@@ -1154,7 +1154,7 @@ export default function FinalsProjector() {
       </section>
 
       {/* Developer source panel: both files remain separate in /public */}
-      <details className="live-source"><summary>View or download the selected PowerShell source</summary><DeveloperPanel
+      <details className="live-source"><summary>View or Download the Selected PowerShell Source</summary><DeveloperPanel
         title={scriptVersion === "compact"
           ? "PowerShell Source: Finals Compact v2.2"
          : "PowerShell Source: Original / Backup"}

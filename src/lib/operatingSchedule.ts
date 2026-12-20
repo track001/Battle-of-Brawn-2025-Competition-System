@@ -1,5 +1,5 @@
 // Date-only scheduling in Colorado Springs (America/Denver).
-import { HOURS } from "../config/constants";
+import { HOURS, CLEANING_NIGHTS } from "../config/constants";
 export const WEEKDAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"] as const;
 export type ScheduleItem={date:string;label:string;details:string;kind:"hours"|"practice";status:"holiday"|"cancelled"|"makeup"|"unconfirmed"};
 export const holidayHours:ScheduleItem[]=[
@@ -16,6 +16,8 @@ export const fridayExceptions:ScheduleItem[]=[
 ];
 export const datePlus=(date:string,days:number)=>{const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
 export const weekdayIndex=(date:string)=>(new Date(date+"T00:00:00Z").getUTCDay()+6)%7;
+export const cleaningTonight=(date:string)=>CLEANING_NIGHTS.some(day=>day===WEEKDAYS[weekdayIndex(date)]);
+export const fullDateLabel=(date:string)=>new Intl.DateTimeFormat("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));
 export const dayHours=(date:string)=>{const holiday=holidayHours.find(x=>x.date===date);return {weekday:WEEKDAYS[weekdayIndex(date)],hours:holiday?.details||HOURS[WEEKDAYS[weekdayIndex(date)]].replace(" – "," to "),holiday};};
 export const upcomingExceptions=(date:string,days=30)=>[...holidayHours,...fridayExceptions].filter(x=>x.date>=date&&x.date<=datePlus(date,days)).sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind));
 export const COMP_WALL_LAST_RESET="2026-12-10";

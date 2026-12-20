@@ -5,8 +5,17 @@ export const PRESETS = {
   ifsc2025:{label:"2025 IFSC Boulder",description:"Each boulder earns up to 25 points for a top or 10 for a zone. Subtract 0.1 per earlier unsuccessful attempt to the achievement. The best nonnegative result per boulder counts; sum all boulders. Apply applicable countback separately.",link:"https://www.worldclimbing.com/news/new-rule-changes-take-effect-for-ifsc-world-cup-series-2025"}
 } as const;
 export type Preset=keyof typeof PRESETS;
-export type CardConfig={title:string;round:string;date:string;format:Preset;count:number;counted:number;valueMode:"progressive"|"even";base:number;step:number;twoZones:boolean;tieAttempts:boolean;categories:string;minutes:number;url:string;rules:string};
-export const initialCard:CardConfig={title:"SCC Competition",round:"Citizens",date:"",format:"redpoint",count:30,counted:5,valueMode:"progressive",base:100,step:100,twoZones:true,tieAttempts:true,categories:"Recreational, Intermediate, Advanced, Open",minutes:180,url:"",rules:"Record the attempt number on which you reach each scoring hold. Leave unearned achievements blank. Have the designated judge or witness initial the row. Return the paper scorecard to staff after submitting, if required."};
+export const DEFAULT_MASTERS_AGE=40;
+export const brawnCategories=(mastersAge=DEFAULT_MASTERS_AGE)=>[
+ ...["Recreational","Intermediate","Advanced","Open"].flatMap(division=>[division+" Women",division+" Men"]),
+ "Master's ("+mastersAge+"+) Combined",
+ "Youth 9 & Under (Combined)",
+ "Youth 10–14 Girls",
+ "Youth 10–14 Boys"
+];
+export const brawnCategoriesText=(age=DEFAULT_MASTERS_AGE)=>brawnCategories(age).join(", ");
+export type CardConfig={categoryMode?:"brawn"|"custom";mastersAge?:number;title:string;round:string;date:string;format:Preset;count:number;counted:number;valueMode:"progressive"|"even";base:number;step:number;twoZones:boolean;tieAttempts:boolean;categories:string;minutes:number;url:string;rules:string};
+export const initialCard:CardConfig={title:"SCC Competition",round:"Citizens",date:"",format:"redpoint",count:30,counted:5,valueMode:"progressive",base:100,step:100,twoZones:true,tieAttempts:true,categoryMode:"brawn",mastersAge:DEFAULT_MASTERS_AGE,categories:brawnCategoriesText(),minutes:180,url:"",rules:"Record the attempt number on which you reach each scoring hold. Leave unearned achievements blank. Have the designated judge or witness initial the row. Return the paper scorecard to staff after submitting, if required."};
 export type Result={top:number;zone:number;low:number};
 export type Athlete={id:string;name:string;category:string;priorRank:number;results:Result[];started:boolean};
 export type Clock={duration:number;remaining:number;end:number|null;phase:string};
@@ -68,6 +77,14 @@ export function seconds(clock:Clock,now=Date.now()){return clock.end===null?cloc
 export function durationLabel(minutes:number){const m=Math.max(0,Math.floor(minutes||0));const h=Math.floor(m/60),rest=m%60;return m+" min"+(h?" ("+h+" "+(h===1?"hour":"hours")+(rest?" "+rest+" min":"")+")": "");}
 export const clockText=(s:number)=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 export function safeUrl(raw:string):string {try{const u=new URL(raw.trim());return u.protocol==="https:"&&!u.username&&!u.password&&u.href.length<=700?u.href:""}catch{return ""}}
-export function readCard():CardConfig {try{const c=JSON.parse(localStorage.getItem(CARD_KEY)||"null");return c&&c.format in PRESETS?{...initialCard,...c}: {...initialCard}}catch{return {...initialCard}}}
+export function readCard():CardConfig {
+ try{
+  const c=JSON.parse(localStorage.getItem(CARD_KEY)||"null");
+  if(!c||!(c.format in PRESETS))return {...initialCard};
+  const brawn=c.categoryMode==="brawn" || (!c.categoryMode&&c.categories==="Recreational, Intermediate, Advanced, Open");
+  const mastersAge=numberWithin(c.mastersAge??DEFAULT_MASTERS_AGE,18,100);
+  return {...initialCard,...c,categoryMode:brawn?"brawn":"custom",mastersAge,categories:brawn?brawnCategoriesText(mastersAge):c.categories};
+ }catch{return {...initialCard}}
+}
 export function readSession():Session|null{try{const raw=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");if(!raw||raw.version!==1||!raw.config||!(raw.config.format in PRESETS)||!Array.isArray(raw.athletes)||!raw.clock)return null;return raw as Session;}catch{return null}}
 export function csvResults(s:Session){const rows=rank(s.config,s.athletes);const escape=(v:unknown)=>{let t=String(v??"");if(/^[=+@-]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};const header=["Category","Rank","Display name","Score","Tops","Zones","Attempts to tops","Attempts to zones","Previous rank",...Array.from({length:s.config.count},(_,i)=>"B"+(i+1)+" top/zone/low attempts")];return [header,...rows.map(r=>[r.a.category,r.rank??"Not started",r.a.name,r.display,r.tops,r.zones,r.topAttempts,r.zoneTotal,r.a.priorRank||"",...Array.from({length:s.config.count},(_,i)=>{const v=r.a.results[i]||blank();return [v.top,v.zone,v.low].join("/")})])].map(row=>row.map(escape).join(",")).join("\r\n")}

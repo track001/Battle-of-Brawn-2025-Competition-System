@@ -701,7 +701,7 @@ function BrawnScorecardArchive() {
                   padding: "10px 0",
                 }}
               >
-                Preview archived form
+                Preview Archived Form
               </summary>
 
               <p
@@ -834,12 +834,12 @@ export default function BrawnResults2026({ section = "overview" }: { section?: s
 
   const tabs = [
     {id:"overview",label:"Overview"},
-    {id:"open",label:"Open qualifiers"},
+    {id:"open",label:"Open Qualifiers"},
     {id:"citizens",label:"Citizens"},
-    {id:"finals",label:"Open finals"},
+    {id:"finals",label:"Open Finals"},
     {id:"livestream",label:"Livestream"},
     {id:"scorecards",label:"Scorecards"},
-    {id:"production",label:"Planning & production"},
+    {id:"production",label:"Planning & Production"},
   ];
   const selected = tabs.some(tab=>tab.id===section) ? section : "overview";
   const handleCopy = async (
@@ -880,13 +880,13 @@ export default function BrawnResults2026({ section = "overview" }: { section?: s
             {results.map(result => <article className="result-card" key={result.id}>
               <p className="result-date">{result.date}, 2026 · {result.status}</p>
               <h2>{result.title}</h2><p>{result.description}</p>
-              <div className="link-row"><a className="btn primary" href={"#brawn2026/"+result.id}>View results</a>
+              <div className="link-row"><a className="btn primary" href={"#brawn2026/"+result.id}>View Results</a>
                 {result.fileUrl && <a className="btn" href={result.fileUrl} target="_blank" rel="noreferrer">Open PDF</a>}
-                {result.imageUrl && <a className="btn" href={result.imageUrl} target="_blank" rel="noreferrer">Open scoreboard</a>}
+                {result.imageUrl && <a className="btn" href={result.imageUrl} target="_blank" rel="noreferrer">Open Scoreboard</a>}
               </div>
             </article>)}
           </div>
-          <section className="guide-note"><h2 style={{marginTop:0}}>2026 event schedule</h2><p><strong>November 2–6:</strong> Routesetting<br/><strong>Friday, November 6:</strong> Open Qualifiers<br/><strong>Saturday, November 7:</strong> Youth, Citizens, and Open Finals</p><details className="source-details"><summary>Saturday competition schedule (Mountain Time)</summary><table className="spec"><thead><tr><th>Time</th><th>Activity</th></tr></thead><tbody>{[
+          <section className="guide-note"><h2 style={{marginTop:0}}>2026 Event Schedule</h2><p><strong>November 2–6:</strong> Routesetting<br/><strong>Friday, November 6:</strong> Open Qualifiers<br/><strong>Saturday, November 7:</strong> Youth, Citizens, and Open Finals</p><details className="source-details"><summary>Saturday Competition Schedule (Mountain Time)</summary><table className="spec"><thead><tr><th>Time</th><th>Activity</th></tr></thead><tbody>{[
 ["7:00 a.m.","ASCL/Youth check-in"],
 ["7:45 a.m.","Youth rules"],
 ["8:30 a.m.","Youth competition begins"],
@@ -900,11 +900,11 @@ export default function BrawnResults2026({ section = "overview" }: { section?: s
 ["6:15 p.m.","Citizens prizes and raffle"],
 ["7:15 p.m.","Open Finals"]
 ].map(([time,activity])=><tr key={time}><td>{time}</td><td>{activity}</td></tr>)}</tbody></table></details></section>
-          <h2>Event archive</h2>
+          <h2>Event Archive</h2>
           <div className="resource-grid">
-            <a className="resource-card" href="#brawn2026/livestream"><h3>Livestream replay</h3><p>Watch the event produced with BetaBreakerz.</p><span className="resource-action">Watch replay</span></a>
-            <a className="resource-card" href="#brawn2026/scorecards"><h3>Original scorecards</h3><p>Closed Citizens and Open Qualifier submission forms.</p><span className="resource-action">View archive</span></a>
-            <a className="resource-card" href="#brawn2026/production"><h3>Planning &amp; production</h3><p>Event management, scoring systems, and production documentation.</p><span className="resource-action">Read event record</span></a>
+            <a className="resource-card" href="#brawn2026/livestream"><h3>Livestream Replay</h3><p>Watch the event produced with BetaBreakerz.</p><span className="resource-action">Watch replay</span></a>
+            <a className="resource-card" href="#brawn2026/scorecards"><h3>Original Scorecards</h3><p>Closed Citizens and Open Qualifier submission forms.</p><span className="resource-action">View archive</span></a>
+            <a className="resource-card" href="#brawn2026/production"><h3>Planning &amp; Production</h3><p>Event management, scoring systems, and production documentation.</p><span className="resource-action">Read event record</span></a>
           </div>
           <div className="link-row"><ActionButton label="Share results page" onClick={()=>shareResult("Competition Results",getResultPageUrl("overview"))}/></div>
         </>
@@ -958,7 +958,7 @@ export default function BrawnResults2026({ section = "overview" }: { section?: s
                   }}
                 >
                   <strong>
-                    Youth categories:
+                    Competition Categories:
                   </strong>
 
                   <ul
@@ -967,6 +967,8 @@ export default function BrawnResults2026({ section = "overview" }: { section?: s
                       paddingLeft: "22px",
                     }}
                   >
+                    <li>Beginner, Intermediate, and Advanced: separate women's and men's results and podiums.</li>
+                    <li>Master's (40+): combined-gender results and podium.</li>
                     <li>
                       Youth 9 &amp; Under:
                       combined-gender results
@@ -1076,7 +1078,7 @@ export default function BrawnResults2026({ section = "overview" }: { section?: s
                       marginBottom: "8px",
                     }}
                   >
-                    Qualifiers vs. Finals
+                    Qualifiers Vs. Finals
                   </h3>
 
                   <p

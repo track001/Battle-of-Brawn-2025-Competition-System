@@ -76,3 +76,9 @@ html[data-theme="light"] .score-field input:not([type=checkbox]),html[data-theme
 
 /* Keep the live paper preview available when selecting sponsors on desktop. */
 @media screen and (min-width:951px){.scorecard-builder .score-preview{position:sticky;top:120px;max-height:calc(100vh - 132px);overflow-y:auto;padding-bottom:.5rem;scrollbar-width:thin}}
+
+.category-settings{grid-column:1/-1;display:grid;gap:.6rem;border:1px solid var(--line);border-radius:9px;padding:.8rem}
+.category-settings h3,.category-settings p{margin:0}
+.division-guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem .7rem;margin:.15rem 0;font-size:.83rem}
+.division-guide dt{font-weight:700}.division-guide dd{margin:0;color:var(--muted)}
+@media(max-width:500px){.division-guide{grid-template-columns:1fr;gap:.2rem}.division-guide dd{margin-bottom:.4rem}}

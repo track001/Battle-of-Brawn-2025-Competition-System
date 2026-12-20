@@ -315,11 +315,11 @@ $form.Add_Shown({ $form.Activate() })
     <SectionShell
       toc={[
         { id: "overview", label: "Overview" },
-        { id: "run", label: "Open the drawer counter" },
-        { id: "screenshots", label: "Count and document the drawer" },
+        { id: "run", label: "Open the Drawer Counter" },
+        { id: "screenshots", label: "Count and Document the Drawer" },
         { id: "troubleshoot", label: "Troubleshooting" },
-        { id: "updates", label: "Version history" },
-        { id: "dev", label: "Developer reference" },
+        { id: "updates", label: "Version History" },
+        { id: "dev", label: "Developer Reference" },
       ]}
       standard={
         <ul style={{ margin: "8px 0 0 18px" }}>
@@ -335,15 +335,15 @@ $form.Add_Shown({ $form.Activate() })
     >
       {/* ================= STAFF-FACING ================= */}
       <section id="overview">
-        <h1>End-of-day drawer count (v2.1)</h1>
+        <h1>End-of-Day Drawer Count (v2.1)</h1>
         
         <p className="muted">
           Reconcile the cash drawer to $200 at closing. Include the sticky-note amount and save evidence of any shortage.
         </p>
 
-        <div className="link-row"><a className="btn primary" href="#drawer/run">Open the drawer counter</a><a className="btn" href="#drawer/screenshots">Closing checklist</a></div>
+        <div className="link-row"><a className="btn primary" href="#drawer/run">Open the Drawer Counter</a><a className="btn" href="#drawer/screenshots">Closing Checklist</a></div>
         <div className="grid2">
-          <Panel title="What the tool checks">
+          <Panel title="What the Tool Checks">
             <ul>
               <li>
                 Standardizes coin math so totals are consistent across staff and
@@ -357,7 +357,7 @@ $form.Add_Shown({ $form.Activate() })
               </li>
             </ul>
           </Panel>
-          <Panel title="What you’ll need">
+          <Panel title="What You’ll Need">
             <ul>
               <li>Register sticky note amount (write it down if missing).</li>
               <li>
@@ -369,7 +369,7 @@ $form.Add_Shown({ $form.Activate() })
       </section>
 
       <section id="run">
-        <h2>Open the drawer counter</h2>
+        <h2>Open the Drawer Counter</h2>
 
         <Panel title="Recommended: Rainmeter (Computer 1)">
           <ol>
@@ -410,8 +410,8 @@ $form.Add_Shown({ $form.Activate() })
       </section>
 
       <section id="screenshots">
-        <h2>Count and document the drawer</h2>
-        <Panel title="Closing checklist">
+        <h2>Count and Document the Drawer</h2>
+        <Panel title="Closing Checklist">
           <ol>
             <li>Enter quantities for bills and coins.</li>
             <li>
@@ -459,7 +459,7 @@ $form.Add_Shown({ $form.Activate() })
       </section>
 
       <section id="updates">
-        <h2>Version history: v2.1</h2>
+        <h2>Version History: v2.1</h2>
         <Panel title="November 3, 2026">
           <ul>
             <li>The Screenshot button now opens the Save As window in the Drawer Screenshots folder by default.</li>
@@ -474,7 +474,7 @@ $form.Add_Shown({ $form.Activate() })
 
       {/* ================= DEVELOPER SCRIPT (VISIBLE) ================= */}
       <section id="dev">
-        <h2>Developer reference (v2.1)</h2>
+        <h2>Developer Reference (v2.1)</h2>
         <p className="muted small" style={{ marginTop: 0 }}>
           Keep the authoritative copy at{" "}
           <code>{String.raw`C:\Users\sport\OneDrive\Desktop\TS\Working Scripts\DrawerCountv2.ps1`}</code>.
@@ -482,7 +482,7 @@ $form.Add_Shown({ $form.Activate() })
           before replacing the version on Computer 1.
         </p>
 
-        <details className="source-details"><summary>View, copy, or download the full script</summary><ScriptViewerLite
+        <details className="source-details"><summary>View, Copy, or Download the Full Script</summary><ScriptViewerLite
           filename="DrawerCountv2.ps1"
           value={script}
           onChange={() => {}}
@@ -559,7 +559,7 @@ function ScriptViewerLite({
           {wrap ? "Disable wrap" : "Enable wrap"}
         </button>
         <button className="btn tiny" onClick={copyAll}>
-          Copy all
+          Copy All
         </button>
         <button className="btn tiny" onClick={download}>
           Download .ps1

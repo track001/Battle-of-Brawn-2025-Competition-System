@@ -58,6 +58,7 @@ export const CANCELLATION_URL = "http://springsclimbingcenter.com/";
        Critical recurring operational notes for front-desk awareness.
        Rendered as a <ul> in the FrontDesk page.
        ============================== */
+export const CLEANING_NIGHTS = ["Sunday", "Tuesday", "Thursday", "Friday"] as const;
 export const NOTES = [
   "Membership cancellations must be submitted through the official SCC website (no in-person or phone cancellations).",
   "Monthly billing runs on the 27th — verify payment updates before then.",
@@ -73,7 +74,7 @@ export const TOOLS_WE_USE = [
   {
     name: "7Shifts",
     description:
-      "Used for scheduling, requesting time off, and tracking shift swaps. PTO should also be logged in SCC’s Google Calendar (All-day event) under 'Time Off Requests'.",
+      "Used for scheduling, requesting time off, and tracking shift swaps. Submit time-off requests in 7Shifts first for Denver to approve or deny. Also log the requested dates on the Staff Requested Time Off Google Calendar.",
   },
   {
     name: "Slack",

@@ -101,13 +101,13 @@ export default function RGPMySQL() {
    */
   const toc = [
     { id: "overview", label: "Overview" },
-    { id: "computers", label: "Identify the computers" },
+    { id: "computers", label: "Identify the Computers" },
     { id: "rainmeter", label: "Desktop Status Widget" },
-    { id: "run-helper", label: "Run the connection helper" },
-    { id: "what-it-does", label: "What the helper checks" },
-    { id: "rgp", label: "Update Computer 2 if directed" },
-    { id: "fallback", label: "Manual check-in fallback" },
-    { id: "script", label: "Download and source" },
+    { id: "run-helper", label: "Run the Connection Helper" },
+    { id: "what-it-does", label: "What the Helper Checks" },
+    { id: "rgp", label: "Update Computer 2 If Directed" },
+    { id: "fallback", label: "Manual Check-in Fallback" },
+    { id: "script", label: "Download and Source" },
   ];
 
   return (
@@ -117,7 +117,7 @@ export default function RGPMySQL() {
       {/* ================================================================ */}
 
       <section id="overview">
-        <h1>Restore the Rock Gym Pro connection</h1>
+        <h1>Restore the Rock Gym Pro Connection</h1>
 
         <p>
           Use this page when <strong>Rock Gym Pro Check-In</strong> on
@@ -140,7 +140,7 @@ export default function RGPMySQL() {
           <p>
             <strong>Do not guess an IP address.</strong>
           </p>
-          <p><a className="btn primary" href="#mysql/run-helper">Run the connection helper</a></p>
+          <p><a className="btn primary" href="#mysql/run-helper">Run the Connection Helper</a></p>
         </div>
 
         <div
@@ -150,7 +150,7 @@ export default function RGPMySQL() {
             borderColor: "rgba(239, 68, 68, 0.55)",
           }}
         >
-          <h3>Do not create a new database</h3>
+          <h3>Do Not Create a New Database</h3>
 
           <p>The SCC Rock Gym Pro database already exists.</p>
 
@@ -167,7 +167,7 @@ export default function RGPMySQL() {
       {/* ================================================================ */}
 
       <section id="computers">
-        <h2>Identify the computers</h2>
+        <h2>Identify the Computers</h2>
 
         <div
           style={{
@@ -217,7 +217,7 @@ export default function RGPMySQL() {
       {/* ================================================================ */}
 
       <section id="rainmeter">
-        <h2>Check the desktop status widget</h2>
+        <h2>Check the Desktop Status Widget</h2>
 
         <p>
           The <strong>MySQL Connection</strong> widget on the desktop checks
@@ -227,7 +227,7 @@ export default function RGPMySQL() {
         </p>
 
         <div className="card">
-          <h3>What the status means</h3>
+          <h3>What the Status Means</h3>
           <ul>
             <li>
               <strong>CONNECTED:</strong> The database port on Computer 1 is
@@ -255,7 +255,7 @@ export default function RGPMySQL() {
         </div>
 
         <div className="card" style={{ marginTop: "16px" }}>
-          <h3>Using the widget</h3>
+          <h3>Using the Widget</h3>
           <ol>
             <li>
               Look for <strong>MYSQL CONNECTION</strong> on the desktop.
@@ -277,7 +277,7 @@ export default function RGPMySQL() {
         </div>
 
         <div className="card" style={{ marginTop: "16px" }}>
-          <h3>Widget setup and notes</h3>
+          <h3>Widget Setup and Notes</h3>
           <ul>
             <li>
               The widget is configured to check host <code>SCC_PC</code> on
@@ -313,7 +313,7 @@ export default function RGPMySQL() {
         <h2>Run the RGP Connection Helper</h2>
 
         <div className="card">
-          <h3>Computer 1 (right): run the helper</h3>
+          <h3>Computer 1 (Right): Run the Helper</h3>
 
           <ol>
             <li>
@@ -404,7 +404,7 @@ export default function RGPMySQL() {
         </p>
 
         <div className="card">
-          <h3>Computer 2 (left): update the connection</h3>
+          <h3>Computer 2 (Left): Update the Connection</h3>
 
           <ol>
             <li>
@@ -502,7 +502,7 @@ export default function RGPMySQL() {
             borderColor: "rgba(239, 68, 68, 0.55)",
           }}
         >
-          <h3>If your screen does not match these instructions, stop.</h3>
+          <h3>If Your Screen Does Not Match These Instructions, Stop.</h3>
 
           <p>
             Do not guess database settings, passwords, encryption keys, or IP
@@ -519,7 +519,7 @@ export default function RGPMySQL() {
         {/* TEMPORARY MANUAL CHECK-IN FALLBACK                               */}
         {/* ================================================================ */}
 
-        <section id="fallback"><h2>Manual check-in fallback</h2><div className="card"><h3 className="notepad-heading"><img src={process.env.PUBLIC_URL+"/notepad.svg"} width={24} height={24} alt=""/>Record scans in Notepad</h3>
+        <section id="fallback"><h2>Manual Check-in Fallback</h2><div className="card"><h3 className="notepad-heading"><img src={process.env.PUBLIC_URL+"/notepad.svg"} width={24} height={24} alt=""/>Record Scans in Notepad</h3>
 
           <p>
             If Computer 2 still cannot connect to Rock Gym Pro, you can
@@ -592,7 +592,7 @@ export default function RGPMySQL() {
         {/* FULL SOURCE VIEWER                                           */}
         {/* ============================================================ */}
 
-        <details className="source-details"><summary>View, copy, or download the full source</summary><div
+        <details className="source-details"><summary>View, Copy, or Download the Full Source</summary><div
           className="card"
           style={{
             marginTop: "24px",

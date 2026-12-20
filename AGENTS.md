@@ -1,5 +1,5 @@
 # SCC Operations and Competition Hub
-- Keep navigation task-based: Home, Battle of Brawn (annual editions and event tools), Front desk, Staff guide, and Community.
+- Keep navigation task-based: Home, Battle of Brawn (annual editions and event tools), Front Desk, Staff Guide, and Community.
 - Preserve prior hash routes and published result links. Distinguish live utilities from archived standings; never present sample scores as official results.
 - Write concise action-first SOPs. Keep prerequisites, safety constraints, fallbacks, evidence requirements, and authoritative references intact.
 - Use Oxford commas in lists of three or more items. Avoid em dashes in user-facing copy, except exact quoted titles.
@@ -11,3 +11,5 @@
 - Keep SCC's red-and-black identity welcoming, with restrained hover glows and no decorative accent bars.
 
 - No slogans, taglines, promotional language, motivational copy, or filler. Headings and descriptions must communicate a concrete task or resource. Use a direct, professional SOP tone; keep visual warmth in the design, not in decorative copy.
+
+- Use consistent Title Case for navigation, buttons, and headings (e.g., Front Desk, Open Qualifiers, and Battle of Brawn). Preserve official names, exact sheet names, and user-entered data.
