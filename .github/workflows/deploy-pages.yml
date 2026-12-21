@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Test sponsor ordering
+        run: CI=true npm test -- --watchAll=false --runInBand
+
       - name: Build React app
         run: npm run build
 

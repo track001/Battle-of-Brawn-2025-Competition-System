@@ -137,3 +137,25 @@ html[data-theme="light"] .score-field input:not([type=checkbox]),html[data-theme
 .staff-event-tools .score-fields>*{min-width:0}
 .staff-event-tools button,.staff-event-tools select,.staff-event-tools input{max-width:100%}
 @media(max-width:700px){.staff-event-grid{grid-template-columns:minmax(0,1fr)}.role-page .link-row{flex-wrap:wrap}.staff-event-tools .score-fields{grid-template-columns:minmax(0,1fr)}}
+
+/* The selected logo order is also the order used by the printed footer. */
+.sponsor-order-panel{border-top:1px solid var(--line);margin-top:.85rem;padding-top:.75rem}
+.sponsor-order-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.sponsor-order-heading h4{margin:0}
+.sponsor-order-panel p{margin:.5rem 0}
+.sponsor-order-list{list-style:none;display:grid;gap:.35rem;margin:.55rem 0;padding:0}
+.sponsor-order-row{display:grid;grid-template-columns:16px 1.25rem 58px minmax(0,1fr) auto;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:7px;padding:.4rem;min-width:0;transition:border-color .15s,box-shadow .15s}
+.sponsor-order-row[draggable=true]{cursor:grab}
+.sponsor-order-row.is-dragging{opacity:.55;cursor:grabbing}
+.sponsor-order-row.is-drop-target{border-color:var(--red-2);box-shadow:0 0 9px #b5303855}
+.sponsor-drag-grip{display:grid;place-items:center;color:var(--muted)}
+.sponsor-order-position{font-size:.75rem;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+.sponsor-order-logo{height:43px;overflow:hidden}
+.sponsor-order-logo .sponsor-upload-art{max-height:39px}
+.sponsor-order-logo .sponsor-crop{max-height:39px}
+.sponsor-order-name{font-size:.78rem;overflow-wrap:anywhere}
+.sponsor-order-buttons{display:flex;gap:.25rem;flex-wrap:wrap;justify-content:flex-end}
+.sponsor-order-buttons .btn{min-width:40px;min-height:32px}
+.sponsor-order-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){.sponsor-order-row{grid-template-columns:14px 1rem 52px minmax(0,1fr);gap:.35rem}.sponsor-order-buttons{grid-column:3/-1;justify-content:flex-start}.sponsor-order-buttons .btn{min-height:40px;min-width:56px}}
+@media(prefers-reduced-motion:reduce){.sponsor-order-row{transition:none}}
