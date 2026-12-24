@@ -90,7 +90,7 @@ const community: Resource = { title: "Community Events & Classes", description: 
 const allResources = [scoringDesk, ...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, share, community];
 const nav = [
   { label: "Home", route: "home", href: "#home" },
-  { label: "Battle of Brawn", route: "competition", href: "#brawn2026/overview" },
+  { label: "Battle of Brawn", route: "competition", href: "#competition/tools" },
   { label: "Front Desk", route: "desk", href: "#desk/overview" },
   { label: "Staff Guide", route: "staff", href: "#staff/overview" },
   { label: "Community", route: "community", href: "#community/overview" },
@@ -105,9 +105,9 @@ function groupFor(route: string) {
   return "home";
 }
 
-function ResourceGrid({ items }: { items: Resource[] }) {
-  return <div className="resource-grid">{items.map(item => <a className="resource-card" key={item.href} href={item.href} {...(item.href.startsWith("https://") ? {target:"_blank",rel:"noopener noreferrer"} : {})}>
-    <h3>{item.icon&&<GoogleIcon kind={item.icon}/>}<span className="resource-title">{item.title}</span></h3>{item.workInProgress&&<span className="wip-label">Work in progress</span>}<p>{item.description}</p><span className="resource-action">{item.action || "Open resource"}</span>
+function ResourceGrid({ items, newTab=false }: { items: Resource[]; newTab?:boolean }) {
+  return <div className="resource-grid">{items.map(item => <a className="resource-card" key={item.href} href={item.href} {...(newTab||item.href.startsWith("https://") ? {target:"_blank",rel:"noopener noreferrer"} : {})}>
+    <h3>{item.icon&&<GoogleIcon kind={item.icon}/>}<span className="resource-title">{item.title}</span></h3>{item.workInProgress&&<span className="wip-label">Work in progress</span>}<p>{item.description}</p><span className="resource-action">{item.action || "Open resource"}{newTab?" (new tab)":""}</span>
   </a>)}</div>;
 }
 
@@ -117,16 +117,17 @@ function Directory({ title, description, children }: { title: string; descriptio
 
 function Home() {
   const [query, setQuery] = useState("");
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = allResources.filter(item => terms.every(term => (item.title + " " + item.description + " " + (item.keywords || "")).toLowerCase().includes(term)));
+  const terms = query.trim().toLowerCase().replace(/check[ -]?in/g,"check in").replace(/t-?shirts?/g,"shirt").split(/\s+/).filter(Boolean);
+  const matches = allResources.filter(item => terms.every(term => (item.title + " " + item.description + " " + (item.keywords || "")).toLowerCase().replace(/check[ -]?in/g,"check in").includes(term)));
   return <Directory title="SCC Operations Hub" description="Staff procedures, competition tools, and community events.">
-    <OperatingHours/><div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC Website</a><a className="btn" href="#community/overview">Community Events</a></div>
+    <nav className="shift-shortcuts" aria-label="Staff shortcuts"><a className="btn primary" href="#scoring-desk/overview">Scoring Desk</a><a className="btn" href="#check-in/overview">Check-In</a><a className="btn" href="#desk/share">Waiver Link</a><a className="btn" href="#drawer/overview">Drawer Count</a></nav>
     <form className="hub-search" onSubmit={e => { e.preventDefault(); if (matches.length === 1 && terms.length) { const href = matches[0].href; if (href.startsWith("https://")) window.open(href, "_blank", "noopener,noreferrer"); else window.location.hash = href; } }}>
       <label htmlFor="resource-search">Find a resource</label>
       <div><input id="resource-search" type="search" placeholder="Search drawer, RGP, results, timer…" value={query} onChange={e => setQuery(e.target.value)} />
       {query && <button type="button" className="btn" onClick={() => setQuery("")}>Clear</button>}</div>
     </form>
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
+    <OperatingHours/><div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC Website</a><a className="btn" href="#community/overview">Community Events</a></div>
       <BillingReminder/><HomeOperations/><DesktopWidgetReference/>
       <section><h2>During Your Shift</h2><ResourceGrid items={[share,...desk]} /></section>
       <section><h2>Staff Essentials</h2><ResourceGrid items={[...sccLinks.slice(0,3),fridayScheduler]} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
@@ -140,13 +141,14 @@ function Home() {
 function CompetitionTools() {
   return <Directory title="Competition Tools">
     <ScoringDeskFeature/>
-    <section><h2>Competition Preparation</h2><ResourceGrid items={planningTools}/><p className="small resource-note">Competition plans are experimental and stored in your browser. Export JSON or CSV to share or back up. For the next wall reset, use the Home page.</p></section>
-    <div className="guide-note"><strong>Before the event</strong><p>Rehearse score entry, timing cues, and display positioning. Verify the scoring rules with the competition lead, and open each live tool in its own browser tab so switching pages does not interrupt the session.</p></div>
-    <ResourceGrid items={tools} />
-    <div className="link-row">{tools.map(tool => <a key={tool.href} href={tool.href} target="_blank" rel="noopener noreferrer" className="btn">{tool.title} (new tab)</a>)}</div>
+    <section><h2>Check-In and Event Setup</h2><ResourceGrid items={planningTools}/>
+    <p className="small resource-note">Only Competition Builder is experimental. Its plans stay in this browser. Export a backup before switching devices.</p></section>
+    <section><h2>Standalone Event Tools</h2><p className="small">For one shared clock and standings, use Scoring Desk. The separate finals tools run independently. Only open the public scoreboard after starting a public broadcast.</p>
+    <ResourceGrid items={tools} newTab /></section>
+    <section><h2>Past Results and Archives</h2><ResourceGrid items={records}/></section>
     <section><h2>Competition-Day Workflow</h2><ol className="workflow">
-      <li><strong>Prepare</strong><span>Confirm categories, finalist names, qualifier ranks, display, audio, and the eligible raffle pool.</span></li>
-      <li><strong>Score and time</strong><span>Run the finals projector and timer in separate tabs. Validate the entered scores against the judges' records before announcing results.</span></li>
+      <li><strong>Prepare</strong><span>Confirm rules, categories, names, qualifier ranks, and raffle eligibility. Rehearse scoring, timing cues, audio, and the display before opening doors.</span></li>
+      <li><strong>Score and time</strong><span>Use one official clock. Keep the scoring tab open and show only the audience window on the TV. Validate the entered scores against the judges' records before announcing results.</span></li>
       <li><strong>Publish and archive</strong><span>Review discrepancies, preserve final standings and source records, and export the raffle winners.</span></li>
     </ol></section>
   </Directory>;
@@ -176,6 +178,8 @@ export default function App() {
   const { route, section } = location;
   useUsage(route,section);
   const group = groupFor(route);
+  const [expanded,setExpanded]=useState(false);
+  useEffect(()=>setExpanded(false),[route,section]);
   useEffect(() => {
     // SOP pages own their section scrolling. Directories and result views start at the top.
     if(route==="desk"&&section==="share"){requestAnimationFrame(()=>document.getElementById("share-resources")?.scrollIntoView({block:"start"}));}else if (!["drawer", "mysql", "onboarding"].includes(route)) window.scrollTo(0, 0);
@@ -225,7 +229,12 @@ export default function App() {
       <nav className="main-nav" aria-label="Main navigation">{nav.map(item => <a key={item.route} href={item.href} aria-current={group===item.route ? "page" : undefined}>{item.label}</a>)}</nav>
       <div className="theme-control" role="group" aria-label="Color theme"><button type="button" aria-pressed={theme==="dark"} onClick={()=>setTheme("dark")}>Dark</button><button type="button" aria-pressed={theme==="light"} onClick={()=>setTheme("light")}>Light</button></div>
     </div>
-    {(group === "competition" || group === "desk") && <nav className="sub-nav" aria-label={group === "competition" ? "Competition navigation" : "Front desk navigation"}>{(group === "competition" ? compLinks : deskLinks).map(item => <a key={item.href} href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>)}</nav>}
+    {group==="competition"&&<nav className="sub-nav comp-nav" aria-label="Competition navigation">
+      {compLinks.slice(0,2).map(item=><a key={item.href} href={item.href} aria-current={item.active?"page":undefined}>{item.label}</a>)}
+      <button type="button" className="btn comp-toggle" aria-expanded={expanded} aria-controls="competition-more" onClick={()=>setExpanded(v=>!v)}>{expanded?"Close":"More Tools"} <span aria-hidden="true">{expanded?"−":"+"}</span></button>
+      <div id="competition-more" className={expanded?"expanded":""}>{compLinks.slice(2).map(item=><a key={item.href} href={item.href} onClick={()=>setExpanded(false)} aria-current={item.active?"page":undefined}>{item.label}</a>)}</div>
+    </nav>}
+    {group==="desk"&&<nav className="sub-nav" aria-label="Front desk navigation">{deskLinks.map(item=><a key={item.href} href={item.href} aria-current={item.active?"page":undefined}>{item.label}</a>)}</nav>}
     </header>
     <TestingNotice/>
     {!["finals","timer","raffle"].includes(route) && <HubHelp key={route} route={route}/>}

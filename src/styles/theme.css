@@ -233,3 +233,26 @@ body { background: radial-gradient(ellipse at 75% 0%,#251a1f 0%,transparent 48%)
 :root[data-theme="light"] .directory .desk-feature .btn.primary {background:#a71f2c;color:#fff;border-color:#a71f2c}
 :root .foot .author-about p a { color:inherit; font-weight:700; text-shadow:none; text-decoration:none; }
 :root .foot .author-about p a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:3px; }
+
+.shift-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.shift-shortcuts .btn{min-height:44px;justify-content:center}
+.comp-nav #competition-more{display:contents}
+.comp-nav .comp-toggle{display:none}
+.scoring-desk :is(#desk-timer,#desk-scores,#desk-setup){scroll-margin-top:48px}
+.scoring-desk :is(#desk-timer,#desk-scores,#desk-setup):focus-visible{outline:2px solid var(--red-2);outline-offset:3px}
+@media(max-width:820px){
+ .top .comp-nav{display:grid;grid-template-columns:1.2fr .9fr 1.15fr;gap:5px}
+ .comp-nav #competition-more{display:none}
+ .comp-nav #competition-more.expanded{display:grid;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:4px}
+ .top .comp-nav .comp-toggle,.top .comp-nav a{display:flex;justify-content:center;align-items:center;min-height:44px;font-size:12px;padding:5px 2px;white-space:normal;text-align:center}
+ .comp-nav .comp-toggle span{margin-left:3px}
+ .top .main-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .top .main-nav a{grid-column:span 2;min-height:44px;padding:3px;text-align:center}
+ .top .main-nav a:nth-last-child(-n+2){grid-column:span 3}
+ .shift-shortcuts{display:grid;grid-template-columns:1fr 1fr}
+ .shift-shortcuts .btn{font-size:13px;padding:7px 4px;white-space:normal;text-align:center}
+ .hub-search input{font-size:16px}
+ .scoring-desk .score-desk-actions .desk-options{flex-basis:100%;text-align:left}
+ .scoring-desk :is(#desk-timer,#desk-scores,#desk-setup){scroll-margin-top:6px}
+}
+.hub-search input{min-width:0}.shift-shortcuts a:focus-visible,.comp-nav button:focus-visible{outline:2px solid var(--red-2);outline-offset:2px}
