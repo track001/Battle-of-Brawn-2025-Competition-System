@@ -136,3 +136,11 @@
 .checkin .checkin-editor .checkin-toolbar{flex-wrap:wrap}
 .checkin .quick-desk .checkin-toolbar h2{min-width:0}
 @media(max-width:760px){.checkin .quick-desk .checkin-toolbar .btn{min-height:42px}.checkin .quick-kit>div{padding:.5rem}}
+.quick-size{display:grid;gap:4px;color:var(--muted);font-size:.8rem}
+.quick-size input{width:100%;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:7px;font:700 18px/1.25 system-ui;color:var(--ink);background:var(--bg)}
+.quick-kit .checkin-checkbox{font-size:.88rem;cursor:pointer;min-height:42px;display:flex;align-items:center;gap:7px}
+.quick-kit input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:var(--red)}
+.quick-kit>div{align-content:space-between}
+.quick-desk:focus-visible,.checkin-person:focus-visible,.quick-kit input:focus-visible{outline:2px solid var(--red-2);outline-offset:3px}
+.quick-desk:focus-visible{outline-offset:6px}
+.checkin-setup[hidden]{display:none!important}

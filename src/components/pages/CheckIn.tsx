@@ -1,11 +1,11 @@
 import {signedIn} from "../../lib/usage";
 import React,{useEffect,useRef,useState} from "react";
 import {checkinRequest,disableAutoSelect,sheetAccess,sheetRows,sheetTabs,signInButton,sheetDownloadUrl,SheetTab} from "../../lib/checkinApi";
-import {Entry,Row,EventConfig,Round,rounds,emptyEntry,parseRoster,parseDelimited,shirtStatus,wristbandPolicy,googleSheetId,eligibleToCheckIn} from "../../lib/checkinLogic";
+import {Entry,Row,EventConfig,Round,rounds,emptyEntry,parseRoster,parseDelimited,shirtStatus,wristbandPolicy,googleSheetId,eligibleToCheckIn,needsAge} from "../../lib/checkinLogic";
 import "../../styles/checkin.css";
 type Role="admin"|"staff"|"pending"|"none"|"revoked";
 type Access={google_sub:string;email:string;status:string;requested_at:string};
-const err=(e:unknown)=>e instanceof Error?e.message:"Request failed. Try again.";
+const err=(e:unknown)=>e instanceof TypeError||e instanceof DOMException?"Connection interrupted. Save status unknown. Refresh the roster before retrying or issuing items again.":e instanceof Error?e.message:"Request failed. Try again.";
 const waiverURL="https://app.rockgympro.com/waiver/esign/sportclimbingcenterco/fc31702e-7c9a-481c-9c61-2a46b825a6b2";
 const money=(n:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
 function Header(){return <header className="directory-header"><h1>Competitor Check-In</h1><p>Find a name, confirm the wave, and hand out the listed items.</p></header>}
@@ -23,9 +23,26 @@ function Board({token,admin}:{token:string;admin:boolean}){
  const [config,setConfig]=useState<Omit<EventConfig,"id">>(defaultConfig),[creating,setCreating]=useState(false),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
  const [view,setView]=useState<"roster"|"setup"|"access">("roster"),[filtersOpen,setFiltersOpen]=useState(false);
  const searchRef=useRef<HTMLInputElement>(null);
+ const [lastSync,setLastSync]=useState("");
+ const [offline,setOffline]=useState(!navigator.onLine);
+ useEffect(()=>{
+  const network=()=>setOffline(!navigator.onLine);
+  window.addEventListener("online",network);window.addEventListener("offline",network);
+  return ()=>{window.removeEventListener("online",network);window.removeEventListener("offline",network)};
+ },[]);
+ useEffect(()=>{
+  if(view!=="roster"||!loaded||selected||showAdd)return;
+  searchRef.current?.focus({preventScroll:true});
+  const key=(e:KeyboardEvent)=>{
+   if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLTextAreaElement)&&!document.querySelector("dialog[open]")){
+    e.preventDefault();searchRef.current?.focus();searchRef.current?.select();
+   }
+  };
+  document.addEventListener("keydown",key);return ()=>document.removeEventListener("keydown",key);
+ },[loaded,view,selected,showAdd]);
  const request=<T,>(p:Record<string,unknown>)=>checkinRequest<T>(token,p);
  async function run(f:()=>Promise<void>){setBusy(true);setNotice("");try{await f();return true}catch(e){setNotice(err(e));return false}finally{setBusy(false)}}
- async function open(id:string){const x=await request<{event:EventConfig;rows:Row[]}>({action:"roster",event:id});setEvent(x.event);setConfig({...x.event,shirt_cutoff:x.event.shirt_cutoff||""});setRows(x.rows);setSelected(null);setShowAdd(false);setRound("All");setWave("All");setArrival("All");setFilter("");setCreating(false)}
+ async function open(id:string){const x=await request<{event:EventConfig;rows:Row[]}>({action:"roster",event:id});setLastSync("");setEvent(x.event);setConfig({...x.event,shirt_cutoff:x.event.shirt_cutoff||""});setRows(x.rows);setSelected(null);setShowAdd(false);setRound("All");setWave("All");setArrival("All");setFilter("");setCreating(false)}
  async function list(){const x=await request<{events:EventConfig[]}>({action:"events"});setEvents(x.events);return x.events}
  async function access(){const x=await request<{requests:Access[]}>({action:"access-list"});setRequests(x.requests)}
  useEffect(()=>{void run(async()=>{const evs=await list();if(evs.length)await open(evs[0].id);else if(admin){setCreating(true);setView("setup")}if(admin)await access();setLoaded(true)})
@@ -52,9 +69,9 @@ function Board({token,admin}:{token:string;admin:boolean}){
  {!loaded&&!busy&&<button className="btn" onClick={()=>void run(async()=>{const evs=await list();if(evs.length)await open(evs[0].id);if(admin)await access();setLoaded(true)})}>Retry Loading</button>}
  {event?.title.toLowerCase().includes("(test)")&&<p className="checkin-test">Test event · Practice only. Do not use as official check-in.</p>}
  {view==="access"&&admin&&<section className="score-panel"><div className="checkin-toolbar"><h2>Staff Access</h2><button className="btn" disabled={busy} onClick={()=>void run(access)}>Refresh</button></div><p className="small">Approve or revoke SCC check-in access.</p>{requests.length?requests.map(r=><div className="checkin-access" key={r.google_sub}><div><strong>{r.email}</strong><span className="small">{r.status}</span></div><button className="btn" disabled={busy} onClick={()=>void run(async()=>{const x=await request<{requests:Access[]}>({action:"access-set",subject:r.google_sub,status:r.status==="approved"?"revoked":"approved"});setRequests(x.requests)})}>{r.status==="approved"?"Revoke":"Approve"}</button></div>):<p className="small">No staff listed.</p>}</section>}
- {view==="setup"&&admin&&<div className="checkin-setup">
+ {admin&&<div hidden={view!=="setup"} className="checkin-setup">
  {creating||!event?<section className="score-panel"><h2>New Competition</h2><form className="checkin-form" onSubmit={e=>{e.preventDefault();void saveEvent()}}><EventFields config={config} setConfig={setConfig}/><div className="checkin-actions"><button className="btn primary" disabled={busy} type="submit">Create Competition</button>{event&&<button className="btn" type="button" onClick={()=>{setCreating(false);setConfig({...event,shirt_cutoff:event.shirt_cutoff||""})}}>Cancel</button>}</div></form></section>:<>
- <ImportPanel key={event.id} busy={busy} event={event} rows={rows} token={token} onImport={async entries=>{const ok=await run(async()=>{const x=await request<{added:number;skipped:number}>({action:"import",event:event.id,rows:entries});await refreshRows();setNotice("Imported "+x.added+" competitors; "+x.skipped+" existing entries preserved.")});if(ok)setView("roster");return ok}}/>
+ <ImportPanel key={event.id} busy={busy} event={event} rows={rows} token={token} onImport={async entries=>{const ok=await run(async()=>{const x=await request<{added:number;changed:number;skipped:number}>({action:"import",event:event.id,rows:entries});await refreshRows();setLastSync(new Date().toLocaleTimeString());setNotice(x.added+" added, "+x.changed+" updated, and "+x.skipped+" skipped."+(x.skipped?" Review changed rows before retrying.":""))});if(ok)setView("roster");return ok}}/>
  <details className="score-panel checkin-details"><summary>Competition Settings</summary><form className="checkin-form" onSubmit={e=>{e.preventDefault();void saveEvent()}}><EventFields config={config} setConfig={setConfig}/><button type="submit" className="btn primary" disabled={busy}>Save Settings</button></form></details>
  <WaiverBatch rows={rows} busy={busy} onVerify={async list=>{await run(async()=>{const x=await request<{added:number;skipped:number}>({action:"waiver-batch",event:event.id,rows:list.map(r=>({id:r.id,revision:r.revision}))});await refreshRows();setNotice("Verified "+x.added+" waivers; "+x.skipped+" unchanged or changed elsewhere.")})}}/>
  </>}</div>}
@@ -62,16 +79,27 @@ function Board({token,admin}:{token:string;admin:boolean}){
  <section className="score-panel checkin-controls">
  <div className="checkin-progress"><div><strong>{arrived}<small> / {rows.length}</small></strong><span>Checked In</span></div><div><strong>{rows.length-arrived}</strong><span>Remaining</span></div><div><strong>{rows.filter(r=>r.waiver!=="Verified").length}</strong><span>Waiver Review</span></div></div>
  <progress aria-label="Check-in progress" value={arrived} max={Math.max(rows.length,1)}/>
- <div className="checkin-searchline"><label className="score-field">Find Competitor<input ref={searchRef} type="search" autoComplete="off" value={filter} onChange={e=>{setFilter(e.target.value);setSelected(null);setNotice("")}} onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing&&filter.trim()&&matches.length===1&&!busy){e.preventDefault();pick(matches[0])}}} placeholder="Search name, category, or wave"/></label><button className="btn" type="button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>Filters{round!=="All"||wave!=="All"||arrival!=="All"?" •":""}</button></div>
+ {offline&&<p className="checkin-notice" role="alert">Offline. The loaded roster is available for lookup. Wait to save until connected. Check the roster before repeating a handout.</p>}
+ <div className="checkin-searchline"><label className="score-field">Find Competitor<input ref={searchRef} type="search" autoComplete="off" value={filter} onChange={e=>{setFilter(e.target.value);setSelected(null);setNotice("")}} onKeyDown={e=>{if(e.key==="ArrowDown"&&matches.length){e.preventDefault();document.querySelector<HTMLButtonElement>(".checkin-person")?.focus()}if(e.key==="Enter"&&!e.repeat&&!e.nativeEvent.isComposing&&filter.trim()&&matches.length===1&&!busy){e.preventDefault();pick(matches[0])}}} placeholder="Search name, category, or wave"/></label><button className="btn" type="button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>Filters{round!=="All"||wave!=="All"||arrival!=="All"?" •":""}</button></div>
  {filtersOpen&&<div className="checkin-filters"><label className="score-field">Round<select value={round} onChange={e=>{setRound(e.target.value);setWave("All")}}>{["All",...rounds].map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Session / Wave<select value={wave} onChange={e=>setWave(e.target.value)}>{["All",...waveOptions].map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Status<select value={arrival} onChange={e=>setArrival(e.target.value)}>{["All","Not Checked In","Checked In","Waiver Review"].map(v=><option key={v}>{v}</option>)}</select></label><button type="button" className="btn" onClick={()=>{setRound("All");setWave("All");setArrival("All");setFilter("")}}>Clear Filters</button></div>}
  {notice&&!selected&&<p role="status" className="checkin-notice">{notice}</p>}
- {!selected&&!showAdd&&<p className="quick-hint">{filter.trim()&&matches.length===1?"Press Enter to open the only match. ":""}Payment or sign-up unclear? Check the order confirmation with the event lead before admitting. Don’t charge twice or add a duplicate.</p>}
- <div className="checkin-roster-actions"><span className="small">{matches.length} competitors</span><button className="btn" disabled={busy} onClick={()=>void run(refreshRows)}>Refresh</button><button className="btn" disabled={busy} onClick={()=>{setSelected(null);setShowAdd(true);requestAnimationFrame(()=>document.querySelector(".checkin-editor")?.scrollIntoView({block:"start"}))}}>Add Competitor</button></div>
+ {!selected&&!showAdd&&<p className="quick-hint">Press / to search. Use Up and Down to choose a name, then Enter to open it. {filter.trim()&&matches.length===1?"Enter opens this match.":""}</p>}
+ {!selected&&!showAdd&&<p className="quick-hint">Payment or sign-up unclear? Check the order confirmation with the event lead before admitting. Don’t charge twice or add a duplicate.</p>}
+ {lastSync&&<small>Last import this session · {lastSync}</small>}
+ <div className="checkin-roster-actions"><span className="small">{matches.length} competitors</span><button className="btn" disabled={busy} onClick={()=>void run(refreshRows)}>Refresh Roster</button>{admin&&<button className="btn" disabled={busy||!!selected||showAdd} onClick={()=>{chooseView("setup");requestAnimationFrame(()=>document.querySelector(".checkin-import")?.scrollIntoView({block:"start"}))}}>Sync Sheet</button>}<button className="btn" disabled={busy} onClick={()=>{setSelected(null);setShowAdd(true);requestAnimationFrame(()=>document.querySelector(".checkin-editor")?.scrollIntoView({block:"start"}))}}>Add Competitor</button></div>
  </section>
- <div className={"checkin-workspace"+(selected||showAdd?" editing":"")}><section className="score-panel checkin-results" aria-label="Competitors">
+ <div className={"checkin-workspace"+(selected||showAdd?" editing":"")}><section className="score-panel checkin-results" aria-label="Competitors" onKeyDown={e=>{
+ if(e.target instanceof HTMLButtonElement){
+  if(e.key==="Escape"){e.preventDefault();searchRef.current?.focus()}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+   e.preventDefault();const next=e.key==="ArrowDown"?e.target.nextElementSibling:e.target.previousElementSibling;
+   if(next instanceof HTMLButtonElement)next.focus();else if(e.key==="ArrowUp")searchRef.current?.focus()
+  }
+ }
+ }}>
  {matches.length?matches.map(r=><button className={"checkin-person"+(selected?.id===r.id?" selected":"")} key={r.id} disabled={busy} onClick={()=>pick(r)}><div><strong>{r.name}</strong><span>{[r.round,r.division,r.gender,r.session].filter(Boolean).join(" · ")}</span></div><div><span className={"checkin-tag "+(r.checked_in_at?"ok":r.waiver==="Verified"?"":"warn")}>{r.checked_in_at?"Checked In":r.waiver==="Verified"?"Waiver OK":"Waiver Review"}</span></div></button>):<div className="checkin-empty"><p>{rows.length?"No matching competitors.":"No competitors yet."}</p>{!rows.length&&admin&&<button className="btn primary" onClick={()=>chooseView("setup")}>Import Registration Sheet</button>}</div>}
  </section>
- {(selected||showAdd)&&<section className="score-panel checkin-editor" aria-label="Competitor details">{selected&&notice&&<p role="status" className="checkin-notice">{notice}</p>}{showAdd?<ManualAdd busy={busy} onSave={add} onClose={closePerson}/>:selected?<Person key={selected.id+":"+selected.revision} row={selected} event={event} busy={busy} onSave={saveRow} onClose={closePerson}/>:null}</section>}</div>
+ {(selected||showAdd)&&<section className="score-panel checkin-editor" aria-label="Competitor details">{selected&&notice&&<p role="status" className="checkin-notice">{notice}</p>}{showAdd?<ManualAdd busy={busy} onSave={add} onClose={closePerson}/>:selected?<Person key={selected.id+":"+selected.revision} row={selected} event={event} offline={offline} busy={busy} onSave={saveRow} onClose={closePerson}/>:null}</section>}</div>
  <p className="small checkin-policyline">Finals spectator fee: {money(event.spectator_fee)}. Brawn competitors receive a free finals wristband. <a href={waiverURL} target="_blank" rel="noreferrer">Waiver</a> (valid 2 years).</p>
  </>}
  {view==="roster"&&loaded&&!event&&<section className="score-panel checkin-empty"><p>No competition selected.</p>{admin&&<button className="btn primary" onClick={newEvent}>Create Competition</button>}</section>}
@@ -87,75 +115,118 @@ function ManualAdd({busy,onSave,onClose}:{busy:boolean;onSave:(r:Entry)=>Promise
  const [entry,setEntry]=useState<Entry>(emptyEntry());
  return <form className="checkin-form" onSubmit={e=>{e.preventDefault();void onSave(entry)}}><h2>New Competitor</h2><p className="small">Use this for walk-ins, ASCL-only registrations, or missing entries. Do not enter contact information.</p><EntryFields entry={entry} onChange={p=>setEntry(v=>({...v,...p}))}/><div className="link-row"><button className="btn primary" type="submit" disabled={busy||!entry.name.trim()}>Add Competitor</button><button className="btn" type="button" onClick={onClose}>Cancel</button></div></form>
 }
-function Person({row,event,busy,onSave,onClose}:{row:Row;event:EventConfig;busy:boolean;onSave:(r:Row,checked:boolean)=>Promise<void>;onClose:()=>void}){
+function Person({row,event,busy,onSave,onClose,offline}:{offline:boolean;row:Row;event:EventConfig;busy:boolean;onSave:(r:Row,checked:boolean)=>Promise<void>;onClose:()=>void}){
  const [draft,setDraft]=useState<Row>({...row,registered_on:row.registered_on||""});const status=shirtStatus(draft,event);const checked=!!row.checked_in_at;
  const [edit,setEdit]=useState(false);const [undo,setUndo]=useState(false);
  const update=(p:Partial<Row>)=>setDraft(v=>({...v,...p}));
  const can=eligibleToCheckIn(draft);
- const shirt=status==="Eligible"&&!!draft.shirt_size?.trim()&&!draft.shirt_received;
- const band=!draft.wristband&&(draft.round!=="ASCL Only"||event.ascl_finals==="free");
- const custom=draft.shirt_received!==row.shirt_received||draft.wristband!==row.wristband;
- const items=custom?"Selected Items":shirt&&band?"Shirt & Band":shirt?"Shirt":band?"Band":"";
+ const [giveShirt,setGiveShirt]=useState<boolean|null>(null);
+ const [giveBand,setGiveBand]=useState<boolean|null>(null);
+ const panel=useRef<HTMLFormElement>(null);
+ useEffect(()=>{panel.current?.focus({preventScroll:true})},[]);
+ const validSize=!!draft.shirt_size?.trim()&&!/^(n\/?a|none|no|unknown|-+)$/i.test(draft.shirt_size.trim());
+ const shirtAllowed=status==="Eligible"&&validSize;
+ const freeBand=draft.round!=="ASCL Only"||event.ascl_finals==="free";
+ const shirt=giveShirt??(row.shirt_received||(!checked&&shirtAllowed));
+ const band=giveBand??(row.wristband||(!checked&&freeBand));
+ const issueShirt=shirt&&(shirtAllowed||row.shirt_received);
+ const issueBand=band;
+ const pending=busy||offline;
  const problems=[
   draft.waiver!=="Verified"?"Verify "+(draft.age_group==="Under 18"?"the guardian waiver":"the waiver")+" in RGP":false,
-  draft.age_group==="Unknown"?"confirm age group":false,
+  needsAge(draft)&&draft.age_group==="Unknown"?"confirm age group":false,
   draft.age_group==="Under 18"&&draft.round!=="ASCL Only"&&draft.ascl==="Unknown"?"confirm ASCL participation":false,
   draft.round==="Citizens"&&!draft.session.trim()?"enter the wave":false
  ].filter(Boolean);
- const submit=(handoff:boolean)=>{
-  if(busy||checked||!can)return;
-  void onSave(handoff&&!custom?{...draft,shirt_received:draft.shirt_received||shirt,wristband:draft.wristband||band}:draft,true);
+ const submit=()=>{
+  if(pending||checked||!can||!navigator.onLine)return;
+  void onSave({...draft,shirt_received:issueShirt,wristband:issueBand},true);
  };
- return <form className="checkin-form quick-desk" onSubmit={e=>e.preventDefault()}>
+ return <form tabIndex={-1} ref={panel} className="checkin-form quick-desk" onSubmit={e=>e.preventDefault()} onKeyDown={e=>{
+  if(e.repeat||e.nativeEvent.isComposing||busy)return;
+  if(e.key==="Escape"){e.preventDefault();onClose();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();submit();return}
+  if(e.altKey||e.metaKey||e.ctrlKey||e.target instanceof HTMLSelectElement||e.target instanceof HTMLTextAreaElement||(e.target instanceof HTMLInputElement&&e.target.type!=="checkbox"))return;
+  if(e.key.toLowerCase()==="s"&&!checked&&!row.shirt_received&&shirtAllowed){e.preventDefault();setGiveShirt(!issueShirt)}
+  if(e.key.toLowerCase()==="w"&&!checked&&!row.wristband&&freeBand){e.preventDefault();setGiveBand(!band)}
+ }}>
  <div className="checkin-toolbar"><h2>{row.name}</h2><button className="btn" type="button" onClick={onClose} disabled={busy}>Back to Roster</button></div>
  <p className="small">{[draft.round,draft.division,draft.gender,draft.session].filter(Boolean).join(" · ")}</p>
  <div className="quick-kit">
- <div><span>T-Shirt</span><strong>{draft.shirt_received?(row.shirt_received?"Already issued":"Selected · "+draft.shirt_size):shirt?draft.shirt_size:status==="Not Eligible"?"No shirt":status==="Review"?"Check eligibility":"Confirm size"}</strong>
- {!draft.shirt_received&&status==="Review"&&<small>{draft.shirt_size||"Size unknown"} · Hold for review</small>}</div>
- <div><span>Finals Wristband</span><strong>{draft.wristband?(row.wristband?"Already issued":"Selected"):band?"Free entry":event.ascl_finals==="paid"?money(event.spectator_fee)+" entry":"Ask lead"}</strong>
- {!draft.wristband&&!band&&<small>ASCL only · Hold band</small>}</div></div>
+ <div><label className="quick-size">T-Shirt Size<input aria-label="T-Shirt Size" maxLength={30} value={draft.shirt_size} placeholder="Size?" disabled={busy} onChange={e=>update({shirt_size:e.target.value})}/></label>
+ <label className="checkin-checkbox"><input type="checkbox" checked={issueShirt} disabled={busy||(!shirtAllowed&&!row.shirt_received)||(!checked&&row.shirt_received)} onChange={e=>setGiveShirt(e.target.checked)}/> {row.shirt_received?"Already issued":"Shirt Given"}</label>
+ {!row.shirt_received&&!shirtAllowed&&(status==="Review"?<label className="score-field">Shirt Eligibility<select value={draft.shirt_eligibility} onChange={e=>update({shirt_eligibility:e.target.value as Row["shirt_eligibility"]})}>{["By Date","Eligible","Not Eligible"].map(v=><option key={v}>{v}</option>)}</select></label>:<small>{status==="Not Eligible"?"Not eligible":"Enter a size"}</small>)}</div>
+ <div><span>Finals Wristband</span><strong>{freeBand?"Free entry":event.ascl_finals==="paid"?money(event.spectator_fee)+" entry":"Ask lead"}</strong>
+ <label className="checkin-checkbox"><input type="checkbox" checked={band} disabled={busy||(!checked&&row.wristband)} onChange={e=>setGiveBand(e.target.checked)}/> {row.wristband?"Already issued":"Band Given"}</label>
+ {!freeBand&&!row.wristband&&<small>Confirm admission first</small>}</div></div>
  {checked?<strong className="checkin-tag ok">Already checked in at {new Date(row.checked_in_at!).toLocaleTimeString("en-US",{timeZone:"America/Denver",hour:"numeric",minute:"2-digit"})}</strong>:<>
  {!can?<div className="score-warning">Hold check-in. {problems.join(" • ")}. {draft.waiver!=="Verified"&&<a href={waiverURL} target="_blank" rel="noopener noreferrer">Open Waiver</a>}</div>:
- <p className="small">Waiver verified. {custom?"Only checked items will be saved.":items?"Hand out the listed items first, then record what you gave.":"No automatic handout."}</p>}
- <button className="btn primary quick-submit" type="button" disabled={busy||!can} onClick={()=>submit(true)}>{busy?"Saving…":can&&items?"Check In + Record "+items:"Check In"}</button>
- {can&&items&&!custom&&<button className="btn quick-only" type="button" disabled={busy} onClick={()=>submit(false)}>Check In Without New Items</button>}
+ <p className="small">Waiver verified. Uncheck anything you didn’t give.</p>}
+ <button className="btn primary quick-submit" type="button" disabled={pending||!can} onClick={submit}>{offline?"Offline · Not Saved":busy?"Saving…":"Check In"}</button>
+ <p className="quick-hint"><b>S</b> shirt · <b>W</b> free band · <b>Ctrl / Cmd + Enter</b> check in · <b>Esc</b> back</p>
  <p className="quick-hint">Missing payment or sign-up question? Hold check-in and handouts. Ask the event lead to verify the order.</p>
  </>}
- <details open={!eligibleToCheckIn(row)} className="quick-more"><summary>{can?"Edit Details or Record Individual Items":"Resolve Check-In Requirements"}</summary>
+ <details open={!eligibleToCheckIn(row)} className="quick-more"><summary>{can?"Edit Registration & Waiver":"Resolve Check-In Requirements"}</summary>
  <div className="checkin-checklist"><div><h3>Waiver</h3><label className="score-field">Waiver Status<select value={draft.waiver} onChange={e=>update({waiver:e.target.value as Row["waiver"]})}>{["Unverified","Verified","Missing","Expired"].map(v=><option key={v}>{v}</option>)}</select></label><p className="small">Verify in RGP, including guardian waiver for minors. <a href={waiverURL} target="_blank" rel="noreferrer">Waiver Link</a></p></div>
- <div><h3>Registration</h3><div className="checkin-fields"><label className="score-field">Age Group<select value={draft.age_group} onChange={e=>update({age_group:e.target.value as Row["age_group"]})}>{["Unknown","Under 18","18+"].map(v=><option key={v}>{v}</option>)}</select></label>{draft.round!=="ASCL Only"&&draft.age_group!=="18+"&&<label className="score-field">Also ASCL?<select value={draft.ascl} onChange={e=>update({ascl:e.target.value as Row["ascl"]})}>{["Unknown","No","Yes"].map(v=><option key={v}>{v}</option>)}</select></label>}{draft.round==="Citizens"&&<label className="score-field wide">Wave<input maxLength={80} value={draft.session} onChange={e=>update({session:e.target.value})} placeholder="Wave 1, 2, or 3" list="checkin-wave-choices"/><datalist id="checkin-wave-choices">{["Wave 1","Wave 2","Wave 3"].map(v=><option key={v} value={v}/>)}</datalist></label>}</div><button type="button" className="btn" onClick={()=>setEdit(v=>!v)}>{edit?"Hide Registration Details":"Edit Registration Details"}</button>{edit&&<EntryFields entry={draft} onChange={update}/>}</div>
- <div><h3>Shirt</h3><span className={"checkin-tag "+(status==="Eligible"?"ok":status==="Review"?"warn":"")}>{status}</span><p>{draft.shirt_size||"Size not recorded"} · {draft.registered_on?"Registered "+draft.registered_on:"Registration date not recorded"}</p>{status==="Review"&&<p className="small">Confirm registration cutoff or approve an exception before handing out a shirt.</p>}<label className="checkin-checkbox"><input type="checkbox" disabled={!draft.shirt_received&&!shirt} checked={draft.shirt_received} onChange={e=>update({shirt_received:e.target.checked})}/> Shirt Received</label></div>
- <div><h3>Finals Wristband</h3><p>{wristbandPolicy(draft,event)} Spectators: {money(event.spectator_fee)}.</p><label className="checkin-checkbox"><input type="checkbox" checked={draft.wristband} onChange={e=>update({wristband:e.target.checked})}/> Wristband Issued</label></div></div>
+ <div><h3>Registration</h3><div className="checkin-fields"><label className="score-field">Age Group{!needsAge(draft)?" (optional)":""}<select value={draft.age_group} onChange={e=>update({age_group:e.target.value as Row["age_group"]})}>{["Unknown","Under 18","18+"].map(v=><option key={v}>{v}</option>)}</select></label>{draft.round!=="ASCL Only"&&draft.age_group!=="18+"&&<label className="score-field">Also ASCL?<select value={draft.ascl} onChange={e=>update({ascl:e.target.value as Row["ascl"]})}>{["Unknown","No","Yes"].map(v=><option key={v}>{v}</option>)}</select></label>}{draft.round==="Citizens"&&<label className="score-field wide">Wave<input maxLength={80} value={draft.session} onChange={e=>update({session:e.target.value})} placeholder="Wave 1, 2, or 3" list="checkin-wave-choices"/><datalist id="checkin-wave-choices">{["Wave 1","Wave 2","Wave 3"].map(v=><option key={v} value={v}/>)}</datalist></label>}</div><button type="button" className="btn" onClick={()=>setEdit(v=>!v)}>{edit?"Hide Registration Details":"Edit Registration Details"}</button>{edit&&<EntryFields entry={draft} onChange={update}/>}</div>
+ <div>{status!=="Review"&&<label className="score-field">Shirt Eligibility<select value={draft.shirt_eligibility} onChange={e=>update({shirt_eligibility:e.target.value as Row["shirt_eligibility"]})}>{["By Date","Eligible","Not Eligible"].map(v=><option key={v}>{v}</option>)}</select></label>}<p>{draft.registered_on||"No registration date"} · {status}. Confirm exceptions with the lead.</p><p>{wristbandPolicy(draft,event)}</p></div></div>
  {checked&&<label className="checkin-checkbox"><input type="checkbox" checked={undo} onChange={e=>setUndo(e.target.checked)}/> Undo Check-In</label>}
- <button className="btn" type="button" disabled={busy||(checked&&!undo&&!can)} onClick={()=>void onSave(draft,checked&&!undo)}>{undo?"Confirm Undo":"Save Details"}</button>
+ <button className="btn" type="button" disabled={pending||(checked&&!undo&&!can)} onClick={()=>void onSave({...draft,shirt_received:checked?issueShirt:row.shirt_received,wristband:checked?issueBand:row.wristband},checked&&!undo)}>{undo?"Confirm Undo":"Save Details"}</button>
  </details></form>
 }
 function ImportPanel({event,rows,busy,onImport,token}:{event:EventConfig;rows:Row[];busy:boolean;onImport:(e:Entry[])=>Promise<boolean>;token:string}){
  const [url,setUrl]=useState(""),[paste,setPaste]=useState(""),[fallback,setFallback]=useState<Round>("Citizens"),[tabData,setTabData]=useState<SheetTab[]>([]),[tab,setTab]=useState(""),[notice,setNotice]=useState(""),[working,setWorking]=useState(false),[preview,setPreview]=useState<ReturnType<typeof parseRoster>|null>(null),[method,setMethod]=useState<"link"|"file"|"paste">("link"),[review,setReview]=useState(false);
  const googleToken=useRef("");
- const existing=new Set(rows.map(r=>r.source_key));const candidates=preview?.rows.filter(r=>!existing.has(r.source_key))||[];
+ const existing=new Map(rows.map(r=>[r.source_key,r] as const));
+ const [includeChanges,setIncludeChanges]=useState(true);
+ const names=new Set(rows.map(r=>r.name.toLowerCase().trim()));
+ const entries=preview?.rows||[];
+ const additions=entries.filter(e=>!existing.has(e.source_key)&&!names.has(e.name.toLowerCase().trim()));
+ const conflicts=entries.filter(e=>!existing.has(e.source_key)&&names.has(e.name.toLowerCase().trim()));
+ const changes:(Entry&{sync_revision:number})[]=[];
+ for(const e of entries){
+  const old=existing.get(e.source_key);
+  if(!old||old.checked_in_at||old.shirt_received||old.wristband||old.round!==e.round||old.name.trim().toLowerCase()!==e.name.trim().toLowerCase())continue;
+  const diff=(["session","division","shirt_size","registered_on"] as const).some(k=>!!e[k]&&e[k]!==old[k]);
+  if(diff||(old.age_group==="Unknown"&&e.age_group!=="Unknown")||(old.ascl==="Unknown"&&e.ascl!=="Unknown")||(old.shirt_eligibility==="By Date"&&e.shirt_eligibility!=="By Date"))changes.push({...e,sync_revision:old.revision});
+ }
+ const candidates=includeChanges?[...additions,...changes]:additions;
+ const [readAt,setReadAt]=useState("");
  const [sourceGrid,setSourceGrid]=useState<unknown[][]|null>(null);
  const [source,setSource]=useState("");
- function showGrid(grid:unknown[][],label:string){const result=parseRoster(grid,fallback);setSourceGrid(grid);setPreview(result);setSource(label);setReview(false);setNotice("")}
- async function process(f:()=>Promise<void>){setWorking(true);setNotice("");try{await f()}catch(e){setNotice(err(e))}finally{setWorking(false)}}
+ function showGrid(grid:unknown[][],label:string){const result=parseRoster(grid,fallback);setReadAt(new Date().toLocaleTimeString());setSourceGrid(grid);setPreview(result);setSource(label);setReview(false);setNotice("")}
+ async function process(f:()=>Promise<void>){setWorking(true);setNotice("");setPreview(null);setSourceGrid(null);try{await f()}catch(e){setNotice(err(e))}finally{setWorking(false)}}
  async function readTab(id:string,t:SheetTab,accessToken:string){const grid=await sheetRows(id,t.title,accessToken,t.gridProperties.rowCount,t.gridProperties.columnCount);showGrid(grid,t.title)}
- async function connect(){await process(async()=>{const id=googleSheetId(url);setPreview(null);setSourceGrid(null);setTabData([]);let hint="";try{hint=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).email||""}catch{}googleToken.current=await sheetAccess(hint);const tabs=await sheetTabs(id,googleToken.current);if(!tabs.length)throw new Error("No visible tabs in this spreadsheet.");setTabData(tabs);const gid=new URL(url).searchParams.get("gid")||new URLSearchParams(new URL(url).hash.slice(1)).get("gid");const selected=tabs.find(t=>String(t.sheetId)===gid)||tabs[0];setTab(selected.title);await readTab(id,selected,googleToken.current)})}
+ async function connect(){await process(async()=>{const id=googleSheetId(url);setPreview(null);setSourceGrid(null);setTabData([]);let hint="";try{hint=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).email||""}catch{}googleToken.current=await sheetAccess(hint);const tabs=await sheetTabs(id,googleToken.current);if(!tabs.length)throw new Error("No visible tabs in this spreadsheet.");setTabData(tabs);const gid=new URL(url).searchParams.get("gid")||new URLSearchParams(new URL(url).hash.slice(1)).get("gid");const selected=tabs.find(t=>t.title===tab)||tabs.find(t=>String(t.sheetId)===gid)||tabs[0];setTab(selected.title);await readTab(id,selected,googleToken.current)})}
  async function load(value:string){setTab(value);await process(async()=>{const t=tabData.find(t=>t.title===value);if(!t)throw new Error("Select a sheet tab.");setPreview(null);setSourceGrid(null);await readTab(googleSheetId(url),t,googleToken.current)})}
+ async function resync(){
+  const chosen=tabData.find(t=>t.title===tab);
+  if(!chosen||!googleToken.current){await connect();return}
+  await process(async()=>{
+   const id=googleSheetId(url),tabs=await sheetTabs(id,googleToken.current);
+   const current=tabs.find(t=>t.sheetId===chosen.sheetId);
+   if(!current)throw new Error("The selected tab is unavailable. Reconnect and verify the sheet.");
+   setTabData(tabs);setTab(current.title);await readTab(id,current,googleToken.current);
+  });
+ }
  function changeFallback(value:Round){setFallback(value);if(sourceGrid)try{setPreview(parseRoster(sourceGrid,value));setReview(false);setNotice("")}catch(e){setNotice(err(e))}}
- function pastePreview(){try{showGrid(parseDelimited(paste),"Pasted Cells");setPaste("")}catch(e){setNotice(err(e))}}
+ function pastePreview(){setPreview(null);setSourceGrid(null);try{showGrid(parseDelimited(paste),"Pasted Cells");setPaste("")}catch(e){setNotice(err(e))}}
  async function filePreview(file:File|undefined){if(!file)return;await process(async()=>{if(file.size>5_000_000)throw new Error("Choose a CSV or TSV file under 5 MB.");showGrid(parseDelimited(await file.text()),file.name)})}
  let download="";try{download=sheetDownloadUrl(url)}catch{}
  return <section className="score-panel checkin-import"><div className="checkin-toolbar"><h2>Import Registration Sheet</h2><span className="checkin-tag">{rows.length} On Roster</span></div>
- <p className="small">Load a Google Sheet, review matches, and add new competitors. Existing check-ins stay unchanged.</p>
- <div className="checkin-methods" aria-label="Import methods">{([["link","Google Sheets"],["file","CSV / TSV File"],["paste","Paste Cells"]] as const).map(([value,label])=><button type="button" key={value} className={"btn "+(method===value?"active":"")} aria-pressed={method===value} onClick={()=>{setMethod(value);setNotice("")}}>{label}</button>)}</div>
- {method==="link"&&<div className="checkin-form"><label className="score-field">Google Sheets Link<input type="url" value={url} onChange={e=>{setUrl(e.target.value);setTabData([]);setPreview(null);setSourceGrid(null);googleToken.current=""}} placeholder="Paste the registration sheet link"/></label><button className="btn primary" disabled={busy||working||!url.trim()} onClick={()=>void connect()}>{working?"Reading Sheet…":"Load Sheet"}</button>{tabData.length>1&&<label className="score-field">Sheet Tab<select disabled={working} value={tab} onChange={e=>void load(e.target.value)}>{tabData.map(t=><option key={t.sheetId}>{t.title}</option>)}</select></label>}</div>}
+ <p className="small">Read the latest registration tab, review the changes, and apply them to the Hub. Checked-in competitors, handouts, and waivers are preserved. Other desks should select Refresh Roster. If Sheets is unavailable, use a recent CSV or paste cells.</p>
+ <div className="checkin-methods" aria-label="Import methods">{([["link","Google Sheets"],["file","CSV / TSV File"],["paste","Paste Cells"]] as const).map(([value,label])=><button type="button" key={value} className={"btn "+(method===value?"active":"")} aria-pressed={method===value} onClick={()=>{setMethod(value);setNotice("");setPreview(null);setSourceGrid(null)}}>{label}</button>)}</div>
+ {method==="link"&&<div className="checkin-form"><label className="score-field">Google Sheets Link<input type="url" disabled={working||busy} value={url} onChange={e=>{setUrl(e.target.value);setTab("");setTabData([]);setPreview(null);setSourceGrid(null);googleToken.current=""}} placeholder="Paste the registration sheet link"/></label><button className="btn primary" disabled={busy||working||!url.trim()} onClick={()=>void connect()}>{working?"Reading Sheet…":tabData.length?"Reconnect Google":"Load Sheet"}</button>{tabData.length>0&&<button type="button" className="btn primary" disabled={working||busy} onClick={()=>void resync()}>Resync {tab}</button>}{tabData.length>1&&<label className="score-field">Sheet Tab<select disabled={working} value={tab} onChange={e=>void load(e.target.value)}>{tabData.map(t=><option key={t.sheetId}>{t.title}</option>)}</select></label>}</div>}
  {method==="file"&&<div className="checkin-form"><p className="small">In Google Sheets, use File, Download, then Comma-separated values (.csv). Then select that file here.</p>{download&&<a className="btn" href={download} target="_blank" rel="noreferrer">Download From Google Sheets</a>}<label className="score-field">Choose CSV or TSV<input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" disabled={working||busy} onChange={e=>void filePreview(e.target.files?.[0])}/></label></div>}
  {method==="paste"&&<div className="checkin-form"><label className="score-field">Registration Cells<textarea rows={4} value={paste} onChange={e=>setPaste(e.target.value)} placeholder="Paste the header and competitor rows"/></label><button className="btn primary" disabled={busy||working||!paste.trim()} onClick={pastePreview}>Preview Cells</button></div>}
  {notice&&<div className="checkin-notice" role="alert"><p>{notice}</p>{notice.includes("API is disabled")&&<p><a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com?project=65090405632" target="_blank" rel="noreferrer">Enable Sheets API in Google Cloud</a></p>}{method==="link"&&<div className="checkin-actions">{download&&<a className="btn" href={download} target="_blank" rel="noreferrer">Download CSV</a>}<button className="btn" onClick={()=>setMethod("file")}>Upload CSV Instead</button><button className="btn" onClick={()=>setMethod("paste")}>Paste Cells</button></div>}</div>}
  <details className="checkin-advanced"><summary>Import Options</summary><label className="score-field">Default Round (If Missing)<select value={fallback} onChange={e=>changeFallback(e.target.value as Round)}>{rounds.map(v=><option key={v}>{v}</option>)}</select></label></details>
- {preview&&<div className="checkin-preview"><h3>Preview · {source}</h3><div className="checkin-progress"><div><strong>{candidates.length}</strong><span>New</span></div><div><strong>{preview.rows.length-candidates.length}</strong><span>Existing</span></div><div><strong>{preview.duplicates}</strong><span>Duplicates</span></div></div><p className="small">{preview.layout} · {preview.rows.filter(r=>r.round==="Open").length} Open · {preview.rows.filter(r=>r.round==="Citizens").length} Citizens · {preview.rows.filter(r=>r.round==="ASCL Only").length} ASCL Only.</p>
+ {preview&&<div className="checkin-preview"><h3>Preview · {source} · {readAt}</h3><div className="checkin-progress"><div><strong>{additions.length}</strong><span>New</span></div><div><strong>{changes.length}</strong><span>Updates</span></div><div><strong>{preview.duplicates}</strong><span>Duplicates</span></div></div><p className="small">{preview.layout} · {preview.rows.filter(r=>r.round==="Open").length} Open · {preview.rows.filter(r=>r.round==="Citizens").length} Citizens · {preview.rows.filter(r=>r.round==="ASCL Only").length} ASCL Only.</p>
+ {conflicts.length>0&&<p className="score-warning">Review manually. Same name with different registration details, skipped for safety: {conflicts.map(r=>r.name).join(", ")}.</p>}
+ {changes.length>0&&<><label className="checkin-checkbox"><input type="checkbox" checked={includeChanges} onChange={e=>setIncludeChanges(e.target.checked)}/> Update matching registrations without handouts or check-ins</label>
+ <details><summary>Review {changes.length} Updates</summary>{changes.map(r=><p key={r.source_key}>{r.name} · {[r.division,r.session,r.shirt_size,r.registered_on,r.age_group,r.ascl].filter(Boolean).join(" · ")}</p>)}</details></>}
  <button className="btn" type="button" onClick={()=>setReview(v=>!v)}>{review?"Hide Preview":"Review Competitors"}</button>{review&&<div className="checkin-preview-list">{preview.rows.map(r=><div key={r.source_key}><strong>{r.name}</strong><span>{[r.round,r.division,r.gender,r.session,r.shirt_size].filter(Boolean).join(" · ")}</span></div>)}</div>}
- <p className="small">Only names and check-in fields are stored. Waivers, cutoff eligibility, and ASCL add-ons require verification.</p><button className="btn primary" disabled={busy||working||!candidates.length} onClick={()=>{if(window.confirm("Import "+candidates.length+" new competitors into "+event.title+"?"))void onImport(candidates)}}>Import {candidates.length} Competitors</button></div>}
+ <p className="small">{preview.duplicates?"Resolve duplicate names in the same round and gender before applying.":"Blank cells do not erase roster values. Verify waivers separately in RGP."}</p><button className="btn primary" disabled={busy||working||!candidates.length||!!preview.duplicates} onClick={()=>{if(window.confirm("Apply "+additions.length+" additions and "+(includeChanges?changes.length:0)+" updates to "+event.title+"?"))void onImport(candidates).then(ok=>{if(ok){setPreview(null);setSourceGrid(null)}})}}>Apply {candidates.length} Changes</button></div>}
  </section>
 }
 function WaiverBatch({rows,busy,onVerify}:{rows:Row[];busy:boolean;onVerify:(rows:Row[])=>Promise<void>}){

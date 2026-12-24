@@ -1,8 +1,13 @@
 import {CLIENT_ID,loadGIS} from "./fridayGoogle";
 const endpoint="https://ekdxtuiwkqczuneyqjdc.supabase.co/functions/v1/scc-checkin";
 const apiKey="sb_publishable_uH4gPl_5WElBpKQyUlrJhg_23T7pQix";
+async function fetchWithTimeout(url:string,options:RequestInit){
+ const abort=new AbortController();
+ const timeout=window.setTimeout(()=>abort.abort(),20000);
+ try{return await fetch(url,{...options,signal:abort.signal})}finally{window.clearTimeout(timeout)}
+}
 export async function checkinRequest<T>(token:string,p:Record<string,unknown>):Promise<T>{
- const res=await fetch(endpoint,{method:"POST",headers:{Authorization:"Bearer "+token,apikey:apiKey,"Content-Type":"application/json"},body:JSON.stringify(p),cache:"no-store"});
+ const res=await fetchWithTimeout(endpoint,{method:"POST",headers:{Authorization:"Bearer "+token,apikey:apiKey,"Content-Type":"application/json"},body:JSON.stringify(p),cache:"no-store"});
  const data=await res.json().catch(()=>null);
  if(!res.ok||!data||data.error)throw new Error(data?.error||"Check-in service unavailable.");
  return data as T;
@@ -23,7 +28,7 @@ export async function sheetAccess(loginHint=""):Promise<string>{
  });
 }
 async function sheets<T>(path:string,token:string):Promise<T>{
- const r=await fetch("https://sheets.googleapis.com/v4/spreadsheets/"+path,{headers:{Authorization:"Bearer "+token},cache:"no-store",referrerPolicy:"no-referrer"});
+ const r=await fetchWithTimeout("https://sheets.googleapis.com/v4/spreadsheets/"+path,{headers:{Authorization:"Bearer "+token},cache:"no-store",referrerPolicy:"no-referrer"});
  if(!r.ok){
   const d=await r.json().catch(()=>null) as {error?:{status?:string;message?:string;details?:{reason?:string}[];errors?:{reason?:string}[]}}|null;
   const reasons=[...(d?.error?.details||[]),...(d?.error?.errors||[])].map(x=>x.reason||"").join(" ");

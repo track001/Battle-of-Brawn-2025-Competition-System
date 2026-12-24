@@ -27,7 +27,7 @@ const asclValue=(v:unknown):Entry["ascl"]=>/^(true|yes|y|1|ascl|ascl \+ brawn|bo
 function fromRecord(name:unknown,round:Round,gender:unknown,division:unknown,session:unknown,shirt:unknown,reg:unknown,age:unknown,ascl:unknown):Entry|null{
  const n=trim(name,120);if(!n||/^(name|total|totals|registrations|total registrations|do not edit|division split|wave split)$/i.test(n))return null;
  const div=cleanDivision(division),g=trim(gender,40),rawAge=norm(age);
- const band:Entry["age_group"]=rawAge==="under 18"||rawAge==="minor"||(/\byouth\b/i.test(div))||(/^\d{1,3}$/.test(rawAge)&&Number(rawAge)<18)?"Under 18":rawAge==="18+"||rawAge==="adult"||(/^\d{1,3}$/.test(rawAge)&&Number(rawAge)>=18)?"18+":"Unknown";
+ const band:Entry["age_group"]=rawAge==="under 18"||rawAge==="minor"||(/^\d{1,3}$/.test(rawAge)&&Number(rawAge)<18)?"Under 18":rawAge==="18+"||rawAge==="adult"||(/^\d{1,3}$/.test(rawAge)&&Number(rawAge)>=18)?"18+":"Unknown";
  return {...emptyEntry(round),name:n,source_key:entryKey(n,round,g),gender:g,division:div,session:trim(session,80),shirt_size:trim(shirt,30),registered_on:dateISO(reg),age_group:band,ascl:round==="ASCL Only"?"Yes":asclValue(ascl)};
 }
 export function parseRoster(grid:unknown[][],fallback:Round="Citizens"):{rows:Entry[];duplicates:number;layout:string;skipped:number}{
@@ -36,7 +36,7 @@ export function parseRoster(grid:unknown[][],fallback:Round="Citizens"):{rows:En
  const index=grid.slice(0,12).findIndex(r=>r.filter(x=>norm(x)==="name").length>=4);
  if(index>=0&&line(index,0)==="name"&&line(index,3)==="name"&&line(index,6)==="name"&&line(index,11)==="name"&&line(index,8)==="session"&&line(index,13)==="session"){
   const sections=[{col:0,round:"Open",gender:"Men",shirt:1},{col:3,round:"Open",gender:"Women",shirt:4},{col:6,round:"Citizens",gender:"Men",division:7,session:8,shirt:9},{col:11,round:"Citizens",gender:"Women",division:12,session:13,shirt:14}] as const;
-  for(const rec of grid.slice(index+1))for(const s of sections){const name=rec[s.col];if(!norm(name))continue;const e=fromRecord(name,s.round,s.gender,"division" in s?rec[s.division]: "Open","session" in s?rec[s.session]:"Open Qualifiers",rec[s.shirt],"","","");if(e)rows.push(e);else skipped++}
+  for(const rec of grid.slice(index+1))for(const s of sections){const name=rec[s.col];if(!norm(name))continue;const e=fromRecord(name,"division" in s&&classifyRound(rec[s.division],s.round)==="ASCL Only"?"ASCL Only":s.round,s.gender,"division" in s?rec[s.division]: "Open","session" in s?rec[s.session]:"Open Qualifiers",rec[s.shirt],"","","");if(e)rows.push(e);else skipped++}
   return dedup(rows,"2026 Side-by-Side Registration",skipped);
  }
  const h=grid.slice(0,12).findIndex(row=>row.some(v=>["name","competitor","competitor name","full name","athlete","athlete name","first name"].includes(norm(v))));
@@ -49,9 +49,18 @@ export function parseRoster(grid:unknown[][],fallback:Round="Citizens"):{rows:En
   const div=at(r,["division","category","skill level"]);
   const type=at(r,["round","round type","competition","registration type","event","type","brawn/ascl"]);
   const a=at(r,["ascl","ascl participation","ascl add on","ascl add-on"]);
-  const round=classifyRound(type||div||(/^ascl[ -]*only$/i.test(norm(a))?a:""),fallback);
-  const e=fromRecord(name,round,at(r,["gender","sex"]),div,at(r,["session","wave","round session"]),at(r,["shirt","shirt size","t-shirt","t-shirt size","tshirt size"]),at(r,["registration date","date registered","registered on","registered date","timestamp","date"]),at(r,["age group","age","under 18"]),a);
-  if(e)rows.push(e);else skipped++;
+  const only=[type,div,a].some(x=>/ascl[ -]*only|only[ -]*ascl/i.test(norm(x)));
+  const round=only?"ASCL Only":classifyRound(type||div,fallback);
+  const minor=norm(at(r,["under 18","minor"]));
+  const age=at(r,["age group","age"])||(/^(yes|true|1|y)$/.test(minor)?"Under 18":/^(no|false|0|n)$/.test(minor)?"18+":"");
+
+  const e=fromRecord(name,round,at(r,["gender","sex"]),div,at(r,["session","wave","round session"]),at(r,["shirt","shirt size","t-shirt","t-shirt size","tshirt size"]),at(r,["registration date","date registered","registered on","registered date","timestamp","date"]),age,a);
+  if(e){
+   const eligibility=norm(at(r,["shirt eligible","shirt eligibility","t-shirt eligible","t-shirt eligibility"]));
+   if(["yes","eligible","true"].includes(eligibility))e.shirt_eligibility="Eligible";
+   if(["no","not eligible","false"].includes(eligibility))e.shirt_eligibility="Not Eligible";
+   rows.push(e);
+  }else skipped++;
  }
  return dedup(rows,"Header-Based Registration",skipped);
 }
@@ -72,4 +81,7 @@ export function wristbandPolicy(row:Entry,event:EventConfig):string{
  return "ASCL-only: confirm finals admission with the competition lead.";
 }
 export function googleSheetId(url:string){const m=url.trim().match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]{10,})(?:\/|\?|#|$)/);if(!m)throw new Error("Paste a Google Sheets URL.");return m[1]}
-export function eligibleToCheckIn(row:Row){return row.waiver==="Verified"&&row.age_group!=="Unknown"&&(row.age_group!=="Under 18"||row.round==="ASCL Only"||row.ascl!=="Unknown")&&(row.round!=="Citizens"||!!row.session.trim())}
+export function needsAge(row:Entry){
+ return row.round!=="ASCL Only"&&!/^(beg|beginner|int|intermediate|adv|advanced|rec|recreational)$/i.test(row.division.trim());
+}
+export function eligibleToCheckIn(row:Row){return row.waiver==="Verified"&&(!needsAge(row)||row.age_group!=="Unknown")&&(row.age_group!=="Under 18"||row.round==="ASCL Only"||row.ascl!=="Unknown")&&(row.round!=="Citizens"||!!row.session.trim())}
