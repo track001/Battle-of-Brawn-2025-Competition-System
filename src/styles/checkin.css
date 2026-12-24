@@ -118,3 +118,21 @@
 @media(max-width:360px){.checkin-eventbar{grid-template-columns:minmax(0,1fr)}.checkin-new{justify-self:start}.checkin-filters{grid-template-columns:minmax(0,1fr)}}
 
 .checkin{max-width:1130px}
+
+.checkin .quick-desk{gap:.5rem;min-width:0}
+.quick-desk>p,.quick-desk .checkin-toolbar h2{margin:0}
+.quick-kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.quick-kit>div{display:grid;align-content:start;border:1px solid var(--line);border-radius:10px;padding:.65rem;overflow-wrap:anywhere}
+.quick-kit span,.quick-hint{font-size:.79rem;color:var(--muted);line-height:1.45}
+.quick-kit strong{font-size:clamp(1rem,2vw,1.4rem);line-height:1.25;margin-top:3px}
+.quick-kit small{font-size:.77rem}
+.quick-hint{margin:.4rem 0}
+.quick-desk .quick-submit,.quick-desk .quick-only{min-height:44px;width:100%;white-space:normal;line-height:1.35}
+.quick-desk .quick-submit{font-size:1rem}
+.quick-desk .quick-only{background:transparent;font-size:.82rem;color:var(--ink)}
+.quick-more{min-width:0}
+.quick-more summary{cursor:pointer;padding:10px 0;font-weight:600}
+.checkin .checkin-editor{scroll-margin-top:12px}
+.checkin .checkin-editor .checkin-toolbar{flex-wrap:wrap}
+.checkin .quick-desk .checkin-toolbar h2{min-width:0}
+@media(max-width:760px){.checkin .quick-desk .checkin-toolbar .btn{min-height:42px}.checkin .quick-kit>div{padding:.5rem}}
