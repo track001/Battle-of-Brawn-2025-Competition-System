@@ -2,7 +2,7 @@ import React from "react";
 import { CONTACT } from "./config/constants";
 import "./styles/hub-help.css";
 
-const version = "v2.18.0";
+const version = "v2.19.0";
 
 export default function HubHelp({route}:{route:string}) {
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -34,15 +34,62 @@ export default function HubHelp({route}:{route:string}) {
   }
   return <>
     <details className="hub-release">
-      <summary><strong>{version}</strong> What’s New &amp; Where to Find It</summary>
-      <div>
-        <p><b>Staff Shortcuts</b> · Home now opens with scoring, check-in, waiver, and drawer shortcuts. Battle of Brawn opens Competition Tools. On phones, tap More Tools for results and archives.</p><p><b>Check-In</b> · Find the competitor, confirm the wave, and check the shirt size and wristband. Hand over the listed items before recording them. Uncheck missing items at the top. Use S for the shirt, W for the free band, and Ctrl or Cmd + Enter to check in. If Wi-Fi drops, use one desk, select Save Offline, and keep Check-In open until pending items sync. Resolve flagged conflicts before handing out anything twice. Sheet sync adds new names by default. Admins can opt in to updates after review.</p><p><b>About the Author</b> · Look for the moon portrait and gold contact links at the bottom of the page.</p><p><b>Scoring Desk</b> · Open the first tab under Battle of Brawn or select Open Scoring Desk in Competition Tools. Rename a timer without replacing the round. The progress line fills as time passes. Local time and the expected finish appear on the desk and TV. Open How to Run a Round for staff instructions.</p><p><b>December 2026</b> · Admin visits and testing tabs are excluded from totals. Find Usage &amp; Privacy in the footer. You can pause usage counts for this browser there. Choose the SCC logo to return home. Dark and Light remember your choice in this browser.</p>
-        <p><a href="#desk/overview">Front Desk</a> · Open All Procedures for shift instructions, Share Links &amp; Messages for reusable replies, or Drawer Count for closeout.</p>
-        <p><a href="#staff/overview">Staff Guide</a> · Find onboarding, timekeeping, and policies. Use the SCC Google account for restricted files and calendars.</p>
-        <p><a href="#brawn2026/overview">Battle of Brawn</a> · Switch between 2026 results and the 2025 archive. Scorecards, Scoring Desk, Check-In, and Staff Links each have their own tab. Event Tools contains the finals projector, timer, and raffle.</p>
-        <p><b>Builder is in progress.</b> Plans stay in this browser. Export JSON before changing computers. Opening another page can reset a live tool.</p>
-        <p><a href="#community/overview">Community</a> · Filter public events by date or status. Keep private information off the board.</p>
-        <p><b>New Help button</b> · Choose Help at bottom right to report a bug or request a change without leaving your current tool. Copy your report, open Gmail, and paste it into the draft. Your name and notes stay out of the link.</p>
+      <summary><strong>{version}</strong> What’s New &amp; Staff Instructions</summary>
+      <div className="shift-guide">
+        <p className="guide-start"><b>New in Check-In</b> · Both desks can now see waiver updates. Open a competitor’s <b>Change Log</b> to see what changed and when.</p>
+        <section className="shift-steps" aria-label="Check-in instructions">
+          <article>
+            <h3>Before Doors Open</h3>
+            <ol>
+              <li>Sign in to <a href="#check-in/overview">Check-In</a> on both computers.</li>
+              <li>Select the same event at both desks. Use a <b>Test</b> event only for practice.</li>
+              <li>Review outstanding waivers in Rock Gym Pro (RGP).</li>
+            </ol>
+          </article>
+          <article>
+            <h3>Desk 1 · Check In Climbers</h3>
+            <ol>
+              <li>Ask for the climber’s name and confirm their wave.</li>
+              <li>Check the waiver status. If it doesn’t say <b>Good</b>, ask Desk 2 to verify it before you continue.</li>
+              <li>Hand out the items shown. Clear any box that doesn’t apply, then select <b>Check In</b>.</li>
+            </ol>
+          </article>
+          <article>
+            <h3>Desk 2 · Check Waivers</h3>
+            <ol>
+              <li>Find the climber in RGP and the Hub. For minors, check the guardian waiver.</li>
+              <li>No waiver? Select <b>Needs Waiver</b>. Once they start signing, select <b>Filling Out Today</b>.</li>
+              <li>Once RGP shows a valid waiver, choose <b>Good</b>. Desk 1 updates automatically online.</li>
+            </ol>
+          </article>
+        </section>
+        <section className="shift-answers" aria-label="More staff instructions">
+          <details><summary>Shirt, Bracket, or Payment Issue</summary>
+            <p>Open the name and edit <b>T-Shirt Size</b> or <b>Bracket / Division</b>. For someone who already checked in, select <b>Save Corrections</b>.</p>
+            <p>Missing payment or registration? Ask the event lead to check the order before charging again or creating a new entry.</p>
+          </details>
+          <details><summary>If Wi-Fi Drops</summary>
+            <p>Use one desk. For climbers already cleared, choose <b>Save Offline</b>. Keep the tab open until the pending count clears.</p>
+            <p>Wait for a connection to change waivers. If a record needs review, compare handouts with the other desk before clearing the local copy.</p>
+          </details>
+          <details><summary>Keyboard Shortcuts</summary>
+            <p><b>Desk 1</b> · Press / to search. Use the arrow keys and Enter to open a name. S toggles the shirt and W toggles a free band. Press Enter to check in, or Ctrl or Cmd + Enter after edits.</p>
+            <p><b>Desk 2</b> · Open a name first. G confirms a valid waiver, F means filling it out today, and N means a waiver is needed. Esc goes back.</p>
+          </details>
+          <details><summary>Prepare the Roster</summary>
+            <p><b>Admins</b> · A few days before the event, open Setup &amp; Import. Paste only the names you verified in RGP under <b>Before the Event</b>. Review matches before saving.</p>
+            <p>On event day, <b>Sync Sheet</b> adds new registrations by default. Review proposed edits before you allow changes to existing registrations.</p>
+          </details>
+          <details><summary>Run a Round or Show Results</summary>
+            <p>Open <a href="#scoring-desk/overview">Scoring Desk</a> on one computer. Select <b>Set Up New Round</b> for a fresh roster. To keep existing scores, use <b>Rename Timer</b>.</p>
+            <p>Open the TV display and check the clock. Keep the scoring tab open. Use <a href="#competition/tools">Competition Tools</a> for scorecards, standalone timers, and past results.</p>
+          </details>
+          <details><summary>Front Desk, Staff Guide, and Help</summary>
+            <p>Use <a href="#desk/share">Waiver Link</a> to send a waiver, <a href="#drawer/overview">Drawer Count</a> to close out, or <a href="#staff/overview">Staff Guide</a> for timekeeping and policies.</p>
+            <p>Found an issue? Select <b>Help</b> in the bottom right. Copy your report into Gmail and send it without member or payment details.</p>
+          </details>
+        </section>
+        <button type="button" className="btn" onClick={e=>{const panel=e.currentTarget.closest("details");if(panel){panel.open=false;panel.querySelector("summary")?.focus()}}}>Close Instructions</button>
       </div>
     </details>
     <button className="hub-assist" type="button" aria-haspopup="dialog" onClick={()=>{

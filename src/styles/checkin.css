@@ -144,3 +144,13 @@
 .quick-desk:focus-visible,.checkin-person:focus-visible,.quick-kit input:focus-visible{outline:2px solid var(--red-2);outline-offset:3px}
 .quick-desk:focus-visible{outline-offset:6px}
 .checkin-setup[hidden]{display:none!important}
+.waiver-desk,.waiver-choice,.desk-waiver{display:grid;gap:.55rem;min-width:0;overflow-wrap:anywhere}
+.waiver-desk p,.waiver-desk h3{margin:0;line-height:1.5}
+.waiver-desk .btn,.waiver-desk input[type=search],.checkin-nav .btn{min-height:44px}
+.waiver-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:8px}
+.waiver-actions kbd{padding:2px 5px;margin-right:6px;border:1px solid currentColor;border-radius:4px}
+.waiver-list{max-height:55vh;overflow:auto}
+.waiver-choice{scroll-margin-top:var(--header-offset)}
+.waiver-choice:focus-visible{outline:2px solid var(--red-2);outline-offset:4px}
+.desk-waiver{font-size:.85rem;gap:2px}
+.change-item{padding:.6rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere;font-size:.9rem}
