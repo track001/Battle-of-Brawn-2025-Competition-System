@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./styles/theme.css";
+import HubHelp from "./HubHelp";
 import { CONTACT, CANCELLED_MEMBERSHIPS_SHEET } from "./config/constants";
 import DrawerCounter from "./components/pages/DrawerCounter";
 import FinalsProjector from "./components/pages/FinalsProjector";
@@ -212,6 +213,7 @@ export default function App() {
     </div>
     {(group === "competition" || group === "desk") && <nav className="sub-nav" aria-label={group === "competition" ? "Competition navigation" : "Front desk navigation"}>{(group === "competition" ? compLinks : deskLinks).map(item => <a key={item.href} href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>)}</nav>}
     </header>
+    {!["finals","timer","raffle"].includes(route) && <HubHelp key={route} route={route}/>}
     <main id="main-content" tabIndex={-1}>
       {["finals","timer","raffle"].includes(route) && <div className="tool-navigation"><a href="#competition/tools">All event tools</a><span>Live utility · returning to a different page may reset your session.</span></div>}
       {route === "onboarding" && <div className="tool-navigation"><a href="#staff/overview">All staff resources</a></div>}
