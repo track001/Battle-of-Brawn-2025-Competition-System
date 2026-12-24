@@ -1,3 +1,4 @@
+import {signedIn} from "../../lib/usage";
 import React,{useEffect,useRef,useState} from "react";
 import {readCard,PRESETS,clockText,categoryError,CardConfig,ROUND_TYPES,RoundType,roundTypeFor,roundDefaults,attemptLimit,durationLabel,numberWithin} from "../../lib/boulderScoring";
 import {PublisherSession,signIn,freshAuth} from "../../lib/liveScoreboard";
@@ -19,7 +20,7 @@ export function EventLinks(){
  }
  async function run(work:()=>Promise<void>){setBusy(true);setNotice("");try{await work()}catch(e){setNotice(errorText(e))}finally{setBusy(false)}}
  async function list(){const x=await manager<{events:StaffEvent[]}>({action:"list"});setEvents(x.events)}
- async function login(){await run(async()=>{const a=await signIn(email.trim(),password);authRef.current=a;try{await list();setAuth(a);setPassword("")}catch(e){authRef.current=null;setAuth(null);throw e}})}
+ async function login(){await run(async()=>{const a=await signIn(email.trim(),password);authRef.current=a;try{await list();setAuth(a);signedIn("event-links");setPassword("")}catch(e){authRef.current=null;setAuth(null);throw e}})}
  async function open(id:string){const v=await manager<ManagerView>({action:"get",event:id});setView(v);setReceipts([]);setLoaded(false);setCategory(v.event.config.categories[0]||"")}
  const cfg=staffConfig(draft);
  const validPins=/^[0-9]{6,8}$/.test(judgePin)&&/^[0-9]{6,8}$/.test(timerPin)&&judgePin!==timerPin;
@@ -49,7 +50,7 @@ export function StaffRolePage({role,invite}:{role:Role;invite:string}){
  const alive=useRef(true);useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
  function accept(x:RoleView,started:number){if(!alive.current||x.clock.rev<latestRev.current)return;latestRev.current=x.clock.rev;setData(x);setOffset(x.serverTime-Math.round((started+Date.now())/2));setConnected(true)}
  async function request<T>(action:string,extra:Record<string,unknown>={}):Promise<T>{return eventRequest<T>({action,role,invite,token:tokenRef.current,...extra})}
- async function login(){setBusy(true);setNotice("");try{const t=Date.now(),x=await request<RoleView>("login",{pin});if(!x.token)throw new Error("Sign-in failed.");setToken(x.token);accept(x,t);setPin("")}catch(e){setNotice(errorText(e))}finally{setBusy(false)}}
+ async function login(){setBusy(true);setNotice("");try{const t=Date.now(),x=await request<RoleView>("login",{pin});if(!x.token)throw new Error("Sign-in failed.");setToken(x.token);accept(x,t);signedIn(role==="judge"?"judge":"event-timer");setPin("")}catch(e){setNotice(errorText(e))}finally{setBusy(false)}}
  async function refresh(){const t=Date.now(),current=tokenRef.current;try{const x=await request<RoleView>("get-role");if(tokenRef.current!==current)return;accept(x,t);setNotice("")}catch(e){if(tokenRef.current!==current)return;setConnected(false);setNotice(errorText(e))}}
  const refreshRef=useRef(refresh);refreshRef.current=refresh;
  useEffect(()=>{if(!token||role!=="timer")return;const id=window.setInterval(()=>{if(!document.hidden)void refreshRef.current()},8000);return()=>clearInterval(id)},[token,role]);

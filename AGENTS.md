@@ -13,3 +13,6 @@
 - No slogans, taglines, promotional language, motivational copy, or filler. Headings and descriptions must communicate a concrete task or resource. Use a direct, professional SOP tone; keep visual warmth in the design, not in decorative copy.
 
 - Use consistent Title Case for navigation, buttons, and headings (e.g., Front Desk, Open Qualifiers, and Battle of Brawn). Preserve official names, exact sheet names, and user-entered data.
+
+- Always use the Oxford comma. Never add decorative edge strips or Unicode arrow glyphs to desktop or mobile controls. Use descriptive labels, full outlines, and visible keyboard focus.
+- Keep staff names, report bodies, and invitation tokens out of support URLs. Check both themes on mobile and desktop before release.

@@ -1,3 +1,5 @@
+import Usage,{Privacy} from "./Usage";
+import {useUsage} from "./lib/usage";
 import React, { useEffect, useState } from "react";
 import "./styles/theme.css";
 import HubHelp from "./HubHelp";
@@ -162,6 +164,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   const { route, section } = location;
+  useUsage(route,section);
   const group = groupFor(route);
   useEffect(() => {
     // SOP pages own their section scrolling. Directories and result views start at the top.
@@ -180,6 +183,7 @@ export default function App() {
   const deskLinks = [{label:"All Procedures",href:"#desk/overview",active:route === "desk" && section !== "share"},{label:"Share Links & Messages",href:"#desk/share",active:route==="desk"&&section==="share"}, {label:"Drawer Count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP Connection",href:"#mysql/overview",active:route === "mysql"}];
   let page: React.ReactNode;
   switch (route) {
+    case "admin": page = <Usage />; break;
     case "drawer": page = <DrawerCounter />; break;
     case "finals": page = <FinalsProjector />; break;
     case "timer": page = <FinalsTimer />; break;
@@ -219,7 +223,7 @@ export default function App() {
       {route === "onboarding" && <div className="tool-navigation"><a href="#staff/overview">All staff resources</a></div>}
       {page}
     </main>
-    <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the Author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter. A board climber at heart, she has undergone three climbing-related knee surgeries involving her ACL, meniscus, and PCL each time. Her routesetting tag is <strong>a4s</strong>, and her board climbing account is <strong>@a4s_board_account</strong>.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
+    <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the Author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter. A board climber at heart, she has undergone three climbing-related knee surgeries involving her ACL, meniscus, and PCL each time. Her routesetting tag is <strong>a4s</strong>, and her board climbing account is <strong>@a4s_board_account</strong>.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><Privacy/><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
   </div>;
 }
 

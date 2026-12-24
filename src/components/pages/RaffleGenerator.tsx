@@ -383,7 +383,7 @@ export default function RaffleGenerator() {
                 Current Draw
               </div>
               <div style={{ fontSize: 40, fontWeight: 900 }}>
-                {winners.length ? winners[winners.length - 1] : "—"}
+                {winners.length ? winners[winners.length - 1] : "No winner yet"}
               </div>
               {!withReplacement && pool.length === 0 && names.length > 0 && (
                 <div style={{ marginTop: 8, ...small }}>

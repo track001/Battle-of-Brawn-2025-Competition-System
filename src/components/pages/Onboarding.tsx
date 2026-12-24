@@ -178,7 +178,7 @@ export default function Onboarding() {
               At the front desk, open <b>RGP</b>.
             </li>
             <li>
-              Manager opens <b>Employees → Timeclock</b>.
+              Manager opens <b>Timeclock</b> under <b>Employees</b>.
             </li>
             <li>Find your employee record and set a 4–6 digit PIN.</li>
             <li>Test: enter it on the timeclock to confirm it works.</li>
@@ -277,7 +277,7 @@ export default function Onboarding() {
 
           <Panel title="How to Request a Trade (7Shifts)">
             <ol>
-              <li>Open 7Shifts → find the shift you want to trade.</li>
+              <li>Open 7Shifts and find the shift you want to trade.</li>
               <li>
                 Choose <b>Offer Shift</b> (or <b>Swap</b>, if you’re proposing a
                 direct swap).

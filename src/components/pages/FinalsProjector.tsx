@@ -1044,7 +1044,7 @@ export default function FinalsProjector() {
             .
           </li>
           <li>
-            <b>Top without Zone</b> → Zone inferred (IFSC-style).
+            <b>Top without Zone</b> counts as a Zone (IFSC-style).
           </li>
           <li>
             Use <code>0Z0T</code> (or blank) to clear.

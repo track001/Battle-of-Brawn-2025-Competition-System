@@ -1,3 +1,4 @@
+import {signedIn} from "../../lib/usage";
 import React,{useCallback,useEffect,useRef,useState} from "react";
 import CopyButton from "../CopyButton";
 import {GoogleIcon} from "./GoogleIcon";
@@ -71,7 +72,7 @@ export default function FridayTeamScheduler(){
           const found=await calendars(r.access_token);
           if(!mounted.current||g!==generation.current)return;
           const c={token:r.access_token,expiry:Date.now()+Math.max(1,Number(r.expires_in)||3600)*1000-15000,team:found.team,off:found.off};
-          setConnection(c);await readWeek(c,fridayDate(date)?date:nextFriday(),g);
+          setConnection(c);signedIn("friday-team");await readWeek(c,fridayDate(date)?date:nextFriday(),g);
         }catch(e){if(mounted.current&&g===generation.current)failure(e);}
         finally{if(mounted.current&&g===generation.current)setWorking(false);}
       },error_callback:()=>{if(mounted.current&&g===generation.current){setError("Google sign-in was closed or blocked. Allow the popup, or try another browser.");setWorking(false);}}}).requestAccessToken({prompt:"select_account"});

@@ -271,7 +271,7 @@ export default function RGPMySQL() {
             </li>
             <li>
               If the widget is missing, open Rainmeter and load the MySQL skin
-              under <code>SCC-Widgets → MySQL</code>.
+              under <code>SCC-Widgets/MySQL</code>.
             </li>
           </ol>
         </div>

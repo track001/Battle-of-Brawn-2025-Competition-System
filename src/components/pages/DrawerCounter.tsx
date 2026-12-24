@@ -329,7 +329,7 @@ $form.Add_Shown({ $form.Activate() })
           <li>
             <b>Always</b> include the sticky-note amount in the total.
           </li>
-          <li>Save proof to Desktop → TS → Drawer Screenshots.</li>
+          <li>Save proof to the Drawer Screenshots folder inside TS on the desktop.</li>
         </ul>
       }
     >
@@ -447,7 +447,7 @@ $form.Add_Shown({ $form.Activate() })
         <Panel title="Common Fixes">
           <ul>
             <li>
-              Window won’t open: right-click → <b>Run with PowerShell</b>.
+              Window won’t open: right-click and choose <b>Run with PowerShell</b>.
             </li>
             <li>
               Script blocked by Windows: contact the person who manages the SCC computers.
