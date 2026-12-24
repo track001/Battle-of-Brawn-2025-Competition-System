@@ -159,3 +159,45 @@ html[data-theme="light"] .score-field input:not([type=checkbox]),html[data-theme
 .sponsor-order-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:600px){.sponsor-order-row{grid-template-columns:14px 1rem 52px minmax(0,1fr);gap:.35rem}.sponsor-order-buttons{grid-column:3/-1;justify-content:flex-start}.sponsor-order-buttons .btn{min-height:40px;min-width:56px}}
 @media(prefers-reduced-motion:reduce){.sponsor-order-row{transition:none}}
+
+
+/* The audience clock and staff clock read the same round state. */
+.scoring-desk{width:100%;overflow-wrap:anywhere}
+.scoring-desk .desk-title,.round-progress>div{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.desk-title .score-field{flex:1 1 230px}
+.desk-title h2,.desk-heading>div{min-width:0;overflow-wrap:anywhere}
+.desk-guide,.desk-options{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 14px}
+.desk-guide{margin:12px 0 18px}
+.scoring-desk summary{font-weight:600;cursor:pointer;padding:11px 0;min-height:44px}
+.desk-guide li{margin:0 0 10px;max-width:78ch}
+.desk-options[open]{flex-basis:100%;padding-bottom:12px}
+.scoring-desk .btn{min-height:44px;white-space:normal}
+.round-progress{width:100%;font-variant-numeric:tabular-nums;font-size:.85rem;margin:8px auto 16px}
+.round-progress>div{justify-content:space-between}
+.round-progress progress{display:block;appearance:none;width:100%;height:9px;margin:8px 0 12px;border:none;border-radius:9px;overflow:hidden;background:var(--line)}
+.round-progress progress::-webkit-progress-bar{background:var(--line)}
+.round-progress progress::-webkit-progress-value{background:var(--red-2);border-radius:9px}
+.round-progress progress::-moz-progress-bar{background:var(--red-2);border-radius:9px}
+.audience-clock .round-progress{--line:#47474f;--red-2:#ff959e;font-size:clamp(14px,1.3vw,28px);max-width:80vw;color:#f5e9ec}
+.audience-clock .clock-digits{font-size:4.65vw}
+.mode-clock .clock-digits{font-size:min(17vw,34vh)}
+.clock-phase,.audience-round{overflow-wrap:anywhere;max-width:100%}
+.scoring-desk .desk-clock,.remote-timer .desk-clock{font-size:clamp(30px,6.2vw,88px)}
+.desk-time-actions .btn{flex:1 1 64px}
+.desk-time-actions .primary{flex-grow:2}
+#desk-scores{scroll-margin-top:65px}
+@media(max-width:950px){
+ .scoring-desk .desk-clock,.remote-timer .desk-clock{font-size:clamp(32px,14vw,84px)}
+ .audience-content.mode-both .clock-digits{font-size:15vw}
+ .scoring-desk input,.scoring-desk select{font-size:16px}
+}
+@media(max-width:550px){
+ .scoring-desk .score-panel{padding:12px}
+ .scoring-desk .score-desk-actions>*{flex:1 1 130px;text-align:center}
+ .scoring-desk .score-fields,.scoring-desk .score-entry{grid-template-columns:minmax(0,1fr)}
+ .desk-options .link-row>*{width:100%}
+ .desk-time-actions .btn{flex:1 1 40%}
+ .desk-guide ol{padding-left:20px}
+ .round-progress>div{gap:4px 12px}
+ .scoring-desk .score-field{max-width:100%}
+}
