@@ -210,7 +210,24 @@ body { background: radial-gradient(ellipse at 75% 0%,#251a1f 0%,transparent 48%)
 .author-moon img { display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 46%;border:1px solid #e6b28b59;box-shadow:0 4px 12px #160c1659; }
 .foot .author-about a { color:#ffe194;font-weight:600;text-shadow:0 0 9px #ffc44470;line-height:1.65;text-underline-offset:3px; }
 .foot .author-about a:hover,.foot .author-about a:focus-visible { color:#fff1bf;text-decoration:underline;text-shadow:0 0 11px #ffbe32bf; }
-[data-theme="light"] .foot .author-about a { color:#704300;text-shadow:0 0 9px #ffcb53a6; }
-[data-theme="light"] .foot .author-about a:is(:hover,:focus-visible) { color:#4c3000;text-shadow:0 0 9px #ffc332; }
+:root[data-theme="light"] .foot .author-about a { color:#704300;text-shadow:0 0 9px #ffcb53a6; }
+:root[data-theme="light"] .foot .author-about a:is(:hover,:focus-visible) { color:#4c3000;text-shadow:0 0 9px #ffc332; }
 @media(max-width:560px){.author-moon{width:60px;height:60px;margin:4px 21px 9px 2px}.foot .author-about .links{clear:both;gap:5px 16px}}
 .foot .brand-mini { padding-bottom:54px; }
+.directory .desk-feature {
+ display:flex;align-items:center;gap:20px;padding:20px 22px;margin:0 0 20px;
+ border:1px solid #c45a63;border-radius:14px;background:linear-gradient(110deg,#d746521c,transparent 70%),var(--panel);
+ color:var(--ink);text-decoration:none;box-shadow:0 0 18px #d347551c;
+}
+.desk-feature svg{width:44px;flex:none;color:var(--red-2)}
+.desk-feature h2{font-size:1.35rem;margin:0 0 5px}
+.desk-feature p{font-size:.9rem;line-height:1.5;margin:0;color:var(--muted)}
+.desk-feature .btn{margin-left:auto;white-space:nowrap;min-height:44px}
+.directory .desk-feature:is(:hover,:focus-visible){border-color:var(--red-2);box-shadow:0 0 22px #da475530;text-decoration:none}
+.sub-nav a[href="#scoring-desk/overview"]{font-weight:800;border-color:#bc535c}
+@media(max-width:740px){
+ .directory .desk-feature{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:15px}
+ .desk-feature svg{width:32px}
+ .desk-feature .btn{grid-column:1/-1;margin:0;justify-content:center}
+}
+:root[data-theme="light"] .directory .desk-feature .btn.primary {background:#a71f2c;color:#fff;border-color:#a71f2c}

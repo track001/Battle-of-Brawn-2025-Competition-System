@@ -33,11 +33,20 @@ const tools: Resource[] = [
   { title: "Public Scoreboard", description: "Watch the current competition standings and shared clock on any device.", href: "#tv/live", keywords: "TV audience spectators broadcast scoreboard", action: "View Live Display" },
   { title: "Raffle Generator", description: "Import eligible names, draw winners, and export a record.", href: "#raffle/overview", keywords: "prizes csv undo random", action: "Open Raffle" },
 ];
+const scoringDesk: Resource = { title: "Scoring Desk", description: "Set up a round, enter scores, run the timer, and show live standings on the TV.", href: "#scoring-desk/overview", keywords: "live results clock timer leaderboard IFSC USAC audience TV broadcast", action: "Open Scoring Desk" };
+function ScoringDeskFeature(){
+  return <a className="desk-feature" href={scoringDesk.href} aria-label="Open Scoring Desk">
+    <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="6" width="42" height="30" rx="5"/><path d="M14 28v-7m10 7V13m10 15V17M24 36v6m-9 0h18"/>
+    </svg>
+    <div><h2>Scoring Desk</h2><p>{scoringDesk.description}</p></div>
+    <span className="btn primary">Open Scoring Desk</span>
+  </a>;
+}
 const planningTools: Resource[] = [
   { title:"Competitor Check-In",description:"Approved staff: find competitors, verify waivers, record shirts, and issue finals wristbands.",href:"#check-in/overview",keywords:"registration waiver shirt check in ASCL citizens open session wave",action:"Open Check-In" },
   { title:"Event Staff Links",description:"Create separate PIN-protected judge and timer links for an event round.",href:"#event-links/overview",keywords:"judge submit score remote timer PIN link",action:"Create Event Links" },
   { title: "Scorecard Builder", description: "Generate printable boulder scorecards and submission QR codes.", href: "#scorecard/overview", keywords: "print pdf QR scorecard redpoint", action: "Build Scorecard" },
-  { title: "Scoring Desk", description: "Enter scores, control the shared clock, and publish the public TV display.", href: "#scoring-desk/overview", keywords: "live results IFSC USAC audience TV broadcast", action: "Open Scoring Desk" },
   { title: "Competition Builder", description: "Experimental planning for events, divisions, rounds, rules, and schedules. Not required for SCC operations.", href: "#competition-builder/overview", keywords: "competition planning rounds divisions redpoint rules boulders local export", action: "Open Work in Progress", workInProgress:true },
 ];
 const share: Resource = {title:"Waiver and Friday Team Sign-Up",description:"Copy the waiver, BAND invitation, and parent enrollment message.",href:"#desk/share",keywords:"waiver youth team Friday session parent email BAND invite copy",action:"Open Shareable Resources"};
@@ -78,7 +87,7 @@ const sccLinks: Resource[] = [
   { title: "SCC Website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC Website" },
 ];
 const community: Resource = { title: "Community Events & Classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open Community Board" };
-const allResources = [...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, share, community];
+const allResources = [scoringDesk, ...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, share, community];
 const nav = [
   { label: "Home", route: "home", href: "#home" },
   { label: "Battle of Brawn", route: "competition", href: "#brawn2026/overview" },
@@ -122,14 +131,15 @@ function Home() {
       <section><h2>During Your Shift</h2><ResourceGrid items={[share,...desk]} /></section>
       <section><h2>Staff Essentials</h2><ResourceGrid items={[...sccLinks.slice(0,3),fridayScheduler]} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
       <section><h2>Competition Records</h2><p className="small">Battle of Brawn is SCC’s annual bouldering competition, with Citizens and Open divisions. Use these records to answer questions about previous events, schedules, and results.</p><ResourceGrid items={records} /></section>
-      <section><h2>Plan and Run a Competition</h2><ResourceGrid items={[...planningTools,...tools]} /></section>
+      <section><h2>Plan and Run a Competition</h2><ScoringDeskFeature/><ResourceGrid items={[...planningTools,...tools]} /></section>
       <section><h2>Staff Guide</h2><ResourceGrid items={staff} /></section>
     </>}
   </Directory>;
 }
 
 function CompetitionTools() {
-  return <Directory title="Competition Tools" description="Plan future competitions and use independent live utilities for scoring, timing, and prizes.">
+  return <Directory title="Competition Tools">
+    <ScoringDeskFeature/>
     <section><h2>Competition Preparation</h2><ResourceGrid items={planningTools}/><p className="small resource-note">Competition plans are experimental and stored in your browser. Export JSON or CSV to share or back up. For the next wall reset, use the Home page.</p></section>
     <div className="guide-note"><strong>Before the event</strong><p>Rehearse score entry, timing cues, and display positioning. Verify the scoring rules with the competition lead, and open each live tool in its own browser tab so switching pages does not interrupt the session.</p></div>
     <ResourceGrid items={tools} />
@@ -171,14 +181,14 @@ export default function App() {
     if(route==="desk"&&section==="share"){requestAnimationFrame(()=>document.getElementById("share-resources")?.scrollIntoView({block:"start"}));}else if (!["drawer", "mysql", "onboarding"].includes(route)) window.scrollTo(0, 0);
   }, [route, section]);
   const compLinks = [
-    { label: "2026 Results", href: "#brawn2026/overview", active: route === "brawn2026" },
-    { label: "2025 Archive", href: "#brawn2025/overview", active: route === "brawn2025" },
-    { label: "Builder (WIP)", href: "#competition-builder/overview", active: route === "competition-builder" },
-    { label: "Scorecards", href: "#scorecard/overview", active: route === "scorecard" },
     { label: "Scoring Desk", href: "#scoring-desk/overview", active: route === "scoring-desk" },
     { label:"Check-In",href:"#check-in/overview",active:route==="check-in" },
+    { label: "Competition Tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
+    { label: "Scorecards", href: "#scorecard/overview", active: route === "scorecard" },
     { label:"Staff Links",href:"#event-links/overview",active:route==="event-links" },
-    { label: "Event Tools", href: "#competition/tools", active: ["competition", "finals", "timer", "raffle"].includes(route) },
+    { label: "Builder (WIP)", href: "#competition-builder/overview", active: route === "competition-builder" },
+    { label: "2026 Results", href: "#brawn2026/overview", active: route === "brawn2026" },
+    { label: "2025 Archive", href: "#brawn2025/overview", active: route === "brawn2025" },
   ];
   const deskLinks = [{label:"All Procedures",href:"#desk/overview",active:route === "desk" && section !== "share"},{label:"Share Links & Messages",href:"#desk/share",active:route==="desk"&&section==="share"}, {label:"Drawer Count",href:"#drawer/overview",active:route === "drawer"}, {label:"RGP Connection",href:"#mysql/overview",active:route === "mysql"}];
   let page: React.ReactNode;
