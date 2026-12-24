@@ -1,4 +1,4 @@
-import Usage,{Privacy} from "./Usage";
+import Usage,{Privacy,TestingNotice} from "./Usage";
 import {useUsage} from "./lib/usage";
 import React, { useEffect, useState } from "react";
 import "./styles/theme.css";
@@ -217,6 +217,7 @@ export default function App() {
     </div>
     {(group === "competition" || group === "desk") && <nav className="sub-nav" aria-label={group === "competition" ? "Competition navigation" : "Front desk navigation"}>{(group === "competition" ? compLinks : deskLinks).map(item => <a key={item.href} href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>)}</nav>}
     </header>
+    <TestingNotice/>
     {!["finals","timer","raffle"].includes(route) && <HubHelp key={route} route={route}/>}
     <main id="main-content" tabIndex={-1}>
       {["finals","timer","raffle"].includes(route) && <div className="tool-navigation"><a href="#competition/tools">All event tools</a><span>Live utility · returning to a different page may reset your session.</span></div>}
@@ -226,4 +227,3 @@ export default function App() {
     <footer className="foot"><div className="foot-inner"><section className="author-about" aria-label="About the author"><h2>About the Author</h2><p><strong>Tiana Schwarz</strong> has climbed at SCC for {climbingYears} years, with experience as a Competition Team coach, Friday Team coach, and commercial routesetter. She is a USA Climbing Level 1 Routesetter. A board climber at heart, she has undergone three climbing-related knee surgeries involving her ACL, meniscus, and PCL each time. Her routesetting tag is <strong>a4s</strong>, and her board climbing account is <strong>@a4s_board_account</strong>.</p><div className="links"><a href="https://track001.github.io/tiana-schwarz-portfolio/" target="_blank" rel="noreferrer">Personal portfolio</a><a href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={CONTACT.github} target="_blank" rel="noreferrer">GitHub</a><a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a><a href={"tel:+1" + CONTACT.phone.replace(/[^0-9]/g,"")}>{CONTACT.phone}</a></div></section><div className="brand-mini"><Privacy/><p>Independently developed resource, not the official SCC website.</p><a href={sccSite} target="_blank" rel="noreferrer">Official Springs Climbing Center website</a></div></div></footer>
   </div>;
 }
-

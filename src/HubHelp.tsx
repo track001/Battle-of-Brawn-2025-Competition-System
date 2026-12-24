@@ -2,7 +2,7 @@ import React from "react";
 import { CONTACT } from "./config/constants";
 import "./styles/hub-help.css";
 
-const version = "v2.13.0";
+const version = "v2.13.1";
 
 export default function HubHelp({route}:{route:string}) {
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -36,7 +36,7 @@ export default function HubHelp({route}:{route:string}) {
     <details className="hub-release">
       <summary><strong>{version}</strong> What’s New &amp; Where to Find It</summary>
       <div>
-        <p><b>December 2026</b> · The footer now includes Usage &amp; Privacy. You can pause usage counts for this browser there. Choose the SCC logo to return home. Dark and Light remember your choice in this browser.</p>
+        <p><b>December 2026</b> · Admin visits and testing tabs are excluded from totals. Find Usage &amp; Privacy in the footer. You can pause usage counts for this browser there. Choose the SCC logo to return home. Dark and Light remember your choice in this browser.</p>
         <p><a href="#desk/overview">Front Desk</a> · Open All Procedures for shift instructions, Share Links &amp; Messages for reusable replies, or Drawer Count for closeout.</p>
         <p><a href="#staff/overview">Staff Guide</a> · Find onboarding, timekeeping, and policies. Use the SCC Google account for restricted files and calendars.</p>
         <p><a href="#brawn2026/overview">Battle of Brawn</a> · Switch between 2026 results and the 2025 archive. Scorecards, Scoring Desk, Check-In, and Staff Links each have their own tab. Event Tools contains the finals projector, timer, and raffle.</p>

@@ -27,7 +27,27 @@ export const names:Record<string,string>={
   "admin": "Admin & Dev"
 };
 export const endpoint="https://ekdxtuiwkqczuneyqjdc.supabase.co/functions/v1/scc-usage";
+// This flag only stops analytics. It never grants dashboard access.
+const testKey="scc-test-tab";
+let paused=false;
+export function setTesting(value:boolean){
+ paused=value;
+ try{
+  if(value)sessionStorage.setItem(testKey,"1");
+  else sessionStorage.removeItem(testKey);
+ }catch{/* In-memory exclusion still works without browser storage. */}
+ window.dispatchEvent(new Event("scc-testing"));
+}
+export function testing(){return paused}
+try{paused=sessionStorage.getItem(testKey)==="1"}catch{/* Storage disabled. */}
+const launch=new URL(window.location.href);
+if(launch.searchParams.get("testing")==="1"){
+ setTesting(true);
+ launch.searchParams.delete("testing");
+ window.history.replaceState(window.history.state,"",launch.toString());
+}
 function count(page:string,kind:string,seconds=0){
+ if(paused||page==="admin")return;
  if(!Object.prototype.hasOwnProperty.call(names,page)||navigator.doNotTrack==="1"||(navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl)return;
  try{if(localStorage.getItem("scc-no-stats")==="yes")return}catch{return}
  void fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page,kind,seconds}),keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"}).catch(()=>{});
