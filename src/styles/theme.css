@@ -200,3 +200,17 @@ body { background: radial-gradient(ellipse at 75% 0%,#251a1f 0%,transparent 48%)
 .photos-mark i:nth-child(2) { background:#4285f4;border-radius:0 8px 0 0; }
 .photos-mark i:nth-child(3) { background:#fbbc04;border-radius:0 0 0 8px; }
 .photos-mark i:nth-child(4) { background:#34a853;border-radius:0 0 8px 0; }
+
+
+.foot .author-about { min-width:0; }
+.author-moon { position:relative;isolation:isolate;float:left;width:76px;height:76px;border-radius:50%;margin:7px 27px 12px 3px; }
+.author-moon::before,.author-moon::after { content:"";position:absolute;border-radius:50%;z-index:-1; }
+.author-moon::before { inset:-1px -8px -2px -1px;background:linear-gradient(145deg,#e6c092,#ad7254 68%,#9a5248);box-shadow:0 0 18px #e9806238; }
+.author-moon::after { inset:-4px 1px -3px -3px;background:#231a21; }
+.author-moon img { display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 46%;border:1px solid #e6b28b59;box-shadow:0 4px 12px #160c1659; }
+.foot .author-about .links a { color:#ffe194;font-weight:600;text-shadow:0 0 9px #ffc44470;line-height:1.65;text-underline-offset:3px; }
+.foot .author-about .links a:hover,.foot .author-about .links a:focus-visible { color:#fff1bf;text-decoration:underline;text-shadow:0 0 11px #ffbe32bf; }
+[data-theme="light"] .foot .author-about .links a { color:#704300;text-shadow:0 0 9px #ffcb53a6; }
+[data-theme="light"] .foot .author-about .links a:is(:hover,:focus-visible) { color:#4c3000;text-shadow:0 0 9px #ffc332; }
+@media(max-width:560px){.author-moon{width:60px;height:60px;margin:4px 21px 9px 2px}.foot .author-about .links{clear:both;gap:5px 16px}}
+.foot .brand-mini { padding-bottom:54px; }

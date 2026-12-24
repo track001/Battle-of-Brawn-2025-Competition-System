@@ -2,7 +2,7 @@ import React from "react";
 import { CONTACT } from "./config/constants";
 import "./styles/hub-help.css";
 
-const version = "v2.16.0";
+const version = "v2.17.0";
 
 export default function HubHelp({route}:{route:string}) {
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -36,7 +36,7 @@ export default function HubHelp({route}:{route:string}) {
     <details className="hub-release">
       <summary><strong>{version}</strong> What’s New &amp; Where to Find It</summary>
       <div>
-        <p><b>Check-In</b> · Find the competitor, confirm the wave, and check the shirt size and wristband. Hand over the listed items before recording them. Uncheck missing items at the top. Use S for the shirt, W for the free band, and Ctrl or Cmd + Enter to check in. Admins can resync the registration sheet.</p><p><b>Scoring Desk</b> · Rename a timer without replacing the round. The progress line fills as time passes. Local time and the expected finish appear on the desk and TV. Open How to Run a Round for staff instructions.</p><p><b>December 2026</b> · Admin visits and testing tabs are excluded from totals. Find Usage &amp; Privacy in the footer. You can pause usage counts for this browser there. Choose the SCC logo to return home. Dark and Light remember your choice in this browser.</p>
+        <p><b>Check-In</b> · Find the competitor, confirm the wave, and check the shirt size and wristband. Hand over the listed items before recording them. Uncheck missing items at the top. Use S for the shirt, W for the free band, and Ctrl or Cmd + Enter to check in. If Wi-Fi drops, use one desk, select Save Offline, and keep Check-In open until pending items sync. Resolve flagged conflicts before handing out anything twice. Sheet sync adds new names by default. Admins can opt in to updates after review.</p><p><b>About the Author</b> · Look for the moon portrait and gold contact links at the bottom of the page.</p><p><b>Scoring Desk</b> · Rename a timer without replacing the round. The progress line fills as time passes. Local time and the expected finish appear on the desk and TV. Open How to Run a Round for staff instructions.</p><p><b>December 2026</b> · Admin visits and testing tabs are excluded from totals. Find Usage &amp; Privacy in the footer. You can pause usage counts for this browser there. Choose the SCC logo to return home. Dark and Light remember your choice in this browser.</p>
         <p><a href="#desk/overview">Front Desk</a> · Open All Procedures for shift instructions, Share Links &amp; Messages for reusable replies, or Drawer Count for closeout.</p>
         <p><a href="#staff/overview">Staff Guide</a> · Find onboarding, timekeeping, and policies. Use the SCC Google account for restricted files and calendars.</p>
         <p><a href="#brawn2026/overview">Battle of Brawn</a> · Switch between 2026 results and the 2025 archive. Scorecards, Scoring Desk, Check-In, and Staff Links each have their own tab. Event Tools contains the finals projector, timer, and raffle.</p>
