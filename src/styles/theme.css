@@ -46,7 +46,7 @@ img { max-width:100%; }
 .sub-nav a { font-size:12px; padding:6px 12px; }
 .directory { max-width:1130px; padding:28px 24px 44px; margin:auto; }
 .directory-header { padding:0 0 20px; margin-bottom:10px; border-bottom:1px solid var(--line); }
-.directory-header p { color:var(--muted); max-width:72ch; font-size:15px; }
+.directory-header p { color:var(--muted); font-size:15px; }
 .directory > section { margin-top:24px; }
 .directory > section > h2 { margin-top:0; }
 .resource-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; }
@@ -188,7 +188,7 @@ body { background: radial-gradient(ellipse at 75% 0%,#251a1f 0%,transparent 48%)
 @media(prefers-reduced-motion:reduce) { .resource-card:hover,.resource-card:focus-visible {transform:none;} }
 
 /* Compact author information and photo archive links. */
-.foot .author-about { flex:1 1 480px;max-width:780px; }
+.foot .author-about { flex:1 1 480px; }
 .author-about h2 { margin:0 0 5px;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink); }
 .author-about p,.foot .brand-mini p { margin:0 0 7px;line-height:1.55; }
 .foot .brand-mini { flex:0 1 260px; }

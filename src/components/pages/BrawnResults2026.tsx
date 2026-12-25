@@ -375,7 +375,6 @@ function BrawnLivestream() {
             lineHeight: 1.6,
             opacity: 0.85,
             margin: "0 auto",
-            maxWidth: "760px",
           }}
         >
           Watch the Battle of Brawn 2026 competition

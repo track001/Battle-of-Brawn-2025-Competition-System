@@ -2,7 +2,7 @@ import React from "react";
 import { CONTACT } from "./config/constants";
 import "./styles/hub-help.css";
 
-const version = "v2.20.0";
+const version = "v2.20.1";
 
 export default function HubHelp({route}:{route:string}) {
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -36,6 +36,7 @@ export default function HubHelp({route}:{route:string}) {
     <details className="hub-release">
       <summary><strong>{version}</strong> What’s New &amp; Staff Instructions</summary>
       <div className="shift-guide">
+        <p className="guide-start"><b>Layout</b> · Instructions now use the full width of each section and wrap to fit smaller screens.</p>
         <p className="guide-start"><b>Usage &amp; Privacy</b> · The owner can review IP addresses, pages, and visit times for seven days. Pause counts in the footer.</p>
         <section className="shift-steps" aria-label="Check-in instructions">
           <article>
