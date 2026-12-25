@@ -3,7 +3,7 @@ import {checkinRequest} from "./checkinApi";
 import {Row,eligibleToCheckIn} from "./checkinLogic";
 
 // Store only the operation. Never persist the roster, identity token, or competitor names.
-type Ticket={key:string;owner:string;event:string;id:string;revision:number;at:number;size:string;shirt:boolean;band:boolean;eligibility:Row["shirt_eligibility"]};
+type Ticket={arrivalOnly?:boolean;key:string;owner:string;event:string;id:string;revision:number;at:number;size:string;shirt:boolean;band:boolean;eligibility:Row["shirt_eligibility"]};
 async function account(token:string){
  const sub=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub;
  if(!sub||typeof sub!=="string")throw Error("Sign in again.");
@@ -60,7 +60,14 @@ export function useCheckinQueue(token:string,receive:(r:Row)=>void){
      const r=rosters.get(t.event)?.find(v=>v.id===t.id);
      if(!active)return;
      if(r)notify.current(r);
-     if(!r||r.event_id!==t.event||r.revision!==t.revision||r.checked_in_at||!eligibleToCheckIn(r)||Date.now()-t.at>86400000){
+     if(t.arrivalOnly){
+      if(!r||r.event_id!==t.event||Date.now()-t.at>86400000||(!r.arrived_at&&!r.checked_in_at&&r.revision!==t.revision)){conflicts.push(t.key);continue}
+      if(!r.arrived_at&&!r.checked_in_at){
+       const result=await checkinRequest<{row:Row}>(token,{action:"arrive",event:t.event,id:t.id,revision:t.revision});
+       if(!result.row.arrived_at&&!result.row.checked_in_at)throw Error("Arrival unconfirmed");
+       if(active)notify.current(result.row);
+      }
+     }else if(!r||r.event_id!==t.event||r.revision!==t.revision||r.checked_in_at||!eligibleToCheckIn(r)||Date.now()-t.at>86400000){
       if(!r?.checked_in_at||r.shirt_received!==t.shirt||r.wristband!==t.band||r.shirt_size!==t.size||r.shirt_eligibility!==t.eligibility){
        conflicts.push(t.key);continue;
       }
@@ -89,11 +96,11 @@ export function useCheckinQueue(token:string,receive:(r:Row)=>void){
   window.addEventListener("focus",resume);
   return ()=>{active=false;clearInterval(timer);window.removeEventListener("online",resume);window.removeEventListener("focus",resume)};
  },[token]);
- async function enqueue(row:Row,base:Row){
-  if(!eligibleToCheckIn(base)||base.checked_in_at||(["desk_status","desk_note","name","round","division","gender","session","ascl","age_group","registered_on","waiver"] as const).some(k=>row[k]!==base[k]))throw Error("Save registration or waiver edits online first. This check-in was not queued.");
+ async function enqueue(row:Row,base:Row,arrivalOnly=false){
+  if((!arrivalOnly&&!eligibleToCheckIn(base))||base.checked_in_at||(["desk_status","desk_note","name","round","division","gender","session","ascl","age_group","registered_on","waiver"] as const).some(k=>row[k]!==base[k]))throw Error("Save registration or waiver edits online first. This check-in was not queued.");
   const owner=await account(token);
   try{
-   const ticket={owner,event:row.event_id,id:row.id,revision:row.revision,key:owner+"/"+row.event_id+"/"+row.id,at:Date.now(),shirt:row.shirt_received,band:row.wristband,size:row.shirt_size,eligibility:row.shirt_eligibility};
+   const ticket={arrivalOnly,owner,event:row.event_id,id:row.id,revision:row.revision,key:owner+"/"+row.event_id+"/"+row.id,at:Date.now(),shirt:row.shirt_received,band:row.wristband,size:row.shirt_size,eligibility:row.shirt_eligibility};
    setTickets(await storage(owner,ticket));retry.current();
   }catch{throw Error("Could not queue this check-in. Check for a pending entry or blocked browser storage before issuing items.")}
  }

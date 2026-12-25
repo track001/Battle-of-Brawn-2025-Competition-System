@@ -1,6 +1,6 @@
 export type Round="Citizens"|"Open"|"ASCL Only";
 export type Entry={desk_note?:string;desk_status?:"None"|"Follow Up"|"Hold"|"Resolved";distinct_climber?:boolean;source_key:string;name:string;round:Round;gender:string;division:string;session:string;age_group:"Unknown"|"Under 18"|"18+";ascl:"Unknown"|"No"|"Yes";registered_on:string;shirt_size:string;shirt_eligibility:"By Date"|"Eligible"|"Not Eligible"};
-export type Row=Entry & {id:string;event_id:string;waiver:"Unverified"|"Verified"|"Missing"|"Expired"|"Filling Out";shirt_received:boolean;wristband:boolean;checked_in_at:string|null;revision:number;updated_at:string};
+export type Row=Entry & {arrived_at?:string|null;id:string;event_id:string;waiver:"Unverified"|"Verified"|"Missing"|"Expired"|"Filling Out";shirt_received:boolean;wristband:boolean;checked_in_at:string|null;revision:number;updated_at:string};
 export type EventConfig={id:string;title:string;shirt_cutoff:string|null;spectator_fee:number;ascl_finals:"confirm"|"free"|"paid"};
 export const rounds:Round[]=["Citizens","Open","ASCL Only"];
 const norm=(s:unknown)=>String(s??"").trim().toLowerCase().replace(/\s+/g," ");
