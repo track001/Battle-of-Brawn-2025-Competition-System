@@ -1,5 +1,5 @@
 export type Round="Citizens"|"Open"|"ASCL Only";
-export type Entry={source_key:string;name:string;round:Round;gender:string;division:string;session:string;age_group:"Unknown"|"Under 18"|"18+";ascl:"Unknown"|"No"|"Yes";registered_on:string;shirt_size:string;shirt_eligibility:"By Date"|"Eligible"|"Not Eligible"};
+export type Entry={desk_note?:string;desk_status?:"None"|"Follow Up"|"Hold"|"Resolved";distinct_climber?:boolean;source_key:string;name:string;round:Round;gender:string;division:string;session:string;age_group:"Unknown"|"Under 18"|"18+";ascl:"Unknown"|"No"|"Yes";registered_on:string;shirt_size:string;shirt_eligibility:"By Date"|"Eligible"|"Not Eligible"};
 export type Row=Entry & {id:string;event_id:string;waiver:"Unverified"|"Verified"|"Missing"|"Expired"|"Filling Out";shirt_received:boolean;wristband:boolean;checked_in_at:string|null;revision:number;updated_at:string};
 export type EventConfig={id:string;title:string;shirt_cutoff:string|null;spectator_fee:number;ascl_finals:"confirm"|"free"|"paid"};
 export const rounds:Round[]=["Citizens","Open","ASCL Only"];
@@ -84,4 +84,4 @@ export function googleSheetId(url:string){const m=url.trim().match(/^https:\/\/d
 export function needsAge(row:Entry){
  return row.round!=="ASCL Only"&&!/^(beg|beginner|int|intermediate|adv|advanced|rec|recreational)$/i.test(row.division.trim());
 }
-export function eligibleToCheckIn(row:Row){return row.waiver==="Verified"&&(!needsAge(row)||row.age_group!=="Unknown")&&(row.age_group!=="Under 18"||row.round==="ASCL Only"||row.ascl!=="Unknown")&&(row.round!=="Citizens"||!!row.session.trim())}
+export function eligibleToCheckIn(row:Row){return row.desk_status!=="Hold"&&row.waiver==="Verified"&&(!needsAge(row)||row.age_group!=="Unknown")&&(row.age_group!=="Under 18"||row.round==="ASCL Only"||row.ascl!=="Unknown")&&(row.round!=="Citizens"||!!row.session.trim())}

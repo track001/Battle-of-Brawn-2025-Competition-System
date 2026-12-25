@@ -2,7 +2,7 @@ import React from "react";
 import { CONTACT } from "./config/constants";
 import "./styles/hub-help.css";
 
-const version = "v2.21.0";
+const version = "v2.22.0";
 
 export default function HubHelp({route}:{route:string}) {
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -36,7 +36,7 @@ export default function HubHelp({route}:{route:string}) {
     <details className="hub-release">
       <summary><strong>{version}</strong> What’s New &amp; Staff Instructions</summary>
       <div className="shift-guide">
-        <p className="guide-start"><b>Faster Check-In</b> · Check in directly from the roster. A review window flags missing details before you save.</p>
+        <p className="guide-start"><b>Late Registrations</b> · Search the climber’s name, then the purchaser’s. Select an existing name to correct it or choose Add Competitor. Use Follow Up for later reconciliation and Hold to stop check-in.</p>
         <p className="guide-start"><b>Usage &amp; Privacy</b> · The owner can review IP addresses, pages, and visit times for seven days. Pause counts in the footer.</p>
         <section className="shift-steps" aria-label="Check-in instructions">
           <article>

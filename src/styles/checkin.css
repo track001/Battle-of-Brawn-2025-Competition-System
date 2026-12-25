@@ -171,3 +171,9 @@
  .arrival-row .checkin-person{padding:.2rem}
  .arrival-row .arrival-action{width:100%}
 }
+.desk-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.checkin .desk-actions .btn{white-space:normal;min-height:40px;font-size:.82rem}
+.checkin .desk-actions .btn[aria-pressed=true]{border-color:var(--red-2);background:#bd444422;box-shadow:inset 0 0 0 1px var(--red-2)}
+.desk-note{display:grid;min-width:0;gap:.45rem;margin:.6rem 0}
+.desk-note textarea{font:inherit;padding:.6rem;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;resize:vertical;min-width:0;width:100%;box-sizing:border-box}
+.arrival-row .checkin-person .desk-flag{opacity:1;font-weight:600;overflow-wrap:anywhere}

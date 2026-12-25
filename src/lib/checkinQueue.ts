@@ -90,7 +90,7 @@ export function useCheckinQueue(token:string,receive:(r:Row)=>void){
   return ()=>{active=false;clearInterval(timer);window.removeEventListener("online",resume);window.removeEventListener("focus",resume)};
  },[token]);
  async function enqueue(row:Row,base:Row){
-  if(!eligibleToCheckIn(base)||base.checked_in_at||(["name","round","division","gender","session","ascl","age_group","registered_on","waiver"] as const).some(k=>row[k]!==base[k]))throw Error("Save registration or waiver edits online first. This check-in was not queued.");
+  if(!eligibleToCheckIn(base)||base.checked_in_at||(["desk_status","desk_note","name","round","division","gender","session","ascl","age_group","registered_on","waiver"] as const).some(k=>row[k]!==base[k]))throw Error("Save registration or waiver edits online first. This check-in was not queued.");
   const owner=await account(token);
   try{
    const ticket={owner,event:row.event_id,id:row.id,revision:row.revision,key:owner+"/"+row.event_id+"/"+row.id,at:Date.now(),shirt:row.shirt_received,band:row.wristband,size:row.shirt_size,eligibility:row.shirt_eligibility};

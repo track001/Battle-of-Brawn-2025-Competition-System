@@ -47,7 +47,7 @@ export function WaiverDesk({rows,onStatus,disabled}:{rows:Row[];disabled:boolean
 }
 
 type Change={at:string;changes:Record<string,[unknown,unknown]>};
-const labels:Record<string,string>={shirt_size:"Shirt size",division:"Bracket",waiver:"Waiver",shirt_received:"Shirt given",wristband:"Band given",checked_in_at:"Check-in",session:"Wave",age_group:"Age group",registered_on:"Registered",ascl:"ASCL",shirt_eligibility:"Shirt eligibility",gender:"Gender category",name:"Name",round:"Round"};
+const labels:Record<string,string>={desk_note:"Staff note",desk_status:"Follow-up status",shirt_size:"Shirt size",division:"Bracket",waiver:"Waiver",shirt_received:"Shirt given",wristband:"Band given",checked_in_at:"Check-in",session:"Wave",age_group:"Age group",registered_on:"Registered",ascl:"ASCL",shirt_eligibility:"Shirt eligibility",gender:"Gender category",name:"Name",round:"Round"};
 function display(k:string,v:unknown){
  if(k==="checked_in_at")return v?"Checked in":"Not checked in";
  if(k==="waiver")return waiverLabels[v as Row["waiver"]]||String(v);

@@ -17,6 +17,7 @@ function arrivalInfo(r:Row,event:EventConfig){
  const free=r.round!=="ASCL Only"||event.ascl_finals==="free";
  const shirt=status==="Eligible"&&sized;
  const flags:string[]=[];
+ if(r.desk_status==="Hold")flags.push("Check-in on hold. "+(r.desk_note||"Ask the lead before continuing."));
  if(r.waiver!=="Verified")flags.push(waiverLabels[r.waiver]+" · Ask Desk 2 to verify the "+(r.age_group==="Under 18"?"guardian ":"")+"waiver in RGP.");
  if(r.round==="Citizens"&&!r.division.trim())flags.push("Confirm the bracket.");
  if(r.round==="Citizens"&&!r.session.trim())flags.push("Confirm the wave.");
@@ -105,10 +106,12 @@ function Board({token,admin}:{token:string;admin:boolean}){
    }
   })
  }
- async function add(row:Entry){if(!event)return;await run(async()=>{await request({action:"add",event:event.id,rows:[{...row,source_key:"manual:"+Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,"0")).join("")}]});await refreshRows();setFilter(row.name);setNotice("Competitor added. Select the name to check in.")})}
+ async function add(row:Entry){if(!event)return;await run(async()=>{await request({action:"add",event:event.id,rows:[{...row,source_key:"manual:"+Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,"0")).join("")}]});await refreshRows();setWave("All");setRound("All");setArrival("All");setFilter(row.name);closePerson();setNotice("Added "+row.name+". Verify the waiver in RGP before check-in.")})}
  async function saveEvent(){await run(async()=>{const x=await request<{event:EventConfig}>({action:creating||!event?"create-event":"settings",event:event?.id,...config});await list();await open(x.event.id);setView("setup");setNotice("Competition saved.")})}
  const waveOptions=Array.from(new Set(rows.filter(r=>round==="All"||r.round===round).map(r=>r.session).filter(Boolean))).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
- const matches=rows.filter(r=>filter.trim().toLowerCase().split(/\s+/).every(term=>[r.name,r.division,r.gender,r.session,r.round].join(" ").toLowerCase().includes(term))&&(round==="All"||r.round===round)&&(wave==="All"||r.session===wave)&&(arrival==="All"||(arrival==="Not Checked In"?!r.checked_in_at:arrival==="Waiver Review"?r.waiver!=="Verified":!!r.checked_in_at)));
+ const needsFollow=(r:Row)=>r.desk_status==="Follow Up"||r.desk_status==="Hold";
+ const needsAction=(r:Row)=>needsFollow(r)||(!r.checked_in_at&&arrivalInfo(r,event!).flags.length>0);
+ const matches=rows.filter(r=>filter.trim().toLowerCase().split(/\s+/).every(term=>[r.name,r.division,r.gender,r.session,r.round,r.desk_note,r.round!=="ASCL Only"&&r.ascl==="Yes"?"ASCL + Brawn":""].join(" ").toLowerCase().includes(term))&&(round==="All"||r.round===round)&&(wave==="All"||r.session===wave)&&(arrival==="All"||(arrival==="Needs Action"?needsAction(r):arrival==="Follow Up"?needsFollow(r):arrival==="Manual Adds"?r.source_key.startsWith("manual:"):arrival==="ASCL + Brawn"?r.ascl==="Yes"&&r.round!=="ASCL Only":arrival==="Resolved"?r.desk_status==="Resolved":arrival==="Not Checked In"?!r.checked_in_at:arrival==="Waiver Review"?r.waiver!=="Verified":!!r.checked_in_at)));
  function pick(r:Row){
   searchRef.current?.blur();setShowAdd(false);setSelected(r);setNotice("");
   requestAnimationFrame(()=>document.querySelector(".checkin-editor")?.scrollIntoView({block:"start"}));
@@ -187,12 +190,14 @@ function Board({token,admin}:{token:string;admin:boolean}){
  <progress aria-label="Check-in progress" value={arrived} max={Math.max(rows.length,1)}/>
  {offline&&<p className="checkin-notice" role="alert">Offline. Use one desk. Ready competitors can be saved on this device. Registration edits and waiver changes need a connection. Keep this page open until all pending items sync.</p>}
  <div className="checkin-searchline"><label className="score-field">Find Competitor<input ref={searchRef} type="search" autoComplete="off" value={filter} onChange={e=>{setFilter(e.target.value);setSelected(null);setNotice("")}} onKeyDown={e=>{if(e.key==="ArrowDown"&&matches.length){e.preventDefault();document.querySelector<HTMLButtonElement>(".checkin-person:not(:disabled)")?.focus()}if(e.key==="Enter"&&!e.repeat&&!e.nativeEvent.isComposing&&filter.trim()&&matches.length===1&&!pendingIds.has(matches[0].id)&&!busy){e.preventDefault();if((e.ctrlKey||e.metaKey)&&!selected&&!showAdd)void arrive(matches[0]);else pick(matches[0])}}} placeholder="Search name, category, or wave"/></label><button className="btn" type="button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>Filters{round!=="All"||wave!=="All"||arrival!=="All"?" •":""}</button></div>
- {filtersOpen&&<div className="checkin-filters"><label className="score-field">Round<select value={round} onChange={e=>{setRound(e.target.value);setWave("All")}}>{["All",...rounds].map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Session / Wave<select value={wave} onChange={e=>setWave(e.target.value)}>{["All",...waveOptions].map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Status<select value={arrival} onChange={e=>setArrival(e.target.value)}>{["All","Not Checked In","Checked In","Waiver Review"].map(v=><option key={v}>{v}</option>)}</select></label><button type="button" className="btn" onClick={()=>{setRound("All");setWave("All");setArrival("All");setFilter("")}}>Clear Filters</button></div>}
+ {!selected&&!showAdd&&<div className="desk-actions"><button className="btn primary" disabled={busy||offline||!!selected||showAdd} onClick={()=>{setSelected(null);setShowAdd(true);requestAnimationFrame(()=>document.querySelector(".checkin-editor")?.scrollIntoView({block:"start"}))}}>Add Competitor</button>
+ {(["Needs Action","Follow Up","Manual Adds"] as const).map(status=><button type="button" key={status} className="btn" aria-pressed={arrival===status} onClick={()=>{setFilter("");setWave("All");setRound("All");setArrival(arrival===status?"All":status)}}>{status} ({rows.filter(r=>status==="Needs Action"?needsAction(r):status==="Follow Up"?needsFollow(r):r.source_key.startsWith("manual:")).length})</button>)}</div>}
+ {filtersOpen&&<div className="checkin-filters"><label className="score-field">Round<select value={round} onChange={e=>{setRound(e.target.value);setWave("All")}}>{["All",...rounds].map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Session / Wave<select value={wave} onChange={e=>setWave(e.target.value)}>{["All",...waveOptions].map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Status<select value={arrival} onChange={e=>setArrival(e.target.value)}>{["All","Not Checked In","Checked In","Waiver Review","Needs Action","Follow Up","Manual Adds","ASCL + Brawn","Resolved"].map(v=><option key={v}>{v}</option>)}</select></label><button type="button" className="btn" onClick={()=>{setRound("All");setWave("All");setArrival("All");setFilter("")}}>Clear Filters</button></div>}
  {notice&&!selected&&<p role="status" className="checkin-notice">{notice}</p>}
  {!selected&&!showAdd&&<p className="quick-hint">Confirm the wave. If ready, give the items shown and select <b>Check In</b>. For changes, select the name. Hold payment questions for the lead.</p>}
  {!selected&&!showAdd&&<small>/ Search · Up or Down Choose · Enter Details · Ctrl or Cmd + Enter Check In (one match)</small>}
  {lastSync&&<small>Last import this session · {lastSync}</small>}
- <div className="checkin-roster-actions"><span className="small">{matches.length} competitors</span><button className="btn" disabled={busy} onClick={()=>void run(refreshRows)}>Refresh Roster</button>{admin&&<button className="btn" disabled={busy||!!selected||showAdd||pendingIds.size>0} onClick={()=>{chooseView("setup");requestAnimationFrame(()=>document.querySelector(".checkin-import")?.scrollIntoView({block:"start"}))}}>Sync Sheet</button>}<button className="btn" disabled={busy} onClick={()=>{setSelected(null);setShowAdd(true);requestAnimationFrame(()=>document.querySelector(".checkin-editor")?.scrollIntoView({block:"start"}))}}>Add Competitor</button></div>
+ <div className="checkin-roster-actions"><span className="small">{matches.length} competitors</span><button className="btn" disabled={busy} onClick={()=>void run(refreshRows)}>Refresh Roster</button>{admin&&<button className="btn" disabled={busy||!!selected||showAdd||pendingIds.size>0} onClick={()=>{chooseView("setup");requestAnimationFrame(()=>document.querySelector(".checkin-import")?.scrollIntoView({block:"start"}))}}>Sync Sheet</button>}</div>
  </section>
  <div className={"checkin-workspace"+(selected||showAdd?" editing":"")}><section className="score-panel checkin-results" aria-label="Competitors" onKeyDown={e=>{
  if(e.target instanceof HTMLButtonElement){
@@ -211,13 +216,13 @@ function Board({token,admin}:{token:string;admin:boolean}){
  const done=!!r.checked_in_at;
  return <div className="arrival-row" key={r.id}>
  <button type="button" className={"checkin-person"+(selected?.id===r.id?" selected":"")} disabled={busy||waiting} onClick={()=>pick(r)}>
- <div><strong>{r.name}</strong><span>{[r.round,r.division,r.gender,r.session].filter(Boolean).join(" · ")}</span>
+ <div><strong>{r.name}</strong>{(needsFollow(r)||r.desk_note)&&<span className="desk-flag">{r.desk_status==="None"?"Note":r.desk_status} · {r.desk_note}</span>}<span>{[r.ascl==="Yes"&&r.round!=="ASCL Only"?"ASCL + Brawn":r.round,r.division,r.gender,r.session].filter(Boolean).join(" · ")}</span>
  {!done&&!waiting&&<span className="arrival-kit">{kit}</span>}</div>
  <div><span className={"checkin-tag "+(done||!flags.length?"ok":"warn")}>{waiting?"Pending Sync":done?"Checked In":flags.length?(r.waiver==="Verified"?"Review":waiverLabels[r.waiver]):"Ready"}</span><span className="small">Details</span></div></button>
  {!waiting&&!done&&!selected&&!showAdd&&<button type="button" className="btn primary arrival-action" aria-label={(offline?"Save Offline":"Check In")+" · "+r.name} onClick={e=>{if(e.detail<2)void arrive(r)}} disabled={busy}>{offline?"Save Offline":"Check In"}</button>}
  </div>}):<div className="checkin-empty"><p>{rows.length?"No matching competitors.":"No competitors yet."}</p>{!rows.length&&admin&&<button className="btn primary" onClick={()=>chooseView("setup")}>Import Registration Sheet</button>}</div>}
  </section>
- {(selected||showAdd)&&<section className="score-panel checkin-editor" aria-label="Competitor details">{selected&&notice&&<p role="status" className="checkin-notice">{notice}</p>}{showAdd?<ManualAdd busy={busy} onSave={add} onClose={closePerson}/>:selected?<Person token={token} latest={rows.find(r=>r.id===selected.id)||selected} key={selected.id+":"+selected.revision} row={selected} event={event} offline={offline} busy={busy||pendingIds.has(selected.id)} onSave={saveRow} onClose={closePerson}/>:null}</section>}</div>
+ {(selected||showAdd)&&<section className="score-panel checkin-editor" aria-label="Competitor details">{selected&&notice&&<p role="status" className="checkin-notice">{notice}</p>}{showAdd?<ManualAdd rows={rows} seed={filter.trim()} busy={busy||offline} onSave={add} onClose={closePerson}/>:selected?<Person token={token} latest={rows.find(r=>r.id===selected.id)||selected} key={selected.id+":"+selected.revision} row={selected} event={event} offline={offline} busy={busy||pendingIds.has(selected.id)} onSave={saveRow} onClose={closePerson}/>:null}</section>}</div>
  {review&&<ArrivalReview row={review} event={event} onClose={()=>setReviewId(null)} onEdit={()=>{setReviewId(null);pick(review)}} onReady={()=>void arrive(review)}/>}
  <p className="small checkin-policyline">Finals spectator fee: {money(event.spectator_fee)}. Brawn competitors receive a free finals wristband. <a href={waiverURL} target="_blank" rel="noreferrer">Waiver</a> (valid 2 years).</p>
  </>}
@@ -230,20 +235,45 @@ function EventFields({config,setConfig}:{config:Omit<EventConfig,"id">;setConfig
 function EntryFields({entry,onChange}:{entry:Entry;onChange:(p:Partial<Entry>)=>void}){
  return <div className="checkin-fields"><label className="score-field wide">Competitor Name<input required maxLength={120} value={entry.name} onChange={e=>onChange({name:e.target.value})}/></label><label className="score-field">Round<select value={entry.round} onChange={e=>{const round=e.target.value as Round;onChange({round,...(round==="ASCL Only"?{ascl:"Yes",session:"Wave 1 (ASCL)"}:round==="Open"?{session:"Open Qualifiers"}:{session:""})})}}>{rounds.map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Session / Wave<input list="checkin-sessions" value={entry.session} maxLength={80} onChange={e=>onChange({session:e.target.value})} placeholder={entry.round==="Open"?"Open Qualifiers":"Wave 1, 2, or 3"}/><datalist id="checkin-sessions">{["Wave 1","Wave 2","Wave 3","Open Qualifiers","Open Finals","Wave 1 (ASCL)"].map(v=><option key={v} value={v}/>)}</datalist></label><label className="score-field">Division<input list="checkin-divisions" maxLength={80} value={entry.division} onChange={e=>onChange({division:e.target.value})}/><datalist id="checkin-divisions">{["Recreational","Beginner","Intermediate","Advanced","Open","Master's","Youth 9 & Under","Youth 10–14","Youth"].map(v=><option key={v} value={v}/>)}</datalist></label><label className="score-field">Gender Category<input maxLength={40} value={entry.gender} onChange={e=>onChange({gender:e.target.value})} list="checkin-gender"/><datalist id="checkin-gender">{["Men","Women","Combined","Boys","Girls"].map(v=><option key={v} value={v}/>)}</datalist></label><label className="score-field">Age Group<select value={entry.age_group} onChange={e=>onChange({age_group:e.target.value as Entry["age_group"]})}>{["Unknown","Under 18","18+"].map(v=><option key={v}>{v}</option>)}</select></label>{entry.round!=="ASCL Only"&&<label className="score-field">ASCL in Addition to Brawn<select value={entry.ascl} onChange={e=>onChange({ascl:e.target.value as Entry["ascl"]})}>{["Unknown","No","Yes"].map(v=><option key={v}>{v}</option>)}</select></label>}<label className="score-field">Date Registered<input type="date" value={entry.registered_on||""} onChange={e=>onChange({registered_on:e.target.value})}/></label><label className="score-field">Shirt Size<input maxLength={30} value={entry.shirt_size} onChange={e=>onChange({shirt_size:e.target.value})} placeholder="S, M, L, XL, etc."/></label><label className="score-field wide">Shirt Eligibility<select value={entry.shirt_eligibility} onChange={e=>onChange({shirt_eligibility:e.target.value as Entry["shirt_eligibility"]})}>{["By Date","Eligible","Not Eligible"].map(v=><option key={v}>{v}</option>)}</select></label></div>
 }
-function ManualAdd({busy,onSave,onClose}:{busy:boolean;onSave:(r:Entry)=>Promise<void>;onClose:()=>void}){
- const [entry,setEntry]=useState<Entry>(emptyEntry());
- return <form className="checkin-form" onSubmit={e=>{e.preventDefault();void onSave(entry)}}><h2>New Competitor</h2><p className="small">Use this for walk-ins, ASCL-only registrations, or missing entries. Do not enter contact information.</p><EntryFields entry={entry} onChange={p=>setEntry(v=>({...v,...p}))}/><div className="link-row"><button className="btn primary" type="submit" disabled={busy||!entry.name.trim()}>Add Competitor</button><button className="btn" type="button" onClick={onClose}>Cancel</button></div></form>
+function DeskNote({entry,change,checked=false}:{entry:Entry;change:(v:Partial<Entry>)=>void;checked?:boolean}){
+ const note=entry.desk_note||"";
+ return <div className="desk-note"><label className="score-field">Staff Note<textarea rows={2} maxLength={300} placeholder="What happened? What still needs doing?" value={note} onChange={e=>change({desk_note:e.target.value,...(!entry.desk_status||entry.desk_status==="None"?{desk_status:"Follow Up" as const}:{})})}/></label>
+ <div className="desk-actions">{["Missing from Squarespace","Confirmation emailed","Parent’s name on order","Day before","Day of","Payment unclear"].map(tag=><button className="btn" type="button" key={tag} disabled={note.includes(tag)||note.length+tag.length+2>300} onClick={()=>change({desk_note:[note,tag].filter(Boolean).join(". "),desk_status:!checked&&(entry.desk_status==="Hold"||tag==="Payment unclear"||tag==="Parent’s name on order")?"Hold":"Follow Up"})}>{tag}</button>)}</div>
+ <small>Keep contact information, receipts, and payment details out of notes.</small>
+ <label className="score-field">Next Step<select value={entry.desk_status||"None"} onChange={e=>change({desk_status:e.target.value as Entry["desk_status"]})}><option value="None">No action needed</option><option value="Follow Up">Follow up later</option>{!checked&&<option value="Hold">Hold check-in</option>}<option value="Resolved">Resolved</option></select></label>
+ <small>Hold for unclear payment or identity. Follow up later lets a cleared climber check in.</small></div>
+}
+function ManualAdd({busy,onSave,onClose,rows,seed}:{busy:boolean;rows:Row[];seed:string;onSave:(r:Entry)=>Promise<void>;onClose:()=>void}){
+ const [entry,setEntry]=useState<Entry>({...emptyEntry(),name:seed.slice(0,120),desk_status:"Follow Up"});
+ const change=(patch:Partial<Entry>)=>setEntry(v=>({...v,...patch}));
+ const duplicates=rows.filter(r=>r.name.trim().toLowerCase()===entry.name.trim().toLowerCase());
+ const kind=entry.round==="Citizens"&&entry.ascl==="Yes"?"ASCL + Brawn":entry.round;
+ return <form className="checkin-form" onSubmit={e=>{e.preventDefault();void onSave(entry)}}><div className="checkin-toolbar"><h2>Add Competitor</h2><button className="btn" type="button" onClick={onClose}>Cancel</button></div>
+ <label className="score-field">Climber’s Name<input required maxLength={120} value={entry.name} onChange={e=>change({name:e.target.value,distinct_climber:false})}/></label>
+ <small>Use the child’s name. If the order is under a parent, search for that order first and correct the existing entry.</small>
+ {!!duplicates.length&&<div className="score-warning">Already listed · {duplicates.map(r=>[r.round,r.session,r.division].join(" ")).join(", ")}<label className="checkin-checkbox"><input type="checkbox" checked={!!entry.distinct_climber} onChange={e=>change({distinct_climber:e.target.checked})}/>I confirmed this is a separate registration.</label></div>}
+ <div className="desk-actions">{(["Citizens","ASCL Only","ASCL + Brawn","Open"] as const).map(k=><button type="button" className="btn" key={k} aria-pressed={kind===k} onClick={()=>change({round:k==="ASCL + Brawn"?"Citizens":k,ascl:k.startsWith("ASCL")?"Yes":"No",session:k==="ASCL Only"?"Wave 1 (ASCL)":k==="ASCL + Brawn"?"Wave 1":k==="Open"?"Open Qualifiers":"",division:k==="Open"?"Open":"",age_group:"Unknown"})}>{k}</button>)}</div>
+ <div className="checkin-fields">
+ {entry.round==="Citizens"&&<><label className="score-field">Wave<select value={entry.session} onChange={e=>change({session:e.target.value})}><option value="">Check later</option>{["Wave 1","Wave 2","Wave 3"].map(v=><option key={v}>{v}</option>)}</select></label>
+ <label className="score-field">Bracket<select value={entry.division} onChange={e=>change({division:e.target.value})}><option value="">Check later</option>{["Youth 9 & Under","Youth 10–14","Youth","Beginner","Intermediate","Advanced","Master’s","Recreational"].map(v=><option key={v}>{v}</option>)}</select></label></>}
+ {entry.round!=="ASCL Only"&&<label className="score-field">Kid / Adult{!needsAge(entry)?" (optional)":""}<select value={entry.age_group} onChange={e=>change({age_group:e.target.value as Entry["age_group"]})}><option value="Unknown">Unknown</option><option value="Under 18">Kid (under 18)</option><option value="18+">Adult</option></select></label>}
+ <label className="score-field">Shirt Size<input maxLength={30} value={entry.shirt_size} onChange={e=>change({shirt_size:e.target.value})}/></label>
+ <label className="score-field">Gender Category<input maxLength={40} value={entry.gender} onChange={e=>change({gender:e.target.value})}/></label>
+ <label className="score-field">Registration Date<input type="date" value={entry.registered_on} onChange={e=>change({registered_on:e.target.value})}/></label></div>
+ <DeskNote entry={entry} change={change}/>
+ <button className="btn primary" type="submit" disabled={busy||!entry.name.trim()||!!duplicates.length&&!entry.distinct_climber}>Save to Roster</button></form>
 }
 function Person({row,event,busy,onSave,onClose,offline,token,latest}:{token:string;latest:Row;offline:boolean;row:Row;event:EventConfig;busy:boolean;onSave:(r:Row,checked:boolean)=>Promise<void>;onClose:()=>void}){
  const [draft,setDraft]=useState<Row>({...row,registered_on:row.registered_on||""});const status=shirtStatus(draft,event);const checked=!!row.checked_in_at;
  const [edit,setEdit]=useState(false);const [undo,setUndo]=useState(false);
- const update=(p:Partial<Row>)=>setDraft(v=>({...v,...p}));
+ const update=(p:Partial<Row>)=>setDraft(v=>({...v,...p,...(p.name!==undefined&&p.name!==v.name?{waiver:"Unverified" as const}:{})}));
  const waiverOnly=(Object.keys(row) as (keyof Row)[]).every(k=>["waiver","updated_at","revision"].includes(k)||row[k]===latest[k]);
  const stale=latest.revision>draft.revision&&!waiverOnly;
  useEffect(()=>{
   if(waiverOnly&&latest.revision>draft.revision)setDraft(old=>({...old,waiver:latest.waiver,revision:latest.revision,updated_at:latest.updated_at}));
  },[latest,waiverOnly,draft.revision]);
- const can=eligibleToCheckIn(draft)&&(checked||draft.round!=="Citizens"||!!draft.division.trim())&&!stale&&draft.revision===latest.revision;
+ const renamed=draft.name.trim()!==row.name;
+ const can=!renamed&&eligibleToCheckIn(draft)&&(checked||draft.round!=="Citizens"||!!draft.division.trim())&&!stale&&draft.revision===latest.revision;
  const [giveShirt,setGiveShirt]=useState<boolean|null>(null);
  const [giveBand,setGiveBand]=useState<boolean|null>(null);
  const panel=useRef<HTMLFormElement>(null);
@@ -257,6 +287,8 @@ function Person({row,event,busy,onSave,onClose,offline,token,latest}:{token:stri
  const issueBand=band;
  const pending=busy||offline||stale;
  const problems=[
+  renamed?"Save the corrected name, then verify the climber’s waiver":false,
+  draft.desk_status==="Hold"?"Resolve the hold in Staff Notes":false,
   draft.waiver!=="Verified"?"Verify "+(draft.age_group==="Under 18"?"the guardian waiver":"the waiver")+" in RGP":false,
   needsAge(draft)&&draft.age_group==="Unknown"?"confirm age group":false,
   draft.age_group==="Under 18"&&draft.round!=="ASCL Only"&&draft.ascl==="Unknown"?"confirm ASCL participation":false,
@@ -277,6 +309,10 @@ function Person({row,event,busy,onSave,onClose,offline,token,latest}:{token:stri
  }}>
  <div className="checkin-toolbar"><h2>{row.name}</h2><button className="btn" type="button" onClick={onClose} disabled={busy}>Back to Roster</button></div>
  <p className="small">{[draft.round,draft.division,draft.gender,draft.session].filter(Boolean).join(" · ")}</p>
+ <details className="quick-more" open={row.desk_status==="Hold"||undefined}><summary>Staff Notes &amp; Name Correction{row.desk_status&&row.desk_status!=="None"?" · "+row.desk_status:""}</summary>
+ {!checked&&<label className="score-field">Climber’s Name (if the order lists a parent)<input value={draft.name} maxLength={120} onChange={e=>update({name:e.target.value,waiver:"Unverified"})}/><small>Saving a different name requires a new waiver check in RGP.</small></label>}
+ <DeskNote entry={draft} change={update} checked={checked}/>
+ <button type="button" className="btn" disabled={pending||!draft.name.trim()||checked&&!can} onClick={()=>void onSave({...draft,waiver:renamed?"Unverified":draft.waiver,shirt_received:row.shirt_received,wristband:row.wristband},checked)}>Save Details &amp; Note</button></details>
  <div className="desk-waiver" role="status"><strong>Waiver · {waiverLabels[draft.waiver]}</strong>{draft.waiver!=="Verified"&&<span>Desk 2 can confirm in RGP. This updates automatically online.</span>}</div>
  <div className="quick-kit">
  <div><label className="quick-size">T-Shirt Size<input aria-label="T-Shirt Size" maxLength={30} value={draft.shirt_size} placeholder="Size?" disabled={busy} onChange={e=>update({shirt_size:e.target.value})}/></label>
