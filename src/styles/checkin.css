@@ -191,3 +191,6 @@
 .arrival-review textarea{width:100%;box-sizing:border-box;padding:.6rem;resize:vertical;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 [data-theme="light"] :is(.here-warning,.arrival-review textarea,.checkin .desk-flag,.arrival-row .checkin-tag.warn){color:#704b00}
 @media(max-width:560px){.here-top .btn{width:100%}.arrival-review{padding:.85rem}.here-kit label{font-size:.85rem;padding:.45rem}}
+.waiver-desk .desk-update{display:grid;gap:.3rem;overflow-wrap:anywhere;white-space:normal}
+.waiver-desk .checkin-person>div:first-child .desk-update,.waiver-desk .checkin-person>div:first-child .desk-flag{opacity:1}
+.waiver-desk .desk-flag{font-weight:600}

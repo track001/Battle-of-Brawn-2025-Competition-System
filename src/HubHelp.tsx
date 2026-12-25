@@ -2,7 +2,7 @@ import React from "react";
 import { CONTACT } from "./config/constants";
 import "./styles/hub-help.css";
 
-const version = "v2.23.0";
+const version = "v2.23.1";
 
 export default function HubHelp({route}:{route:string}) {
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -60,7 +60,7 @@ export default function HubHelp({route}:{route:string}) {
             <ol>
               <li>Find the climber in RGP and the Hub. For minors, check the guardian waiver.</li>
               <li>No waiver? Select <b>Needs Waiver</b>. Once they start signing, select <b>Filling Out Today</b>.</li>
-              <li>Once RGP shows a valid waiver, choose <b>Good</b>. Desk 1 updates automatically online.</li>
+              <li>Once RGP shows a valid waiver, choose <b>Good</b>. Desk 1 updates automatically online. Desk 2 shows arrival times and staff notes next to the climber’s name.</li>
             </ol>
           </article>
         </section>

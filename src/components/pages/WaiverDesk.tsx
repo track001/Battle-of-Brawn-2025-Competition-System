@@ -5,6 +5,13 @@ import {checkinRequest} from "../../lib/checkinApi";
 export const waiverLabels:Record<Row["waiver"],string>={Verified:"Good",Unverified:"Check RGP",Missing:"Needs Waiver",Expired:"Expired","Filling Out":"Filling Out Today"};
 const states:Row["waiver"][]=["Verified","Filling Out","Missing","Expired","Unverified"];
 const keys=["G","F","N","E","U"];
+function DeskUpdate({row}:{row:Row}){
+ const at=row.arrived_at||row.checked_in_at;
+ return <span className="desk-update">
+ {at&&<b>{row.checked_in_at?"Checked in":"Here"} · {new Date(at).toLocaleTimeString("en-US",{timeZone:"America/Denver",hour:"numeric",minute:"2-digit"})} MT</b>}
+ {((row.desk_status&&row.desk_status!=="None")||row.desk_note)&&<span className="desk-flag">{row.desk_status&&row.desk_status!=="None"?row.desk_status:"Staff note"}{row.desk_note?" · "+row.desk_note:""}</span>}
+ </span>
+}
 export function WaiverDesk({rows,onStatus,disabled}:{rows:Row[];disabled:boolean;onStatus:(row:Row,w:Row["waiver"])=>Promise<boolean>}){
  const [query,setQuery]=useState("");
  const [all,setAll]=useState(false);
@@ -30,7 +37,7 @@ export function WaiverDesk({rows,onStatus,disabled}:{rows:Row[];disabled:boolean
   if(i!==-1){e.preventDefault();void save(states[i])}
  }}>
  <h3>{current.name}</h3><p>{[current.round,current.division,current.session].filter(Boolean).join(" · ")}</p>
- <p>Waiver · <strong>{waiverLabels[current.waiver]}</strong></p>
+ <div aria-live="polite"><DeskUpdate row={current}/></div><p>Waiver · <strong>{waiverLabels[current.waiver]}</strong></p>
  {current.checked_in_at?<p>Already checked in.</p>:<div className="waiver-actions">{states.map((w,i)=><button className={"btn "+(i===0?"primary":"")} key={w} disabled={disabled||current.waiver===w} onClick={()=>void save(w)}><kbd>{keys[i]}</kbd> {w==="Verified"?"Good · Verified in RGP":waiverLabels[w]}</button>)}</div>}
  <button className="btn" onClick={close} disabled={disabled&&navigator.onLine}>Back to Search (Esc)</button>
  </div>:<>
@@ -41,7 +48,7 @@ export function WaiverDesk({rows,onStatus,disabled}:{rows:Row[];disabled:boolean
  <label className="checkin-checkbox"><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Include Good Waivers</label>
  <p className="small">{matches.length} matches. Search includes verified names. Press Enter for one match, then G for Good, F for Filling Out Today, or N for Needs Waiver.</p>
  <div className="waiver-list" onKeyDown={e=>{if(e.target instanceof HTMLButtonElement&&["ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();const next=e.key==="ArrowUp"?e.target.previousElementSibling:e.target.nextElementSibling;if(next instanceof HTMLButtonElement)next.focus();else if(e.key==="ArrowUp")search.current?.focus()}}}>
- {matches.map(r=><button key={r.id} className="checkin-person" onClick={()=>choose(r.id)}><div><strong>{r.name}</strong><span>{[r.division,r.session].filter(Boolean).join(" · ")}</span></div><span>{waiverLabels[r.waiver]}</span></button>)}
+ {matches.map(r=><button key={r.id} className="checkin-person" onClick={()=>choose(r.id)}><div><strong>{r.name}</strong><span>{[r.division,r.session].filter(Boolean).join(" · ")}</span><DeskUpdate row={r}/></div><span>{waiverLabels[r.waiver]}</span></button>)}
  </div></>}
  </section>
 }

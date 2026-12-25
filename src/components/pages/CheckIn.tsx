@@ -57,7 +57,7 @@ function ArrivalReview({row,event,duplicates,onExit,onCommit,offline}:{row:Row;e
  return <dialog className="arrival-review" ref={dialog} aria-labelledby="review-title" onCancel={e=>{e.preventDefault();leave(false)}}>
  <div className="checkin-toolbar"><strong>{row.checked_in_at?"Checked in":offline&&!isHere(row)?"Arrival queued":"Here"} · {row.name}</strong><button className="btn" disabled={saving} onClick={()=>leave(false)}>Close</button></div>
  <p>{[row.round,row.division,row.session].filter(Boolean).join(" · ")}</p>
- <h2 id="review-title">Handouts</h2>
+ <p aria-live="polite"><strong>Waiver · {waiverLabels[row.waiver]}</strong></p><h2 id="review-title">Handouts</h2>
  <div className="here-kit">
  <label><input type="checkbox" checked={row.shirt_received||(!hold&&shirt&&giveShirt)} disabled={saving||hold||!shirt||row.shirt_received||offline||changed} onChange={e=>setShirt(e.target.checked)}/>Shirt {row.shirt_size||"· no size"}<small>{row.shirt_received?"Already given":!shirt?"Check details":hold?"Wait":"Given"}</small></label>
  <label><input type="checkbox" checked={row.wristband||(!hold&&free&&giveBand)} disabled={saving||hold||!free||row.wristband||offline||changed} onChange={e=>setBand(e.target.checked)}/>Wristband<small>{row.wristband?"Already given":!free?"Check admission":hold?"Wait":"Given"}</small></label></div>
