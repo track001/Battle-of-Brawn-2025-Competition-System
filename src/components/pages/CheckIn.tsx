@@ -31,7 +31,7 @@ function arrivalInfo(r:Row,event:EventConfig){
 }
 function ArrivalReview({row,event,onClose,onEdit,onReady}:{row:Row;event:EventConfig;onClose:()=>void;onEdit:()=>void;onReady:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null);
- useEffect(()=>{const el=dialog.current!;el.showModal();return ()=>el.close()},[]);
+ useEffect(()=>{const el=dialog.current! as HTMLDialogElement & {showModal():void;close():void};el.showModal();return ()=>el.close()},[]);
  const {flags,kit}=arrivalInfo(row,event);
  return <dialog className="arrival-review" ref={dialog} aria-labelledby="review-title" onCancel={onClose}>
  <h2 id="review-title">{flags.length?"Review before check-in":"Ready to check in"}</h2>
