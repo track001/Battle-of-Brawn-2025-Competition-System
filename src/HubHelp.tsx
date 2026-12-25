@@ -2,7 +2,7 @@ import React from "react";
 import { CONTACT } from "./config/constants";
 import "./styles/hub-help.css";
 
-const version = "v2.20.1";
+const version = "v2.21.0";
 
 export default function HubHelp({route}:{route:string}) {
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -36,7 +36,7 @@ export default function HubHelp({route}:{route:string}) {
     <details className="hub-release">
       <summary><strong>{version}</strong> What’s New &amp; Staff Instructions</summary>
       <div className="shift-guide">
-        <p className="guide-start"><b>Layout</b> · Instructions now use the full width of each section and wrap to fit smaller screens.</p>
+        <p className="guide-start"><b>Faster Check-In</b> · Check in directly from the roster. A review window flags missing details before you save.</p>
         <p className="guide-start"><b>Usage &amp; Privacy</b> · The owner can review IP addresses, pages, and visit times for seven days. Pause counts in the footer.</p>
         <section className="shift-steps" aria-label="Check-in instructions">
           <article>
@@ -51,8 +51,8 @@ export default function HubHelp({route}:{route:string}) {
             <h3>Desk 1 · Check In Climbers</h3>
             <ol>
               <li>Ask for the climber’s name and confirm their wave.</li>
-              <li>Check the waiver status. If it doesn’t say <b>Good</b>, ask Desk 2 to verify it before you continue.</li>
-              <li>Hand out the items shown. Clear any box that doesn’t apply, then select <b>Check In</b>.</li>
+              <li>If a row needs review, select <b>Check In</b> to see what’s missing. Desk 2 can clear waivers in RGP.</li>
+              <li>For a ready climber, hand out the listed items and select <b>Check In</b>. Select the name to change a size or skip an item.</li>
             </ol>
           </article>
           <article>
@@ -74,7 +74,7 @@ export default function HubHelp({route}:{route:string}) {
             <p>Wait for a connection to change waivers. If a record needs review, compare handouts with the other desk before clearing the local copy.</p>
           </details>
           <details><summary>Keyboard Shortcuts</summary>
-            <p><b>Desk 1</b> · Press / to search. Use the arrow keys and Enter to open a name. S toggles the shirt and W toggles a free band. Press Enter to check in, or Ctrl or Cmd + Enter after edits.</p>
+            <p><b>Desk 1</b> · Press / to search. With one match, Ctrl or Cmd + Enter checks in or shows what needs review. Use the arrow keys and Enter to open a name. S toggles the shirt and W toggles a free band. Press Enter to check in, or Ctrl or Cmd + Enter after edits.</p>
             <p><b>Desk 2</b> · Open a name first. G confirms a valid waiver, F means filling it out today, and N means a waiver is needed. Esc goes back.</p>
           </details>
           <details><summary>Prepare the Roster</summary>

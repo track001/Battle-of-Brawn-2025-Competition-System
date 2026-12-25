@@ -10,7 +10,38 @@ type Access={google_sub:string;email:string;status:string;requested_at:string};
 const err=(e:unknown)=>e instanceof TypeError||e instanceof DOMException?"Connection interrupted. Save status unknown. Refresh the roster before retrying or issuing items again.":e instanceof Error?e.message:"Request failed. Try again.";
 const waiverURL="https://app.rockgympro.com/waiver/esign/sportclimbingcenterco/fc31702e-7c9a-481c-9c61-2a46b825a6b2";
 const money=(n:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
-function Header(){return <header className="directory-header"><h1>Competitor Check-In</h1><p>Use Desk 1 for arrivals. Use Desk 2 to check waivers in RGP before the event or while the line moves.</p></header>}
+function arrivalInfo(r:Row,event:EventConfig){
+ const status=shirtStatus(r,event);
+ const size=(r.shirt_size||"").trim();
+ const sized=!!size&&!/^(n\/?a|none|no|unknown|-+)$/i.test(size);
+ const free=r.round!=="ASCL Only"||event.ascl_finals==="free";
+ const shirt=status==="Eligible"&&sized;
+ const flags:string[]=[];
+ if(r.waiver!=="Verified")flags.push(waiverLabels[r.waiver]+" · Ask Desk 2 to verify the "+(r.age_group==="Under 18"?"guardian ":"")+"waiver in RGP.");
+ if(r.round==="Citizens"&&!r.division.trim())flags.push("Confirm the bracket.");
+ if(r.round==="Citizens"&&!r.session.trim())flags.push("Confirm the wave.");
+ if(needsAge(r)&&r.age_group==="Unknown")flags.push("Confirm the age group.");
+ if(r.age_group==="Under 18"&&r.round!=="ASCL Only"&&r.ascl==="Unknown")flags.push("Ask if they’re also competing in ASCL.");
+ if(r.shirt_received||r.wristband)flags.push("Check previous handouts before giving anything else.");
+ if(!r.shirt_received&&status==="Review")flags.push("Shirt eligibility is unclear. Confirm with the lead or leave the shirt unchecked.");
+ if(!r.shirt_received&&!sized&&status!=="Not Eligible"&&r.round!=="ASCL Only")flags.push("Ask for a shirt size or leave the shirt unchecked.");
+ if(!free&&!r.wristband&&event.ascl_finals==="confirm")flags.push("Ask the lead about finals admission before giving a band.");
+ const kit=[r.shirt_received?"Shirt already given":status==="Not Eligible"?"No shirt":(sized?"Shirt "+size:"Shirt size unknown")+(status==="Review"?" · confirm eligibility":""),r.wristband?"Band already given":free?"Free wristband":event.ascl_finals==="paid"?"No free band":"Confirm band"].join(" · ");
+ return {flags,kit,shirt,free};
+}
+function ArrivalReview({row,event,onClose,onEdit,onReady}:{row:Row;event:EventConfig;onClose:()=>void;onEdit:()=>void;onReady:()=>void}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{const el=dialog.current!;el.showModal();return ()=>el.close()},[]);
+ const {flags,kit}=arrivalInfo(row,event);
+ return <dialog className="arrival-review" ref={dialog} aria-labelledby="review-title" onCancel={onClose}>
+ <h2 id="review-title">{flags.length?"Review before check-in":"Ready to check in"}</h2>
+ <strong>{row.name}</strong><p>{[row.division,row.session,kit].filter(Boolean).join(" · ")}</p>
+ <div aria-live="polite">{flags.length?<ul>{flags.map(f=><li key={f}>{f}</li>)}</ul>:<p>Review complete. Give the items shown, then check in.</p>}</div>
+ <div className="link-row">{!flags.length&&<button className="btn primary" onClick={onReady}>Check In</button>}
+ <button className={flags.length?"btn primary":"btn"} onClick={onEdit}>Review Details</button>
+ <button className="btn" onClick={onClose}>Back to Roster</button></div></dialog>
+}
+function Header(){return <header className="directory-header"><h1>Competitor Check-In</h1><p>Desk 1 checks in climbers. Desk 2 verifies waivers in Rock Gym Pro (RGP).</p></header>}
 export default function CheckIn(){
  const [token,setToken]=useState(""),[role,setRole]=useState<Role>("none"),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);const google=useRef<HTMLDivElement>(null);
  async function authenticate(t:string){setBusy(true);setNotice("");try{const a=await checkinRequest<{role:Role}>(t,{action:"status"});setToken(t);setRole(a.role);if(a.role==="admin"||a.role==="staff")signedIn("check-in")}catch(e){setNotice(err(e))}finally{setBusy(false)}}
@@ -82,6 +113,19 @@ function Board({token,admin}:{token:string;admin:boolean}){
   searchRef.current?.blur();setShowAdd(false);setSelected(r);setNotice("");
   requestAnimationFrame(()=>document.querySelector(".checkin-editor")?.scrollIntoView({block:"start"}));
  }
+ const [reviewId,setReviewId]=useState<string|null>(null);
+ const review=rows.find(r=>r.id===reviewId&&!r.checked_in_at&&!pendingIds.has(r.id));
+ const lock=useRef(false);
+ async function arrive(r:Row){
+  if(!event||busy||lock.current||pendingIds.has(r.id)||selected||showAdd)return;
+  if(r.checked_in_at){pick(r);return}
+  const {flags,shirt,free}=arrivalInfo(r,event);
+  if(flags.length||!eligibleToCheckIn(r)){setReviewId(r.id);return}
+  setReviewId(null);
+  lock.current=true;
+  try{await saveRow({...r,shirt_received:shirt,wristband:free},true)}
+  finally{lock.current=false}
+ }
  const arrived=rows.filter(r=>r.checked_in_at).length;
  const pending=requests.filter(r=>r.status==="pending").length;
  function newEvent(){setCreating(true);setConfig({...defaultConfig});setView("setup");setSelected(null);setShowAdd(false);setNotice("")}
@@ -142,11 +186,11 @@ function Board({token,admin}:{token:string;admin:boolean}){
  <div className="checkin-progress"><div><strong>{arrived}<small> / {rows.length}</small></strong><span>Checked In</span></div><div><strong>{rows.length-arrived}</strong><span>Remaining</span></div><div><strong>{rows.filter(r=>r.waiver!=="Verified").length}</strong><span>Waiver Review</span></div></div>
  <progress aria-label="Check-in progress" value={arrived} max={Math.max(rows.length,1)}/>
  {offline&&<p className="checkin-notice" role="alert">Offline. Use one desk. Ready competitors can be saved on this device. Registration edits and waiver changes need a connection. Keep this page open until all pending items sync.</p>}
- <div className="checkin-searchline"><label className="score-field">Find Competitor<input ref={searchRef} type="search" autoComplete="off" value={filter} onChange={e=>{setFilter(e.target.value);setSelected(null);setNotice("")}} onKeyDown={e=>{if(e.key==="ArrowDown"&&matches.length){e.preventDefault();document.querySelector<HTMLButtonElement>(".checkin-person:not(:disabled)")?.focus()}if(e.key==="Enter"&&!e.repeat&&!e.nativeEvent.isComposing&&filter.trim()&&matches.length===1&&!pendingIds.has(matches[0].id)&&!busy){e.preventDefault();pick(matches[0])}}} placeholder="Search name, category, or wave"/></label><button className="btn" type="button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>Filters{round!=="All"||wave!=="All"||arrival!=="All"?" •":""}</button></div>
+ <div className="checkin-searchline"><label className="score-field">Find Competitor<input ref={searchRef} type="search" autoComplete="off" value={filter} onChange={e=>{setFilter(e.target.value);setSelected(null);setNotice("")}} onKeyDown={e=>{if(e.key==="ArrowDown"&&matches.length){e.preventDefault();document.querySelector<HTMLButtonElement>(".checkin-person:not(:disabled)")?.focus()}if(e.key==="Enter"&&!e.repeat&&!e.nativeEvent.isComposing&&filter.trim()&&matches.length===1&&!pendingIds.has(matches[0].id)&&!busy){e.preventDefault();if((e.ctrlKey||e.metaKey)&&!selected&&!showAdd)void arrive(matches[0]);else pick(matches[0])}}} placeholder="Search name, category, or wave"/></label><button className="btn" type="button" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>Filters{round!=="All"||wave!=="All"||arrival!=="All"?" •":""}</button></div>
  {filtersOpen&&<div className="checkin-filters"><label className="score-field">Round<select value={round} onChange={e=>{setRound(e.target.value);setWave("All")}}>{["All",...rounds].map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Session / Wave<select value={wave} onChange={e=>setWave(e.target.value)}>{["All",...waveOptions].map(v=><option key={v}>{v}</option>)}</select></label><label className="score-field">Status<select value={arrival} onChange={e=>setArrival(e.target.value)}>{["All","Not Checked In","Checked In","Waiver Review"].map(v=><option key={v}>{v}</option>)}</select></label><button type="button" className="btn" onClick={()=>{setRound("All");setWave("All");setArrival("All");setFilter("")}}>Clear Filters</button></div>}
  {notice&&!selected&&<p role="status" className="checkin-notice">{notice}</p>}
- {!selected&&!showAdd&&<p className="quick-hint">Press / to search. Use Up and Down to choose a name, then Enter to open it. {filter.trim()&&matches.length===1?"Enter opens this match.":""}</p>}
- {!selected&&!showAdd&&<p className="quick-hint">Payment or sign-up unclear? Check the order confirmation with the event lead before admitting. Don’t charge twice or add a duplicate.</p>}
+ {!selected&&!showAdd&&<p className="quick-hint">Confirm the wave. If ready, give the items shown and select <b>Check In</b>. For changes, select the name. Hold payment questions for the lead.</p>}
+ {!selected&&!showAdd&&<small>/ Search · Up or Down Choose · Enter Details · Ctrl or Cmd + Enter Check In (one match)</small>}
  {lastSync&&<small>Last import this session · {lastSync}</small>}
  <div className="checkin-roster-actions"><span className="small">{matches.length} competitors</span><button className="btn" disabled={busy} onClick={()=>void run(refreshRows)}>Refresh Roster</button>{admin&&<button className="btn" disabled={busy||!!selected||showAdd||pendingIds.size>0} onClick={()=>{chooseView("setup");requestAnimationFrame(()=>document.querySelector(".checkin-import")?.scrollIntoView({block:"start"}))}}>Sync Sheet</button>}<button className="btn" disabled={busy} onClick={()=>{setSelected(null);setShowAdd(true);requestAnimationFrame(()=>document.querySelector(".checkin-editor")?.scrollIntoView({block:"start"}))}}>Add Competitor</button></div>
  </section>
@@ -154,14 +198,27 @@ function Board({token,admin}:{token:string;admin:boolean}){
  if(e.target instanceof HTMLButtonElement){
   if(e.key==="Escape"){e.preventDefault();searchRef.current?.focus()}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){
-   e.preventDefault();let next=e.key==="ArrowDown"?e.target.nextElementSibling:e.target.previousElementSibling;while(next instanceof HTMLButtonElement&&next.disabled)next=e.key==="ArrowDown"?next.nextElementSibling:next.previousElementSibling;
-   if(next instanceof HTMLButtonElement)next.focus();else if(e.key==="ArrowUp")searchRef.current?.focus()
+   e.preventDefault();
+   const buttons=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>(e.target.matches(".arrival-action")?".arrival-action:not(:disabled)":".checkin-person:not(:disabled)"));
+   const next=buttons[buttons.indexOf(e.target)+(e.key==="ArrowDown"?1:-1)];
+   if(next)next.focus();else if(e.key==="ArrowUp")searchRef.current?.focus()
   }
  }
  }}>
- {matches.length?matches.map(r=><button className={"checkin-person"+(selected?.id===r.id?" selected":"")} key={r.id} disabled={busy||pendingIds.has(r.id)} onClick={()=>pick(r)}><div><strong>{r.name}</strong><span>{[r.round,r.division,r.gender,r.session].filter(Boolean).join(" · ")}</span></div><div><span className={"checkin-tag "+(r.checked_in_at?"ok":r.waiver==="Verified"?"":"warn")}>{pendingIds.has(r.id)?"Pending Sync":r.checked_in_at?"Checked In":r.waiver==="Verified"?"Good":waiverLabels[r.waiver]}</span></div></button>):<div className="checkin-empty"><p>{rows.length?"No matching competitors.":"No competitors yet."}</p>{!rows.length&&admin&&<button className="btn primary" onClick={()=>chooseView("setup")}>Import Registration Sheet</button>}</div>}
+ {matches.length?matches.map(r=>{
+ const {flags,kit}=arrivalInfo(r,event);
+ const waiting=pendingIds.has(r.id);
+ const done=!!r.checked_in_at;
+ return <div className="arrival-row" key={r.id}>
+ <button type="button" className={"checkin-person"+(selected?.id===r.id?" selected":"")} disabled={busy||waiting} onClick={()=>pick(r)}>
+ <div><strong>{r.name}</strong><span>{[r.round,r.division,r.gender,r.session].filter(Boolean).join(" · ")}</span>
+ {!done&&!waiting&&<span className="arrival-kit">{kit}</span>}</div>
+ <div><span className={"checkin-tag "+(done||!flags.length?"ok":"warn")}>{waiting?"Pending Sync":done?"Checked In":flags.length?(r.waiver==="Verified"?"Review":waiverLabels[r.waiver]):"Ready"}</span><span className="small">Details</span></div></button>
+ {!waiting&&!done&&!selected&&!showAdd&&<button type="button" className="btn primary arrival-action" aria-label={(offline?"Save Offline":"Check In")+" · "+r.name} onClick={e=>{if(e.detail<2)void arrive(r)}} disabled={busy}>{offline?"Save Offline":"Check In"}</button>}
+ </div>}):<div className="checkin-empty"><p>{rows.length?"No matching competitors.":"No competitors yet."}</p>{!rows.length&&admin&&<button className="btn primary" onClick={()=>chooseView("setup")}>Import Registration Sheet</button>}</div>}
  </section>
  {(selected||showAdd)&&<section className="score-panel checkin-editor" aria-label="Competitor details">{selected&&notice&&<p role="status" className="checkin-notice">{notice}</p>}{showAdd?<ManualAdd busy={busy} onSave={add} onClose={closePerson}/>:selected?<Person token={token} latest={rows.find(r=>r.id===selected.id)||selected} key={selected.id+":"+selected.revision} row={selected} event={event} offline={offline} busy={busy||pendingIds.has(selected.id)} onSave={saveRow} onClose={closePerson}/>:null}</section>}</div>
+ {review&&<ArrivalReview row={review} event={event} onClose={()=>setReviewId(null)} onEdit={()=>{setReviewId(null);pick(review)}} onReady={()=>void arrive(review)}/>}
  <p className="small checkin-policyline">Finals spectator fee: {money(event.spectator_fee)}. Brawn competitors receive a free finals wristband. <a href={waiverURL} target="_blank" rel="noreferrer">Waiver</a> (valid 2 years).</p>
  </>}
  {view==="roster"&&loaded&&!event&&<section className="score-panel checkin-empty"><p>No competition selected.</p>{admin&&<button className="btn primary" onClick={newEvent}>Create Competition</button>}</section>}
@@ -186,13 +243,13 @@ function Person({row,event,busy,onSave,onClose,offline,token,latest}:{token:stri
  useEffect(()=>{
   if(waiverOnly&&latest.revision>draft.revision)setDraft(old=>({...old,waiver:latest.waiver,revision:latest.revision,updated_at:latest.updated_at}));
  },[latest,waiverOnly,draft.revision]);
- const can=eligibleToCheckIn(draft)&&!stale&&draft.revision===latest.revision;
+ const can=eligibleToCheckIn(draft)&&(checked||draft.round!=="Citizens"||!!draft.division.trim())&&!stale&&draft.revision===latest.revision;
  const [giveShirt,setGiveShirt]=useState<boolean|null>(null);
  const [giveBand,setGiveBand]=useState<boolean|null>(null);
  const panel=useRef<HTMLFormElement>(null);
  useEffect(()=>{panel.current?.focus({preventScroll:true})},[]);
  const validSize=!!draft.shirt_size?.trim()&&!/^(n\/?a|none|no|unknown|-+)$/i.test(draft.shirt_size.trim());
- const shirtAllowed=validSize&&(status==="Eligible"||(status==="Review"&&draft.round!=="ASCL Only"));
+ const shirtAllowed=validSize&&status==="Eligible";
  const freeBand=draft.round!=="ASCL Only"||event.ascl_finals==="free";
  const shirt=giveShirt??(row.shirt_received||(!checked&&shirtAllowed));
  const band=giveBand??(row.wristband||(!checked&&freeBand));
@@ -203,6 +260,7 @@ function Person({row,event,busy,onSave,onClose,offline,token,latest}:{token:stri
   draft.waiver!=="Verified"?"Verify "+(draft.age_group==="Under 18"?"the guardian waiver":"the waiver")+" in RGP":false,
   needsAge(draft)&&draft.age_group==="Unknown"?"confirm age group":false,
   draft.age_group==="Under 18"&&draft.round!=="ASCL Only"&&draft.ascl==="Unknown"?"confirm ASCL participation":false,
+  draft.round==="Citizens"&&!draft.division.trim()?"confirm the bracket":false,
   draft.round==="Citizens"&&!draft.session.trim()?"enter the wave":false
  ].filter(Boolean);
  const submit=()=>{

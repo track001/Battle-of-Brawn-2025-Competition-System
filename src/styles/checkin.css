@@ -154,3 +154,20 @@
 .waiver-choice:focus-visible{outline:2px solid var(--red-2);outline-offset:4px}
 .desk-waiver{font-size:.85rem;gap:2px}
 .change-item{padding:.6rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere;font-size:.9rem}
+
+.arrival-row{display:flex;align-items:center;gap:.75rem;border-bottom:1px solid var(--line);padding:.25rem 0}
+.arrival-row:last-child{border:0}
+.arrival-row .checkin-person{flex:1;min-width:0;border:0}
+.arrival-row .arrival-action{flex:none;min-height:44px}
+.arrival-row .checkin-person .arrival-kit{font-size:.86rem;opacity:1;font-weight:600}
+.arrival-review{box-sizing:border-box;width:min(28rem,94vw);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:1.2rem;overflow-wrap:anywhere}
+.arrival-review::backdrop{background:rgba(0,0,0,.65)}
+.arrival-review h2{font-size:1.2rem;margin:0 0 .8rem}
+.arrival-review ul{padding-left:1.2rem}
+.arrival-review li{margin-bottom:.5rem}
+.arrival-review .link-row{display:flex;flex-wrap:wrap;gap:.5rem}
+@media(max-width:560px){
+ .arrival-row{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;padding:.5rem 0}
+ .arrival-row .checkin-person{padding:.2rem}
+ .arrival-row .arrival-action{width:100%}
+}
