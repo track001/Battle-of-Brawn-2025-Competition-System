@@ -2,7 +2,7 @@ import React from "react";
 import { CONTACT } from "./config/constants";
 import "./styles/hub-help.css";
 
-const version = "v2.19.0";
+const version = "v2.20.0";
 
 export default function HubHelp({route}:{route:string}) {
   const dialog = React.useRef<HTMLDialogElement>(null);
@@ -36,7 +36,7 @@ export default function HubHelp({route}:{route:string}) {
     <details className="hub-release">
       <summary><strong>{version}</strong> What’s New &amp; Staff Instructions</summary>
       <div className="shift-guide">
-        <p className="guide-start"><b>New in Check-In</b> · Both desks can now see waiver updates. Open a competitor’s <b>Change Log</b> to see what changed and when.</p>
+        <p className="guide-start"><b>Usage &amp; Privacy</b> · The owner can review IP addresses, pages, and visit times for seven days. Pause counts in the footer.</p>
         <section className="shift-steps" aria-label="Check-in instructions">
           <article>
             <h3>Before Doors Open</h3>
@@ -65,7 +65,7 @@ export default function HubHelp({route}:{route:string}) {
         </section>
         <section className="shift-answers" aria-label="More staff instructions">
           <details><summary>Shirt, Bracket, or Payment Issue</summary>
-            <p>Open the name and edit <b>T-Shirt Size</b> or <b>Bracket / Division</b>. For someone who already checked in, select <b>Save Corrections</b>.</p>
+            <p>Open the name and edit <b>T-Shirt Size</b> or <b>Bracket / Division</b>. For someone who already checked in, select <b>Save Corrections</b>. Open <b>Change Log</b> for saved edits.</p>
             <p>Missing payment or registration? Ask the event lead to check the order before charging again or creating a new entry.</p>
           </details>
           <details><summary>If Wi-Fi Drops</summary>

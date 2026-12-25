@@ -46,17 +46,25 @@ Deno.serve(async req=>{
  buckets.set(address,n);
  try{
   const raw=await req.text();if(raw.length>400)return reply({},400);
-  const {kind,page,seconds,days}=JSON.parse(raw);
-  if(kind==="report"){
+  const {kind,page,seconds,days,visit,label}=JSON.parse(raw);
+  const source=req.headers.get("cf-connecting-ip")?.trim()||req.headers.get("x-real-ip")?.trim()||req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ip=source&&/^[a-fA-F0-9:.]{3,45}$/.test(source)?source:null;
+  if(kind==="report"||kind==="network-report"||kind==="mark-network"){
    const token=req.headers.get("Authorization");
    if(!token?.startsWith("Bearer "))return reply({},401);
    const user=await identity(token.slice(7)).catch(()=>null);
    if(!user||user.email.toLowerCase()!=="schwarztiana@gmail.com")return reply({},403);
    if(![1,7,30].includes(days))return reply({},400);
+   if(kind!=="report"){
+    if(kind==="mark-network"&&(!ip||!["SCC","My Home","Clear"].includes(label)))return reply({},400);
+    return reply(await (await rpc("scc_network_report",{p_days:days,p_ip:ip,p_label:kind==="mark-network"?label:null})).json());
+   }
    return reply(await (await rpc("scc_usage_report",{p_days:days})).json());
   }
   if(!pages.has(page)||!["view","time","login"].includes(kind)||!Number.isInteger(seconds)||seconds<0||seconds>60||(kind!=="time"&&seconds!==0))return reply({},400);
-  await rpc("scc_count_usage",{p_kind:kind,p_page:page,p_seconds:seconds});
+  if(page==="admin")return reply({ok:true});
+  const id=typeof visit==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visit)?visit:null;
+  await rpc("scc_record_usage",{p_kind:kind,p_page:page,p_seconds:seconds,p_visit:id,p_ip:ip});
   return reply({ok:true});
  }catch{return reply({error:"Unable to process request."},400)}
 });
