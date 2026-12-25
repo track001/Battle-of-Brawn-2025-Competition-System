@@ -136,7 +136,7 @@ export default function Onboarding() {
         <div className="grid2">
           <Panel title="Slack">
             <ul>
-              <li>Provide your email address to management so they can send a Slack invitation. Accept the invitation.</li>
+              <li>Provide your email address to Denver Heinz, who sends Slack invitations. Accept the invitation, then open the SCC workspace from Home.</li>
               <li>Install mobile or desktop; set notifications.</li>
               <li>
                 Join relevant channels like <code>#desk-staff</code> or{" "}

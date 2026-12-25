@@ -101,3 +101,10 @@ export const TOOLS_WE_USE = [
 export const WALL_ROTATION = ["Front of Tib", "Back of Tib", "Autobelays", "Left Side Nino", "Right Side Nino & Junior", "Right Side Grande", "Left Side Grande"] as const;
 
 export const LAST_UPDATED = new Date().toLocaleDateString();
+
+export const SCC_HUB_URL = "https://track001.github.io/Battle-of-Brawn-2025-Competition-System/";
+export const SCC_APP_LINKS = {
+  band: { href: "https://band.us/n/a9aabd42Q821B", ios: "https://apps.apple.com/us/app/band-app-for-all-groups/id542613198", android: "https://play.google.com/store/apps/details?id=com.nhn.android.band" },
+  slack: { href: "https://springsclimbingcenter.slack.com/", ios: "https://apps.apple.com/us/app/slack/id618783545", android: "https://play.google.com/store/apps/details?id=com.Slack" },
+  shifts: { href: "https://app.7shifts.com/", ios: "https://apps.apple.com/us/app/7shifts-employee-scheduling/id731444612", android: "https://play.google.com/store/apps/details?id=com.sevenshifts.android" },
+} as const;

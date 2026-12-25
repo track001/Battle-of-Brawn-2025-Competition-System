@@ -3,7 +3,7 @@ import {useUsage} from "./lib/usage";
 import React, { useEffect, useState } from "react";
 import "./styles/theme.css";
 import HubHelp from "./HubHelp";
-import { CONTACT, CANCELLED_MEMBERSHIPS_SHEET } from "./config/constants";
+import { CONTACT, CANCELLED_MEMBERSHIPS_SHEET, SCC_HUB_URL, SCC_APP_LINKS } from "./config/constants";
 import DrawerCounter from "./components/pages/DrawerCounter";
 import FinalsProjector from "./components/pages/FinalsProjector";
 import FinalsTimer from "./components/pages/FinalsTimer";
@@ -14,6 +14,8 @@ import Onboarding from "./components/pages/Onboarding";
 import CommunityBoard from "./components/pages/CommunityBoard";
 import CompetitionPlanning from "./components/pages/CompetitionPlanning";
 import StaffQuickLinks from "./components/pages/StaffQuickLinks";
+import StaffApps from "./components/pages/StaffApps";
+import CopyButton from "./components/CopyButton";
 import StaffDirectory from "./components/pages/StaffDirectory";
 import FridayTeamScheduler from "./components/pages/FridayTeamScheduler";
 import "./styles/staff-resources.css";
@@ -87,7 +89,12 @@ const sccLinks: Resource[] = [
   { title: "SCC Website", description: "Public gym information, memberships, classes, and community announcements.", href: sccSite, keywords: "springs climbing center website hours events", action: "Visit SCC Website" },
 ];
 const community: Resource = { title: "Community Events & Classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open Community Board" };
-const allResources = [scoringDesk, ...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, share, community];
+const staffAppResources: Resource[] = [
+  {title:"BAND",description:"Friday Recreational Team invitation; Competition Team BAND is managed by Alex Ford.",href:SCC_APP_LINKS.band.href,keywords:"parent communication join download app store",action:"Open Friday Team BAND"},
+  {title:"Slack",description:"SCC staff workspace. Invitations come from Denver Heinz.",href:SCC_APP_LINKS.slack.href,keywords:"staff chat communication download app store",action:"Open SCC Slack"},
+  {title:"7Shifts",description:"Staff schedules, shift trading, and time-off requests.",href:SCC_APP_LINKS.shifts.href,keywords:"schedule download app store",action:"Open 7Shifts"},
+];
+const allResources = [scoringDesk,...staffAppResources, ...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, share, community];
 const nav = [
   { label: "Home", route: "home", href: "#home" },
   { label: "Battle of Brawn", route: "competition", href: "#competition/tools" },
@@ -120,13 +127,14 @@ function Home() {
   const terms = query.trim().toLowerCase().replace(/check[ -]?in/g,"check in").replace(/t-?shirts?/g,"shirt").split(/\s+/).filter(Boolean);
   const matches = allResources.filter(item => terms.every(term => (item.title + " " + item.description + " " + (item.keywords || "")).toLowerCase().replace(/check[ -]?in/g,"check in").includes(term)));
   return <Directory title="SCC Operations Hub" description="Staff procedures, competition tools, and community events.">
-    <nav className="shift-shortcuts" aria-label="Staff shortcuts"><a className="btn primary" href="#scoring-desk/overview">Scoring Desk</a><a className="btn" href="#check-in/overview">Check-In</a><a className="btn" href="#desk/share">Waiver Link</a><a className="btn" href="#drawer/overview">Drawer Count</a></nav>
+    <nav className="shift-shortcuts" aria-label="Staff shortcuts"><a className="btn primary" href="#scoring-desk/overview">Scoring Desk</a><a className="btn" href="#check-in/overview">Check-In</a><a className="btn" href="#desk/share">Waiver Link</a><a className="btn" href="#drawer/overview">Drawer Count</a><CopyButton text={SCC_HUB_URL} label="Share with…"/></nav>
     <form className="hub-search" onSubmit={e => { e.preventDefault(); if (matches.length === 1 && terms.length) { const href = matches[0].href; if (href.startsWith("https://")) window.open(href, "_blank", "noopener,noreferrer"); else window.location.hash = href; } }}>
       <label htmlFor="resource-search">Find a resource</label>
       <div><input id="resource-search" type="search" placeholder="Search drawer, RGP, results, timer…" value={query} onChange={e => setQuery(e.target.value)} />
       {query && <button type="button" className="btn" onClick={() => setQuery("")}>Clear</button>}</div>
     </form>
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
+    <StaffApps/>
     <OperatingHours/><div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC Website</a><a className="btn" href="#community/overview">Community Events</a></div>
       <BillingReminder/><HomeOperations/><DesktopWidgetReference/>
       <section><h2>During Your Shift</h2><ResourceGrid items={[share,...desk]} /></section>

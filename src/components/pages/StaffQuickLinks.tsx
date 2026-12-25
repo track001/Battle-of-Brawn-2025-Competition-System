@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import CopyButton from "../CopyButton";
+import { SCC_APP_LINKS } from "../../config/constants";
 import {GoogleIcon} from "./GoogleIcon";
 
 export const WAIVER = "https://app.rockgympro.com/waiver/esign/sportclimbingcenterco/fc31702e-7c9a-481c-9c61-2a46b825a6b2";
 const waiverMessage = "Hello,\n\nPlease complete or renew your climbing waiver using the following link before your visit:\n"+WAIVER+"\n\nAs a reminder, waivers expire every two years.\n\nThank you!";
-const BAND = "https://band.us/n/a9aabd42Q821B";
+const BAND = SCC_APP_LINKS.band.href;
 const YOUTH = "https://drive.google.com/drive/u/0/search?q=Youth%20Team";
 const CALENDAR = "https://calendar.google.com/calendar/";
 const availabilityText: Record<string,string> = {
@@ -50,7 +51,7 @@ export default function StaffQuickLinks() {
       </article>
       <article className="share-card">
         <h3 className="brand-heading"><img className="band-logo" src={process.env.PUBLIC_URL+"/band.webp"} alt="BAND app logo"/> Friday Recreational Team</h3>
-        <p>BAND is the team's communication app for updates, cancellations, announcements, events, and direct messaging.</p>
+        <p>BAND is the team's communication app for updates, cancellations, announcements, events, and direct messaging. The separate Competition Team BAND is managed by Alex Ford.</p>
         <div className="session-pair"><div><strong>Session 1</strong><span>4:30–5:30 p.m.</span></div><div><strong>Session 2</strong><span>5:15–6:15 p.m.</span></div></div>
         <p className="small">Check current openings in the Youth Team spreadsheet, and check Google Calendar for exceptions and assigned coaches. Do not confirm enrollment without reviewing availability.</p><p className="small"><a href="#home">View holiday hours and Friday Team exceptions</a></p>
         <div className="link-row"><a className="btn tiny" href={YOUTH} target="_blank" rel="noopener noreferrer"><GoogleIcon kind="sheets"/>Find Youth Team</a><a className="btn tiny" href={CALENDAR} target="_blank" rel="noopener noreferrer"><GoogleIcon kind="calendar"/>Google Calendar</a><a className="btn tiny" href="#friday-team/overview">Coach Scheduler</a></div>
