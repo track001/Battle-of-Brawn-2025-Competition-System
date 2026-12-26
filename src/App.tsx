@@ -90,8 +90,8 @@ const sccLinks: Resource[] = [
 ];
 const community: Resource = { title: "Community Events & Classes", description: "Browse upcoming and past events, add an event, or update details.", href: "#community/overview", keywords: "women's climb night community classes events competition calendar", action: "Open Community Board" };
 const staffAppResources: Resource[] = [
-  {title:"BAND",description:"Friday Recreational Team invitation; Competition Team BAND is managed by Alex Ford.",href:SCC_APP_LINKS.band.href,keywords:"parent communication join download app store",action:"Open Friday Team BAND"},
-  {title:"Slack",description:"SCC staff workspace. Invitations come from Denver Heinz.",href:SCC_APP_LINKS.slack.href,keywords:"staff chat communication download app store",action:"Open SCC Slack"},
+  {title:"BAND",description:"Join the Friday Recreational Team BAND. For Competition Team, reach out to Alex Ford.",href:SCC_APP_LINKS.band.href,keywords:"parent communication join download app store",action:"Open Friday Team BAND"},
+  {title:"Slack",description:"Denver Heinz sends out Slack invites.",href:SCC_APP_LINKS.slack.href,keywords:"staff chat communication download app store",action:"Open SCC Slack"},
   {title:"7Shifts",description:"Staff schedules, shift trading, and time-off requests.",href:SCC_APP_LINKS.shifts.href,keywords:"schedule download app store",action:"Open 7Shifts"},
 ];
 const allResources = [scoringDesk,...staffAppResources, ...planningTools, ...tools, ...desk, ...staff, ...records, ...quickLinks, ...sccLinks, share, community];
@@ -134,8 +134,9 @@ function Home() {
       {query && <button type="button" className="btn" onClick={() => setQuery("")}>Clear</button>}</div>
     </form>
     {terms.length ? <section aria-label="Search results"><h2 aria-live="polite">{matches.length} {matches.length === 1 ? "resource" : "resources"} found</h2>{matches.length ? <ResourceGrid items={matches} /> : <p className="muted">Try another term, such as cash, check-in, or finals.</p>}</section> : <>
+    <OperatingHours/>
     <StaffApps/>
-    <OperatingHours/><div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC Website</a><a className="btn" href="#community/overview">Community Events</a></div>
+    <div className="link-row"><a className="btn primary" href={sccSite} target="_blank" rel="noreferrer">SCC Website</a><a className="btn" href="#community/overview">Community Events</a></div>
       <BillingReminder/><HomeOperations/><DesktopWidgetReference/>
       <section><h2>During Your Shift</h2><ResourceGrid items={[share,...desk]} /></section>
       <section><h2>Staff Essentials</h2><ResourceGrid items={[...sccLinks.slice(0,3),fridayScheduler]} /><p className="small resource-note">Use your authorized SCC Google account. The hub does not display member or youth information.</p></section>
