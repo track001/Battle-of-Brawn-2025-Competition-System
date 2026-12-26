@@ -4,9 +4,9 @@ import { SCC_APP_LINKS } from "../../config/constants";
 import "../../styles/staff-apps.css";
 
 const apps = [
-  { name:"BAND", logo:"band.webp", links:SCC_APP_LINKS.band, action:"Join Friday Team BAND", description:"Friday Recreational Team announcements, schedule changes, and parent communication.", note:"The separate Competition Team BAND is managed by Alex Ford. Contact him for access." },
-  { name:"Slack", logo:"slack-icon.png", links:SCC_APP_LINKS.slack, action:"Open SCC Slack", description:"Springs Climbing Center staff communication and announcements.", note:"Slack invitations come from Denver Heinz. A workspace link does not replace an invitation." },
-  { name:"7Shifts", logo:"7shifts-icon.png", links:SCC_APP_LINKS.shifts, action:"Open 7Shifts", description:"View staff schedules, request time off, and trade shifts.", note:"Use your authorized SCC staff account." },
+  { name:"BAND", logo:"band.webp", links:SCC_APP_LINKS.band, action:"Join Friday Team BAND", description:"We use BAND to share announcements and schedule changes with Friday Recreational Team families.", note:"Reach out to Alex Ford to join the Competition Team BAND." },
+  { name:"Slack", logo:"slack-icon.png", links:SCC_APP_LINKS.slack, action:"Open SCC Slack", description:"We use Slack for staff updates and announcements.", note:"Denver Heinz sends out Slack invites." },
+  { name:"7Shifts", logo:"7shifts-icon.png", links:SCC_APP_LINKS.shifts, action:"Open 7Shifts", description:"View staff schedules, request time off, and trade shifts.", note:"Sign in with your SCC staff account." },
 ];
 
 export default function StaffApps() {
